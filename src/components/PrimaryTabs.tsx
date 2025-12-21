@@ -7,7 +7,7 @@ const tabs = [
   { href: "/", label: "賃貸" },
   { href: "/job", label: "仕事" },
   { href: "/market", label: "売買" },
-  { href: "/mypage", label: "マイページ" },
+  { href: "/blog", label: "記事" },
 ];
 
 const PrimaryTabs = () => {

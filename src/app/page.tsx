@@ -18,7 +18,7 @@ export default function Home() {
       <SearchBar />
       <FilterChips />
 
-      <main className="mx-auto flex max-w-screen-sm flex-col gap-5 px-4 pb-28 pt-4">
+      <main className="mx-auto flex max-w-screen-sm flex-col pb-28">
         {rentListings.map((listing) => (
           <ListingCard key={listing.id} listing={listing} />
         ))}
