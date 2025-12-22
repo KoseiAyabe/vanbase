@@ -1,5 +1,11 @@
 import Header from "@/components/Header";
 import PrimaryTabs from "@/components/PrimaryTabs";
+import SearchBar from "@/components/SearchBar";
+import FilterChipsMarket from "@/components/FilterChipsMarket";
+import Footer from "@/components/Footer";
+import FloatingActionButton from "@/components/FloatingActionButton";
+import MarketListingCard from "@/components/MarketListingCard";
+import { marketListings } from "@/lib/mock/marketListings";
 
 const MarketPage = () => {
   return (
@@ -8,12 +14,16 @@ const MarketPage = () => {
         <Header />
         <PrimaryTabs />
       </div>
-      <main className="mx-auto flex max-w-screen-sm flex-col items-center justify-center gap-3 px-6 py-20 text-center">
-        <p className="text-lg font-semibold text-gray-800">売買</p>
-        <p className="text-sm text-gray-500">
-          マーケットページは今後追加予定です。
-        </p>
+      <SearchBar />
+      <FilterChipsMarket />
+
+      <main className="mx-auto flex max-w-screen-sm flex-col pb-28">
+        {marketListings.map((listing) => (
+          <MarketListingCard key={listing.id} listing={listing} />
+        ))}
       </main>
+      <Footer />
+      <FloatingActionButton />
     </div>
   );
 };

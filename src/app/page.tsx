@@ -1,10 +1,10 @@
-import FilterChips from "@/components/FilterChips";
-import FloatingActionButton from "@/components/FloatingActionButton";
-import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import ListingCard from "@/components/ListingCard";
 import PrimaryTabs from "@/components/PrimaryTabs";
 import SearchBar from "@/components/SearchBar";
+import FilterChips from "@/components/FilterChips";
+import Footer from "@/components/Footer";
+import FloatingActionButton from "@/components/FloatingActionButton";
+import ListingCard from "@/components/ListingCard";
 import { rentListings } from "@/lib/mock/rentListings";
 
 export default function Home() {

@@ -7,7 +7,7 @@ const Header = () => {
     <header className="flex items-center justify-between bg-[var(--accent-strong)] px-4 py-3 text-white shadow-md">
       <Link href="/" className="flex items-center">
         <Image
-          src="/images/vanbase-logo-sample3.png"
+          src="/images/vanbase-logo-sample4.png"
           alt="VanBase"
           width={120}
           height={40}

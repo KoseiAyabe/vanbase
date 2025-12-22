@@ -1,5 +1,11 @@
 import Header from "@/components/Header";
 import PrimaryTabs from "@/components/PrimaryTabs";
+import SearchBar from "@/components/SearchBar";
+import FilterChipsJob from "@/components/FilterChipsJob";
+import Footer from "@/components/Footer";
+import FloatingActionButton from "@/components/FloatingActionButton";
+import JobListingCard from "@/components/JobListingCard";
+import { jobListings } from "@/lib/mock/jobListings";
 
 const JobPage = () => {
   return (
@@ -8,12 +14,16 @@ const JobPage = () => {
         <Header />
         <PrimaryTabs />
       </div>
-      <main className="mx-auto flex max-w-screen-sm flex-col items-center justify-center gap-3 px-6 py-20 text-center">
-        <p className="text-lg font-semibold text-gray-800">仕事</p>
-        <p className="text-sm text-gray-500">
-          仕事ページは今後追加予定です。
-        </p>
+      <SearchBar />
+      <FilterChipsJob />
+
+      <main className="mx-auto flex max-w-screen-sm flex-col pb-28">
+        {jobListings.map((listing) => (
+          <JobListingCard key={listing.id} listing={listing} />
+        ))}
       </main>
+      <Footer />
+      <FloatingActionButton />
     </div>
   );
 };

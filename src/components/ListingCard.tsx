@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Heart, MapPin } from "lucide-react";
+import { Heart, MapPin, DollarSign } from "lucide-react";
 import type { RentListing } from "@/lib/mock/rentListings";
 
 type Props = {
@@ -18,11 +18,11 @@ const ListingCard = ({ listing }: Props) => {
     isLiked,
   } = listing;
 
-  const priceLabel = new Intl.NumberFormat("en-CA", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(priceMonthly);
+  // const priceLabel = new Intl.NumberFormat("en-CA", {
+  //   style: "currency",
+  //   currency,
+  //   maximumFractionDigits: 0,
+  // }).format(priceMonthly);
 
   return (
     <article className="overflow-hidden bg-white shadow-sm ring-1 ring-gray-100">
@@ -40,14 +40,19 @@ const ListingCard = ({ listing }: Props) => {
         <h2 className="text-lg font-semibold leading-6 text-gray-900">
           {title}
         </h2>
-        <div className="flex items-center justify-between text-sm font-medium text-gray-700">
-          <div className="flex items-center gap-1.5">
-            <MapPin className="h-5 w-5 text-gray-400" />
-            <span>{area}</span>
+        <div className="grid grid-cols-2 gap-3 text-[13px] font-medium text-gray-700">
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-1.5 text-base">
+              <MapPin className="h-5 w-5 text-gray-400" />
+              <span>{area}</span>
+            </div>
           </div>
-          <span className="text-base font-semibold text-gray-900">
-            {priceLabel}
-          </span>
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-1.5 text-base">
+              <DollarSign className="h-5 w-5 text-gray-400" />
+              <span>{priceMonthly}</span>
+            </div>
+          </div>
         </div>
         <p className="text-sm leading-6 text-gray-700 line-clamp-3">
           {description}
