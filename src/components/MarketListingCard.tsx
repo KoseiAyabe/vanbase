@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Heart, MapPin, DollarSign } from "lucide-react";
 import type { MarketListing } from "@/lib/mock/marketListings";
 
@@ -19,20 +20,24 @@ const MarketListingCard = ({ listing }: Props) => {
 
   return (
 <article className="overflow-hidden bg-white shadow-sm ring-1 ring-gray-100">
-      <div className="relative aspect-[4/3] w-full">
-        <Image
-          src={images[0]}
-          alt={`${title}の写真`}
-          fill
-          className="object-cover"
-          sizes="(max-width: 640px) 100vw, 600px"
-          priority
-        />
-      </div>
+      <Link href="/market/1/" className="block">
+        <div className="relative aspect-[4/3] w-full">
+          <Image
+            src={images[0]}
+            alt={`${title}の写真`}
+            fill
+            className="object-cover"
+            sizes="(max-width: 640px) 100vw, 600px"
+            priority
+          />
+        </div>
+      </Link>
       <div className="flex flex-col gap-3 px-5 py-5">
-      <h2 className="text-lg font-semibold leading-6 text-gray-900">
-          {title}
-        </h2>
+        <Link href="/market/1/" className="block">
+          <h2 className="text-lg font-semibold leading-6 text-gray-900">
+            {title}
+          </h2>
+        </Link>
         <div className="grid grid-cols-2 gap-3 text-[13px] font-medium text-gray-700">
           <div className="flex flex-col gap-1">
               <div className="flex items-center gap-1.5 text-base">

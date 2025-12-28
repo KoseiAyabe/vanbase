@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Clock4, Heart, MapPin, DollarSign } from "lucide-react";
 import type { JobListing } from "@/lib/mock/jobListings";
 
@@ -21,23 +22,27 @@ const JobListingCard = ({ listing }: Props) => {
 
   return (
     <article className="overflow-hidden bg-white shadow-sm ring-1 ring-gray-100">
-      <div className="relative aspect-[4/3] w-full">
-        <Image
-          src={images[0]}
-          alt={`${title}の写真`}
-          fill
-          className="object-cover"
-          sizes="(max-width: 640px) 100vw, 600px"
-          priority
-        />
-      </div>
-      <div className="flex flex-col gap-3 px-5 py-5">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold leading-6 text-gray-900">
-            {title}
-          </h2>
-          <p className="text-sm font-medium text-gray-500">{subtitle}</p>
+      <Link href="/job/1/" className="block">
+        <div className="relative aspect-[4/3] w-full">
+          <Image
+            src={images[0]}
+            alt={`${title}の写真`}
+            fill
+            className="object-cover"
+            sizes="(max-width: 640px) 100vw, 600px"
+            priority
+          />
         </div>
+      </Link>
+      <div className="flex flex-col gap-3 px-5 py-5">
+        <Link href="/job/1/" className="block">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-lg font-semibold leading-6 text-gray-900">
+              {title}
+            </h2>
+            <p className="text-sm font-medium text-gray-500">{subtitle}</p>
+          </div>
+        </Link>
         <div className="grid grid-cols-3 gap-3 text-[13px] font-medium text-gray-700">
           <div className="flex flex-col gap-1">
               <div className="flex items-center gap-1.2 text-base">
