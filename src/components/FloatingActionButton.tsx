@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { Briefcase, Building2, Plus, ShoppingBag } from "lucide-react";
 
 const actions = [
-  { label: "賃貸募集", icon: Building2 },
-  { label: "仕事募集", icon: Briefcase },
-  { label: "物を売る", icon: ShoppingBag },
+  { label: "賃貸募集", icon: Building2, href: "/rent/new" },
+  { label: "仕事募集", icon: Briefcase, href: "/job/new" },
+  { label: "物を売る", icon: ShoppingBag, href: "/market/new" },
 ];
 
 const FloatingActionButton = () => {
@@ -59,8 +59,12 @@ const FloatingActionButton = () => {
           return (
             <a
               key={action.label}
-              href="#"
-              onClick={(event) => event.preventDefault()}
+              href={action.href}
+              onClick={(event) => {
+                if (!action.href || action.href === "#") {
+                  event.preventDefault();
+                }
+              }}
               className={`${
                 open ? "pointer-events-auto" : "pointer-events-none"
               } group absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-full bg-[var(--accent-strong)]/95 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-[var(--accent-strong)]/35 backdrop-blur transition-all duration-[420ms] ${open ? "opacity-100" : "opacity-0"}`}
