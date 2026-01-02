@@ -124,7 +124,7 @@ export default function MarketDetailPage() {
             <ArrowLeft className="h-5 w-5" />
             <span className="hidden sm:inline">戻る</span>
           </Link>
-          <p className="text-base font-semibold text-gray-900">フリマ</p>
+          <p className="text-base font-semibold text-gray-900">売買：詳細ページ</p>
           <button
             type="button"
             className="flex items-center justify-center rounded-full p-2 text-gray-500 transition hover:text-[var(--accent-strong)]"
