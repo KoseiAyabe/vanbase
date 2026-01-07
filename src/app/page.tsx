@@ -5,9 +5,22 @@ import FilterChips from "@/components/FilterChips";
 import Footer from "@/components/Footer";
 import FloatingActionButton from "@/components/FloatingActionButton";
 import ListingCard from "@/components/ListingCard";
-import { rentListings } from "@/lib/mock/rentListings";
+import { fetchRentListings } from "@/lib/rent";
+import type { RentSummary } from "@/lib/rent";
 
-export default function Home() {
+export const revalidate = 60;
+
+export default async function Home() {
+  let rentListings: RentSummary[] = [];
+  let loadError: string | null = null;
+
+  try {
+    rentListings = await fetchRentListings();
+  } catch (error) {
+    console.error("Failed to fetch rent listings:", error);
+    loadError = "賃貸投稿の取得に失敗しました。時間をおいて再度お試しください。";
+  }
+
   return (
     <div className="min-h-screen bg-[var(--background)] text-gray-900">
       <div className="sticky top-0 z-40 shadow-sm">
@@ -19,9 +32,19 @@ export default function Home() {
       <FilterChips />
 
       <main className="mx-auto flex max-w-screen-sm flex-col pb-28">
-        {rentListings.map((listing) => (
-          <ListingCard key={listing.id} listing={listing} />
-        ))}
+        {loadError ? (
+          <div className="px-5 py-12 text-center text-sm text-red-600">
+            {loadError}
+          </div>
+        ) : rentListings.length === 0 ? (
+          <div className="px-5 py-12 text-center text-sm text-gray-500">
+            現在表示できる賃貸投稿がありません。
+          </div>
+        ) : (
+          rentListings.map((listing) => (
+            <ListingCard key={listing.id} listing={listing} />
+          ))
+        )}
       </main>
 
       <Footer />
