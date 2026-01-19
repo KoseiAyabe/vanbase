@@ -5,6 +5,14 @@ import { ArrowLeft, Camera, Plus, Save } from "lucide-react";
 import Link from "next/link";
 import { areaOptions } from "@/lib/mock/areas";
 import { useState } from "react";
+import {
+  convertAmenitiesToEnglish,
+  convertAreaToEnglish,
+  convertMoveInConditionsToEnglish,
+  convertRoomTypeToEnglish,
+} from "@/lib/translations";
+import { supabase, supabaseFetch } from "@/lib/supabase/client";
+import type { Post } from "@/lib/supabase/types";
 
 const conditionOptions = [
   "男性限定",
@@ -40,17 +48,249 @@ const roomTypeOptions = [
 ];
 
 const RentNewPostPage = () => {
+  const [title, setTitle] = useState("");
+  const [roomType, setRoomType] = useState("");
+  const [area, setArea] = useState("");
+  const [address, setAddress] = useState("");
+  const [access, setAccess] = useState("");
+  const [rent, setRent] = useState("");
+  const [deposit, setDeposit] = useState("");
+  const [description, setDescription] = useState("");
   const [contractPeriodChecked, setContractPeriodChecked] = useState(false);
   const [contractPeriodValue, setContractPeriodValue] = useState("");
+  const [selectedConditions, setSelectedConditions] = useState<string[]>([]);
+  const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
   const [contactMethods, setContactMethods] = useState({
     email: { checked: false, value: "" },
     phone: { checked: false, value: "" },
     line: { checked: false, value: "" },
   });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [submitSuccess, setSubmitSuccess] = useState(false);
   // 今日の日付をYYYY-MM-DD形式で取得
   const today = new Date().toISOString().split("T")[0];
   const [earliestMoveInDate, setEarliestMoveInDate] = useState(today);
 
+  const hasError = (field: string) => Boolean(errors[field]);
+  const inputClassName = (field: string) =>
+    `w-full rounded-xl border bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 ${
+      hasError(field) ? "border-red-400" : "border-gray-200"
+    }`;
+
+  const toggleSelection = (
+    value: string,
+    current: string[],
+    setCurrent: (items: string[]) => void,
+  ) => {
+    if (current.includes(value)) {
+      setCurrent(current.filter((item) => item !== value));
+    } else {
+      setCurrent([...current, value]);
+    }
+  };
+
+  const validate = () => {
+    const nextErrors: Record<string, string> = {};
+
+    if (!title.trim()) {
+      nextErrors.title = "タイトルを入力してください。";
+    }
+    if (!roomType) {
+      nextErrors.roomType = "部屋の種類を選択してください。";
+    }
+    if (!area) {
+      nextErrors.area = "エリアを選択してください。";
+    }
+    if (!address.trim()) {
+      nextErrors.address = "住所を入力してください。";
+    }
+    if (!rent.trim() || Number(rent) <= 0) {
+      nextErrors.rent = "家賃を正しく入力してください。";
+    }
+    if (!deposit.trim() || Number(deposit) < 0) {
+      nextErrors.deposit = "デポジットを正しく入力してください。";
+    }
+    if (!earliestMoveInDate) {
+      nextErrors.earliestMoveInDate = "最短入居日を入力してください。";
+    }
+    if (contractPeriodChecked) {
+      if (!contractPeriodValue.trim()) {
+        nextErrors.contractPeriodValue =
+          "契約期間の月数を入力してください。";
+      } else if (Number(contractPeriodValue) < 1) {
+        nextErrors.contractPeriodValue =
+          "契約期間は1ヶ月以上で入力してください。";
+      }
+    }
+
+    const emailValue = contactMethods.email.value.trim();
+    const phoneValue = contactMethods.phone.value.trim();
+    const lineValue = contactMethods.line.value.trim();
+    const hasContact =
+      (contactMethods.email.checked && emailValue) ||
+      (contactMethods.phone.checked && phoneValue) ||
+      (contactMethods.line.checked && lineValue);
+
+    if (!hasContact) {
+      nextErrors.contact = "いずれかの連絡先を入力してください。";
+    }
+
+    if (contactMethods.email.checked) {
+      if (!emailValue) {
+        nextErrors.email = "メールアドレスを入力してください。";
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
+        nextErrors.email = "メールアドレスの形式が正しくありません。";
+      }
+    }
+
+    if (contactMethods.phone.checked) {
+      const phoneDigits = phoneValue.replace(/\D/g, "");
+      if (!phoneValue) {
+        nextErrors.phone = "電話番号を入力してください。";
+      } else if (phoneDigits.length < 7) {
+        nextErrors.phone = "電話番号の形式が正しくありません。";
+      }
+    }
+
+    if (contactMethods.line.checked && !lineValue) {
+      nextErrors.line = "LINE IDを入力してください。";
+    }
+
+    return nextErrors;
+  };
+
+  const handleSubmit = async () => {
+    setSubmitError("");
+    setSubmitSuccess(false);
+    const nextErrors = validate();
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      return;
+    }
+
+    const moveInConditions = [...selectedConditions];
+    if (contractPeriodChecked && contractPeriodValue.trim()) {
+      moveInConditions.push(`契約期間${contractPeriodValue.trim()}ヶ月以上`);
+    }
+
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 30);
+
+    const DEV_USER_ID = "00000000-0000-0000-0000-000000000000";
+
+    const postPayload = {
+      category: "rent",
+      slug: `rent-${Date.now()}`,
+      title: title.trim(),
+      status: "open",
+      area: convertAreaToEnglish(area),
+      money: Number(rent),
+      description: description.trim(),
+      expires_at: expiresAt.toISOString(),
+      is_hidden: false,
+      created_by: DEV_USER_ID, 
+    };
+    
+    // const {
+    //   data: { user },
+    //   error: userError,
+    // } = await supabaseFetch.auth.getUser();
+
+    // if (userError || !user) {
+    //   throw new Error("ログイン情報を取得できませんでした。");
+    // }
+
+    const contactEmail = contactMethods.email.checked
+    ? contactMethods.email.value.trim()
+    : null;
+    const contactPhone = contactMethods.phone.checked
+    ? contactMethods.phone.value.trim()
+    : null;
+    const contactLineId = contactMethods.line.checked
+    ? contactMethods.line.value.trim()
+    : null;
+
+    // ★ ここで確認
+    console.log("postPayload before insert:", postPayload);
+    console.log("SUPABASE_URL:", process.env.NEXT_PUBLIC_SUPABASE_URL);
+
+//     const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+//     if (sessionError) throw sessionError;
+//     if (!session) throw new Error("ログインセッションがありません。");
+// const accessToken = session.access_token;
+
+console.log("postPayload before insert:", postPayload);
+// console.log("accessToken (head):", accessToken.slice(0, 20));
+
+    setIsSubmitting(true);
+    try {
+      const createdPosts = await supabaseFetch<Post[]>("posts", {}, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Prefer: "return=representation",
+        },
+        body: JSON.stringify(postPayload),
+      });
+
+      const createdPost = createdPosts[0];
+      if (!createdPost) {
+        throw new Error("投稿の作成に失敗しました。");
+      }
+
+      await supabaseFetch("rent_details", {}, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Prefer: "return=representation",
+        },
+        body: JSON.stringify({
+          post_id: createdPost.id,
+          room_type: convertRoomTypeToEnglish(roomType),
+          address_rough: address.trim(),
+          access: access.trim() ? access.trim() : null,
+          deposit: Number(deposit),
+          available_from: earliestMoveInDate,
+          move_in_conditions: moveInConditions.length
+            ? convertMoveInConditionsToEnglish(moveInConditions)
+            : null,
+          amenities: selectedAmenities.length
+            ? convertAmenitiesToEnglish(selectedAmenities)
+            : null,
+          contact_email: contactEmail,
+          contact_phone: contactPhone,
+          contact_line_id: contactLineId,
+        }),
+      });
+
+      setSubmitSuccess(true);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : "投稿の登録に失敗しました。",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const hasValidationErrors = Object.keys(errors).length > 0;
+  const helperMessage = submitSuccess
+    ? "投稿が完了しました。"
+    : submitError
+      ? submitError
+      : hasValidationErrors
+        ? "必須項目を入力してください"
+        : "";
+  const helperMessageClass = submitSuccess
+    ? "text-green-600"
+    : submitError
+      ? "text-red-500"
+      : "text-[var(--accent-strong)]";
+      
   return (
     <div className="relative min-h-screen bg-[var(--background)] text-gray-900">
       <header className="sticky top-0 z-50 border-b border-gray-100 bg-white shadow-sm">
@@ -115,9 +355,14 @@ const RentNewPostPage = () => {
               <span className="text-[var(--accent-strong)]">(必須)</span>
             </div>
             <input
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className={inputClassName("title")}
               placeholder="例：バンクーバー中心部のコンドミニアム"
             />
+            {hasError("title") && (
+              <p className="text-sm text-red-500">{errors.title}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -125,7 +370,13 @@ const RentNewPostPage = () => {
               <span>部屋の種類</span>
               <span className="text-[var(--accent-strong)]">(必須)</span>
             </div>
-            <select className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10">
+            <select
+              value={roomType}
+              onChange={(e) => setRoomType(e.target.value)}
+              className={`w-full rounded-xl border bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 ${
+                hasError("roomType") ? "border-red-400" : "border-gray-200"
+              }`}
+            >
               <option value="">選択してください</option>
               {roomTypeOptions.map((roomType) => (
                 <option key={roomType} value={roomType}>
@@ -133,6 +384,9 @@ const RentNewPostPage = () => {
                 </option>
               ))}
             </select>
+            {hasError("roomType") && (
+              <p className="text-sm text-red-500">{errors.roomType}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -140,7 +394,13 @@ const RentNewPostPage = () => {
               <span>エリア</span>
               <span className="text-[var(--accent-strong)]">(必須)</span>
             </div>
-            <select className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10">
+            <select
+              value={area}
+              onChange={(e) => setArea(e.target.value)}
+              className={`w-full rounded-xl border bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 ${
+                hasError("area") ? "border-red-400" : "border-gray-200"
+              }`}
+            >
               <option value="">選択してください</option>
               {areaOptions.map((area) => (
                 <option key={area} value={area}>
@@ -148,6 +408,9 @@ const RentNewPostPage = () => {
                 </option>
               ))}
             </select>
+            {hasError("area") && (
+              <p className="text-sm text-red-500">{errors.area}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -156,9 +419,14 @@ const RentNewPostPage = () => {
               <span className="text-[var(--accent-strong)]">(必須・ざっくりでOK)</span>
             </div>
             <input
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              className={inputClassName("address")}
               placeholder="例：イエールタウン近辺"
             />
+            {hasError("address") && (
+              <p className="text-sm text-red-500">{errors.address}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -167,6 +435,8 @@ const RentNewPostPage = () => {
               <span className="text-gray-400">(任意)</span>
             </div>
             <input
+              value={access}
+              onChange={(e) => setAccess(e.target.value)}
               className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
               placeholder="例：Yeletown stationまで徒歩6分"
             />
@@ -181,7 +451,11 @@ const RentNewPostPage = () => {
               <input
                 type="number"
                 inputMode="numeric"
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 pr-16 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
+                value={rent}
+                onChange={(e) => setRent(e.target.value)}
+                className={`w-full rounded-xl border bg-white px-4 py-3 pr-16 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 ${
+                  hasError("rent") ? "border-red-400" : "border-gray-200"
+                }`}
                 placeholder="1000"
               />
               {/* <input
@@ -196,6 +470,9 @@ const RentNewPostPage = () => {
                 CAD
               </span>
             </div>
+            {hasError("rent") && (
+              <p className="text-sm text-red-500">{errors.rent}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -207,13 +484,20 @@ const RentNewPostPage = () => {
               <input
                 type="number"
                 inputMode="numeric"
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 pr-16 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
+                value={deposit}
+                onChange={(e) => setDeposit(e.target.value)}
+                className={`w-full rounded-xl border bg-white px-4 py-3 pr-16 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 ${
+                  hasError("deposit") ? "border-red-400" : "border-gray-200"
+                }`}
                 placeholder="500"
               />
               <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-semibold text-gray-400">
                 CAD
               </span>
             </div>
+            {hasError("deposit") && (
+              <p className="text-sm text-red-500">{errors.deposit}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -226,8 +510,13 @@ const RentNewPostPage = () => {
               value={earliestMoveInDate}
               onChange={(e) => setEarliestMoveInDate(e.target.value)}
               min={today}
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
+              className={inputClassName("earliestMoveInDate")}
             />
+            {hasError("earliestMoveInDate") && (
+              <p className="text-sm text-red-500">
+                {errors.earliestMoveInDate}
+              </p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -248,6 +537,14 @@ const RentNewPostPage = () => {
                 >
                   <input
                     type="checkbox"
+                    checked={selectedConditions.includes(condition)}
+                    onChange={() =>
+                      toggleSelection(
+                        condition,
+                        selectedConditions,
+                        setSelectedConditions,
+                      )
+                    }
                     className="h-4 w-4 rounded border-gray-300 text-[var(--accent-strong)] focus:ring-[var(--accent-strong)]"
                   />
                   <span>{condition}</span>
@@ -277,10 +574,19 @@ const RentNewPostPage = () => {
                   value={contractPeriodValue}
                   onChange={(e) => setContractPeriodValue(e.target.value)}
                   placeholder="2"
-                  className="w-20 rounded-xl border border-gray-200 bg-white px-3 py-2 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
+                  className={`w-20 rounded-xl border bg-white px-3 py-2 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 ${
+                    hasError("contractPeriodValue")
+                      ? "border-red-400"
+                      : "border-gray-200"
+                  }`}
                 />
                 <span className="text-sm text-gray-800">ヶ月以上</span>
               </div>
+            )}
+            {hasError("contractPeriodValue") && (
+              <p className="text-sm text-red-500">
+                {errors.contractPeriodValue}
+              </p>
             )}
           </div>
 
@@ -297,6 +603,14 @@ const RentNewPostPage = () => {
                 >
                   <input
                     type="checkbox"
+                    checked={selectedAmenities.includes(equipment)}
+                    onChange={() =>
+                      toggleSelection(
+                        equipment,
+                        selectedAmenities,
+                        setSelectedAmenities,
+                      )
+                    }
                     className="h-4 w-4 rounded border-gray-300 text-[var(--accent-strong)] focus:ring-[var(--accent-strong)]"
                   />
                   <span>{equipment}</span>
@@ -312,6 +626,8 @@ const RentNewPostPage = () => {
             </div>
             <textarea
               rows={3}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
               className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
               placeholder="追加の情報があれば記入してください"
             />
@@ -322,6 +638,9 @@ const RentNewPostPage = () => {
               <span>連絡先</span>
               <span className="text-[var(--accent-strong)]">(必須・複数選択可)</span>
             </div>
+            {hasError("contact") && (
+              <p className="text-sm text-red-500">{errors.contact}</p>
+            )}
             <div className="space-y-3">
               <label className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-sm transition hover:border-[var(--accent-strong)]/60">
                 <input
@@ -350,9 +669,12 @@ const RentNewPostPage = () => {
                       email: { ...contactMethods.email, value: e.target.value },
                     })
                   }
-                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
+                  className={inputClassName("email")}
                   placeholder="例：example@email.com"
                 />
+              )}
+              {hasError("email") && (
+                <p className="text-sm text-red-500">{errors.email}</p>
               )}
 
               <label className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-sm transition hover:border-[var(--accent-strong)]/60">
@@ -383,9 +705,12 @@ const RentNewPostPage = () => {
                       phone: { ...contactMethods.phone, value: e.target.value },
                     })
                   }
-                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
+                  className={inputClassName("phone")}
                   placeholder="例：604-123-4567"
                 />
+              )}
+              {hasError("phone") && (
+                <p className="text-sm text-red-500">{errors.phone}</p>
               )}
 
               <label className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-sm transition hover:border-[var(--accent-strong)]/60">
@@ -415,9 +740,12 @@ const RentNewPostPage = () => {
                       line: { ...contactMethods.line, value: e.target.value },
                     })
                   }
-                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
+                  className={inputClassName("line")}
                   placeholder="例：line_id_123"
                 />
+              )}
+              {hasError("line") && (
+                <p className="text-sm text-red-500">{errors.line}</p>
               )}
             </div>
           </div>
@@ -435,14 +763,18 @@ const RentNewPostPage = () => {
 
       <div className="fixed bottom-0 left-0 right-0 border-t border-gray-200 bg-white/95 backdrop-blur">
         <div className="mx-auto w-full max-w-screen-sm px-4 py-4">
-          <p className="mb-2 text-xs font-semibold text-[var(--accent-strong)]">
-            必須項目を入力してください
-          </p>
+          {helperMessage && (
+            <p className={`mb-2 text-xs font-semibold ${helperMessageClass}`}>
+              {helperMessage}
+            </p>
+          )}
           <button
             type="button"
-            className="w-full rounded-full bg-[var(--accent-strong)] px-4 py-4 text-base font-semibold text-white shadow-lg shadow-[var(--accent-strong)]/30 transition hover:translate-y-[-1px] hover:shadow-xl"
+            onClick={handleSubmit}
+            disabled={isSubmitting}
+            className="w-full rounded-full bg-[var(--accent-strong)] px-4 py-4 text-base font-semibold text-white shadow-lg shadow-[var(--accent-strong)]/30 transition hover:translate-y-[-1px] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
           >
-            投稿する
+            {isSubmitting ? "投稿中..." : "投稿する"}
           </button>
         </div>
       </div>

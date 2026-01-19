@@ -232,3 +232,87 @@ export const convertAmenitiesToEnglish = amenitiesTranslator.arrayToEnglish;
  * 設備の配列を英語から日本語に変換
  */
 export const convertAmenitiesToJapanese = amenitiesTranslator.arrayToJapanese;
+
+// ============================================================
+// 部屋タイプ（Room Types）の変換
+// ============================================================
+
+const ROOM_TYPES_JA_TO_EN = {
+  "マスタールーム": "master_room",
+  "セカンドルーム": "second_room",
+  "ソラリウム": "solarium",
+  "デン": "den",
+  "ベースメント": "basement",
+  "その他": "other",
+} as const;
+
+const ROOM_TYPES_EN_TO_JA: Record<string, string> = {
+  master_room: "マスタールーム",
+  second_room: "セカンドルーム",
+  solarium: "ソラリウム",
+  den: "デン",
+  basement: "ベースメント",
+  other: "その他",
+};
+
+const roomTypeTranslator = createBidirectionalTranslator(
+  ROOM_TYPES_JA_TO_EN,
+  ROOM_TYPES_EN_TO_JA
+);
+
+/**
+ * 部屋タイプを日本語から英語に変換
+ */
+export const convertRoomTypeToEnglish = roomTypeTranslator.toEnglish;
+
+/**
+ * 部屋タイプを英語から日本語に変換
+ */
+export const convertRoomTypeToJapanese = roomTypeTranslator.toJapanese;
+
+// ============================================================
+// エリア（Areas）の変換
+// ============================================================
+
+const AREAS_JA_TO_EN = {
+  "ダウンタウン": "downtown",
+  "キツラノ": "kitsilano",
+  "バンクーバウエストサイド": "vancouver_west_side",
+  "イーストバンクーバ": "east_vancouver",
+  "ノースバンクーバ": "north_vancouver",
+  "ウェストバンクーバ": "west_vancouver",
+  "バーナビ": "burnaby",
+  "リッチモンド": "richmond",
+  "ニューウエストミニスター": "new_westminster",
+  "サレー": "surrey",
+  "その他": "other",
+} as const;
+
+const AREAS_EN_TO_JA: Record<string, string> = {
+  downtown: "ダウンタウン",
+  kitsilano: "キツラノ",
+  vancouver_west_side: "バンクーバウエストサイド",
+  east_vancouver: "イーストバンクーバ",
+  north_vancouver: "ノースバンクーバ",
+  west_vancouver: "ウェストバンクーバ",
+  burnaby: "バーナビ",
+  richmond: "リッチモンド",
+  new_westminster: "ニューウエストミニスター",
+  surrey: "サレー",
+  other: "その他",
+};
+
+const areasTranslator = createBidirectionalTranslator(
+  AREAS_JA_TO_EN,
+  AREAS_EN_TO_JA
+);
+
+/**
+ * エリアを日本語から英語に変換
+ */
+export const convertAreaToEnglish = areasTranslator.toEnglish;
+
+/**
+ * エリアを英語から日本語に変換
+ */
+export const convertAreaToJapanese = areasTranslator.toJapanese;

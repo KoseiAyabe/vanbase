@@ -2,8 +2,10 @@ import { supabaseFetch } from "./supabase/client";
 import type { PostFeedRecord, RentPostRecord } from "./supabase/types";
 import { getImageUrls, getListingImage } from "./postImages";
 import {
+  convertAreaToJapanese,
   convertMoveInConditionsToJapanese,
   convertAmenitiesToJapanese,
+  convertRoomTypeToJapanese,
 } from "./translations";
 import { formatDateTime, ensureStringArray } from "./formatters";
 
@@ -52,7 +54,7 @@ function mapToSummary(record: PostFeedRecord): RentSummary {
     id: record.id,
     slug: record.slug,
     title: record.title,
-    area: record.area,
+    area: convertAreaToJapanese(record.area),
     priceMonthly: record.money,
     currency: "CAD",
     description: record.description,
@@ -74,14 +76,14 @@ function mapToDetail(record: RentPostRecord): RentDetail {
     id: record.id,
     slug: record.slug,
     title: record.title,
-    area: record.area,
+    area: convertAreaToJapanese(record.area),
     priceMonthly: record.money,
     currency: "CAD",
     description: record.description,
     postedAt: record.created_at, // ISO文字列をそのまま保持
     galleryImages,
     rentDetails: {
-      roomType: rentDetails?.room_type ?? "未設定",
+      roomType: convertRoomTypeToJapanese(rentDetails?.room_type ?? "未設定"),
       address: rentDetails?.address_rough ?? "未設定",
       access: rentDetails?.access ?? "未設定",
       earliestMoveIn,
