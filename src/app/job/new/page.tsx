@@ -3,6 +3,7 @@
 import Footer from "@/components/Footer";
 import { ArrowLeft, Camera, Plus, Save } from "lucide-react";
 import Link from "next/link";
+import { areaOptions } from "@/lib/mock/areas";
 import { useState } from "react";
 
 const benefitOptions = [
@@ -15,6 +16,15 @@ const benefitOptions = [
   "駐車スペースあり",
   "Zone1圏内",
 ];
+
+const workTypeOptions = [
+  "正社員",
+  "契約社員",
+  "フルタイム",
+  "パートタイム",
+  "カジュアル（不定期・シフト制）",
+  "その他（詳細説明欄に記載）",
+]
 
 const JobNewPostPage = () => {
   const [contractPeriodChecked, setContractPeriodChecked] = useState(false);
@@ -110,6 +120,21 @@ const JobNewPostPage = () => {
 
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+              <span>エリア</span>
+              <span className="text-[var(--accent-strong)]">(必須)</span>
+            </div>
+            <select className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10">
+              <option value="">選択してください</option>
+              {areaOptions.map((area) => (
+                <option key={area} value={area}>
+                  {area}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
               <span>勤務地</span>
               <span className="text-[var(--accent-strong)]">(必須)</span>
             </div>
@@ -148,9 +173,9 @@ const JobNewPostPage = () => {
             </div>
           </div>
 
-          <div className="space-y-2">
+          {/* <div className="space-y-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
-              <span>勤務時間</span>
+              <span>勤務形態</span>
               <span className="text-[var(--accent-strong)]">(必須)</span>
             </div>
             <textarea
@@ -158,6 +183,20 @@ const JobNewPostPage = () => {
               className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
               placeholder="例：週20-30時間、シフト制、フルタイムなど"
             />
+          </div> */}
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+              <span>勤務形態</span>
+              <span className="text-[var(--accent-strong)]">(必須)</span>
+            </div>
+            <select className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10">
+              <option value="">選択してください</option>
+              {workTypeOptions.map((workType) => (
+                <option key={workType} value={workType}>
+                  {workType}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="space-y-2">
@@ -221,7 +260,7 @@ const JobNewPostPage = () => {
 
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
-              <span>その他</span>
+              <span>詳細情報</span>
               <span className="text-gray-400">(任意)</span>
             </div>
             <textarea

@@ -4,7 +4,7 @@ import SearchBar from "@/components/SearchBar";
 import FilterChips from "@/components/FilterChips";
 import Footer from "@/components/Footer";
 import FloatingActionButton from "@/components/FloatingActionButton";
-import ListingCard from "@/components/ListingCard";
+import RentListingCard from "@/components/RentListingCard";
 import { fetchRentListings } from "@/lib/rent";
 import type { RentSummary } from "@/lib/rent";
 
@@ -42,7 +42,7 @@ export default async function Home() {
           </div>
         ) : (
           rentListings.map((listing) => (
-            <ListingCard key={listing.id} listing={listing} />
+            <RentListingCard key={listing.id} listing={listing} />
           ))
         )}
       </main>

@@ -20,9 +20,18 @@ export default function ExpandableText({
       ? text
       : text.slice(0, maxLength) + "...";
 
+  const renderTextWithLineBreaks = (str: string) => {
+    return str.split("\n").map((line, index, array) => (
+      <span key={index}>
+        {line}
+        {index < array.length - 1 && <br />}
+      </span>
+    ));
+  };
+
   return (
     <div className="space-y-2">
-      <p className="leading-7 text-gray-800">{displayText}</p>
+      <p className="leading-7 text-gray-800">{renderTextWithLineBreaks(displayText)}</p>
       {shouldTruncate && showToggle && (
         <button
           type="button"

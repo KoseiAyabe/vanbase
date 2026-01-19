@@ -1,5 +1,6 @@
 import Footer from "@/components/Footer";
 import ExpandableText from "@/components/ExpandableText";
+import ShareButton from "@/components/ShareButton";
 import { fetchRentDetail } from "@/lib/rent";
 import {
   ArrowLeft,
@@ -193,7 +194,7 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
               <CircleDollarSign className="h-4 w-4 text-gray-400" />
               <span className="w-20 text-gray-500">家賃</span>
               {/* <span className="text-lg font-bold text-[var(--accent-strong)]">{rentDetail.priceMonthly}/月</span> */}
-              <span className="text-lg font-bold text-[var(--accent-strong)]">{priceLabel}/月</span>
+              <span className="text-lg font-bold text-[var(--accent-strong)]">{priceLabel}</span>
             </div>
             <div className="flex items-center gap-2">
               <BadgeDollarSign className="h-4 w-4 text-gray-400" />
@@ -223,13 +224,13 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
               <Heart className="h-4 w-4" />
               保存
             </button>
-            <button
-              type="button"
+            <ShareButton
+              slug={slug}
+              path="rent"
+              title={rentDetail.title}
+              area={rentDetail.area}
               className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-800 shadow-sm transition hover:border-[var(--accent-strong)] hover:text-[var(--accent-strong)]"
-            >
-              <Share2 className="h-4 w-4" />
-              共有
-            </button>
+            />
           </div>
 
           <div className="space-y-1">
@@ -307,12 +308,6 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
 
           <h2 className="text-lg font-semibold text-gray-900">詳細説明</h2>
           <ExpandableText text={rentDetail.description} maxLength={100} showToggle={true} />
-          {/* {rentDetail.rentDetails.extraNote && (
-            <div className="rounded-lg bg-gray-50 px-4 py-3 text-sm leading-6 text-gray-700">
-              <p className="font-semibold text-gray-900">補足</p>
-              <p>{rentDetail.rentDetails.extraNote}</p>
-            </div>
-          )} */}
         </section>
 
         <section className="mt-3 space-y-5 bg-white px-5 py-6 shadow-sm ring-1 ring-gray-100">

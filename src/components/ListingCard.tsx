@@ -1,27 +1,65 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, MapPin, DollarSign } from "lucide-react";
-import type { RentSummary } from "@/lib/rent";
-import ExpandableText from "@/components/ExpandableText";
+import { Heart, MapPin, DollarSign, Share2 } from "lucide-react";
+import { ReactNode, useState } from "react";
 
-type Props = {
-  listing: RentSummary;
-};
+export interface ListingCardData {
+  title: string;
+  area: string;
+  description: string;
+  postedAt: string;
+  imageUrl: string;
+  slug: string;
+  isLiked?: boolean;
+}
 
-const ListingCard = ({ listing }: Props) => {
-  const {
-    area,
-    description,
-    priceMonthly,
-    title,
-    postedAt,
-    imageUrl,
-    slug,
-  } = listing;
+interface Props<T extends ListingCardData> {
+  listing: T;
+  basePath: string;
+  renderMetadata?: (listing: T) => ReactNode;
+  renderDescription?: (listing: T) => ReactNode;
+}
+
+const ListingCard = <T extends ListingCardData>({
+  listing,
+  basePath,
+  renderMetadata,
+  renderDescription,
+}: Props<T>) => {
+  const [copied, setCopied] = useState(false);
+  const { title, area, description, imageUrl, slug, postedAt, isLiked = false } = listing;
+
+  const handleShare = async () => {
+    const url = `${typeof window !== "undefined" ? window.location.origin : ""}/${basePath}/${slug}`;
+
+    // 常にURLだけをコピー
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (error) {
+      console.error("Failed to copy URL", error);
+    }
+
+    // Web Share API が利用可能な場合、共有メニューを開く
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: title,
+          text: `${title} - ${area}`,
+          url: url,
+        });
+      } catch (error) {
+        console.log("Share cancelled");
+      }
+    }
+  };
 
   return (
     <article className="overflow-hidden bg-white shadow-sm ring-1 ring-gray-100">
-      <Link href={`/rent/${slug}`} className="block">
+      <Link href={`/${basePath}/${slug}`} className="block">
         <div className="relative aspect-[4/3] w-full">
           <Image
             src={imageUrl}
@@ -34,37 +72,59 @@ const ListingCard = ({ listing }: Props) => {
         </div>
       </Link>
       <div className="flex flex-col gap-3 px-5 py-5">
-        <Link href={`/rent/${slug}`} className="block">
+        <Link href={`/${basePath}/${slug}`} className="block">
           <h2 className="text-lg font-semibold leading-6 text-gray-900">
             {title}
           </h2>
         </Link>
-        <div className="grid grid-cols-2 gap-3 text-[13px] font-medium text-gray-700">
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-1.5 text-base">
-              <MapPin className="h-5 w-5 text-gray-400" />
-              <span>{area}</span>
+
+        {renderMetadata ? (
+          renderMetadata(listing)
+        ) : (
+          <div className="grid grid-cols-2 gap-3 text-[13px] font-medium text-gray-700">
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center gap-1.5 text-lg">
+                <MapPin className="h-5 w-5 text-gray-400" />
+                <span>{area}</span>
+              </div>
             </div>
           </div>
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-1.5 text-base">
-              <DollarSign className="h-5 w-5 text-gray-400" />
-              <span>{priceMonthly}</span>
-            </div>
-          </div>
-        </div>
-        <div className="text-sm">
-          <ExpandableText text={description} maxLength={100} showToggle={false} />
-        </div>
+        )}
+
+        {renderDescription ? (
+          renderDescription(listing)
+        ) : (
+          <p className="text-sm leading-6 text-gray-700 line-clamp-2">
+            {description}
+          </p>
+        )}
+
         <div className="flex items-center justify-between text-xs text-gray-400">
           <span>{postedAt}</span>
-          <button
-            type="button"
-            aria-label="お気に入りに追加"
-            className="flex h-9 w-9 items-center justify-center rounded-full transition hover:text-[var(--accent-strong)] text-gray-400"
-          >
-            <Heart className="h-5 w-5 text-gray-400" />
-          </button>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={handleShare}
+              aria-label="共有する"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full transition hover:text-[var(--accent-strong)] text-gray-400"
+            >
+              <Share2 className="h-5 w-5" />
+              {copied && (
+                <div className="absolute bottom-full mb-2 whitespace-nowrap rounded-lg bg-gray-900 px-3 py-2 text-xs font-semibold text-white">
+                  URLをコピーしました
+                </div>
+              )}
+            </button>
+            <button
+              type="button"
+              aria-label="お気に入りに追加"
+              className={`flex h-9 w-9 items-center justify-center rounded-full transition hover:text-[var(--accent-strong)] ${
+                isLiked ? "text-[var(--accent-strong)]" : "text-gray-400"
+              }`}
+            >
+              <Heart className="h-5 w-5" />
+            </button>
+          </div>
         </div>
       </div>
     </article>

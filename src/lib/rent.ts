@@ -1,9 +1,11 @@
 import { supabaseFetch } from "./supabase/client";
-import type { PostImage, RentPostRecord } from "./supabase/types";
+import type { PostFeedRecord, RentPostRecord } from "./supabase/types";
+import { getImageUrls, getListingImage } from "./postImages";
 import {
   convertMoveInConditionsToJapanese,
   convertAmenitiesToJapanese,
-} from "./rentTranslations";
+} from "./translations";
+import { formatDateTime, ensureStringArray } from "./formatters";
 
 export type RentSummary = {
   id: string;
@@ -35,7 +37,6 @@ export type RentDetail = {
     deposit: number | null;
     moveInConditions: string[];
     amenities: string[];
-    extraNote: string;
   };
   contact: {
     email: string;
@@ -44,59 +45,8 @@ export type RentDetail = {
   };
 };
 
-const PLACEHOLDER_IMAGE =
-  "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1200&q=80";
-
-const datetimeFormatter = new Intl.DateTimeFormat("ja-JP", {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
-
-const dateFormatter = new Intl.DateTimeFormat("ja-JP", {
-  dateStyle: "medium",
-});
-
-function formatDateTime(value: string) {
-  return datetimeFormatter.format(new Date(value));
-}
-
-function formatDate(value: string) {
-  return dateFormatter.format(new Date(value));
-}
-
-function ensureStringArray(value: unknown): string[] {
-  if (!Array.isArray(value)) {
-    return [];
-  }
-
-  return value.filter((entry): entry is string => typeof entry === "string");
-}
-
-function sortImages(images?: PostImage[] | null) {
-  if (!images) {
-    return [];
-  }
-
-  return [...images].sort((a, b) => {
-    const orderA = a.sort_order ?? Number.MAX_SAFE_INTEGER;
-    const orderB = b.sort_order ?? Number.MAX_SAFE_INTEGER;
-
-    return orderA - orderB;
-  });
-}
-
-function getImageUrls(images?: PostImage[] | null) {
-  const sorted = sortImages(images);
-
-  if (sorted.length === 0) {
-    return [PLACEHOLDER_IMAGE];
-  }
-
-  return sorted.map((image) => image.path || PLACEHOLDER_IMAGE);
-}
-
-function mapToSummary(record: RentPostRecord): RentSummary {
-  const imageUrl = getImageUrls(record.post_images)[0];
+function mapToSummary(record: PostFeedRecord): RentSummary {
+  const imageUrl = getListingImage(record);
 
   return {
     id: record.id,
@@ -142,7 +92,6 @@ function mapToDetail(record: RentPostRecord): RentDetail {
       amenities: convertAmenitiesToJapanese(
         ensureStringArray(rentDetails?.amenities)
       ),
-      extraNote: rentDetails?.extra_note ?? "",
     },
     contact: {
       email: rentDetails?.contact_email ?? "",
@@ -155,7 +104,7 @@ function mapToDetail(record: RentPostRecord): RentDetail {
 export async function fetchRentListings(): Promise<RentSummary[]> {
   const params = {
     select:
-      "id,slug,title,area,money,description,created_at,expires_at,status,is_hidden,post_images(path,sort_order)",
+      "id,slug,title,area,money,description,created_at,post_images(path,sort_order)",
     category: "eq.rent",
     is_hidden: "eq.false",
     status: "eq.open",
@@ -163,7 +112,7 @@ export async function fetchRentListings(): Promise<RentSummary[]> {
     order: "created_at.desc",
   };
 
-  const records = await supabaseFetch<RentPostRecord[]>("posts", params);
+  const records = await supabaseFetch<PostFeedRecord[]>("posts_feed", params);
 
   return records.map(mapToSummary);
 }
@@ -173,7 +122,7 @@ export async function fetchRentDetail(
 ): Promise<RentDetail | null> {
   const params = {
     select:
-      "id,slug,title,area,money,description,created_at,expires_at,status,is_hidden,post_images(path,sort_order),rent_details(room_type,address_rough,access,deposit,available_from,move_in_conditions,amenities,extra_note,contact_email,contact_phone,contact_line_id)",
+      "id,slug,title,area,money,description,created_at,expires_at,status,is_hidden,post_images(path,sort_order),rent_details(room_type,address_rough,access,deposit,available_from,move_in_conditions,amenities,contact_email,contact_phone,contact_line_id)",
     slug: `eq.${slug}`,
     category: "eq.rent",
     is_hidden: "eq.false",

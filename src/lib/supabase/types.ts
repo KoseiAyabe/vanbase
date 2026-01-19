@@ -6,7 +6,6 @@ export type Post = {
   status: string;
   area: string;
   money: number;
-  hour: number | null;
   description: string;
   expires_at: string;
   is_hidden: boolean;
@@ -36,13 +35,68 @@ export type RentDetails = {
   available_from: string | null;
   move_in_conditions: string[] | null;
   amenities: string[] | null;
+  contact_email: string | null;
+  contact_phone: string | null;
+  contact_line_id: string | null;
+};
+
+export type JobDetails = {
+  post_id: string;
+  store_name: string;
+  address: string;
+  access: string | null;
+  work_hours: string;
+  requirements: string | null;
+  start_timing: string | null;
+  benefits: string[] | null;
   extra_note: string | null;
   contact_email: string | null;
   contact_phone: string | null;
   contact_line_id: string | null;
 };
 
+export type MarketDetails = {
+  post_id: string;
+  condition: string;
+  handoff_method: string;
+  extra_note: string | null;
+  contact_email: string | null;
+  contact_phone: string | null;
+  contact_line_id: string | null;
+};
+
+export type PostFeedRecord = {
+  id: string;
+  category: string;
+  slug: string;
+  title: string;
+  area: string;
+  money: number;
+  description: string;
+  created_at: string;
+  status?: string;
+  is_hidden?: boolean;
+  expires_at?: string;
+  image_url?: string | null;
+  image_path?: string | null;
+  thumbnail_url?: string | null;
+  subtitle?: string | null;
+  work_hours?: string | null;
+  condition?: string | null;
+  post_images?: PostImage[] | null;
+};
+
 export type RentPostRecord = Post & {
   post_images?: PostImage[] | null;
   rent_details?: RentDetails | null;
+};
+
+export type JobPostRecord = Post & {
+  post_images?: PostImage[] | null;
+  job_details?: JobDetails | null;
+};
+
+export type MarketPostRecord = Post & {
+  post_images?: PostImage[] | null;
+  market_details?: MarketDetails | null;
 };

@@ -1,0 +1,234 @@
+/**
+ * 汎用翻訳ユーティリティ
+ * 様々なドメイン向けの日本語⇔英語変換機能を提供
+ */
+
+/**
+ * 汎用的な辞書ベースの変換関数生成器
+ */
+function createBidirectionalTranslator<T extends Record<string, string>>(
+  jaToEn: T,
+  enToJa: Record<string, string>
+) {
+  return {
+    toEnglish: (japanese: string): string => jaToEn[japanese] || japanese,
+    toJapanese: (english: string): string => enToJa[english] || english,
+    arrayToEnglish: (japaneseArray: string[]): string[] =>
+      japaneseArray.map((item) => jaToEn[item] || item),
+    arrayToJapanese: (englishArray: string[]): string[] =>
+      englishArray.map((item) => enToJa[item] || item),
+  };
+}
+
+// ============================================================
+// 待遇・福利厚生（Benefits）の変換
+// ============================================================
+
+const BENEFITS_JA_TO_EN = {
+  "チップあり": "tips",
+  "まかないあり": "meal_included",
+  "割引あり": "employee_discount",
+  "制服支給あり": "uniform_provided",
+  "柔軟なシフト": "flexible_shift",
+  "ビザ援助あり": "visa_sponsorship",
+  "駐車スペースあり": "parking",
+  "Zone1圏内": "zone1_location",
+} as const;
+
+const BENEFITS_EN_TO_JA: Record<string, string> = {
+  tips: "チップあり",
+  meal_included: "まかないあり",
+  employee_discount: "割引あり",
+  uniform_provided: "制服支給あり",
+  flexible_shift: "柔軟なシフト",
+  visa_sponsorship: "ビザ援助あり",
+  parking: "駐車スペースあり",
+  zone1_location: "Zone1圏内",
+};
+
+const benefitsTranslator = createBidirectionalTranslator(
+  BENEFITS_JA_TO_EN,
+  BENEFITS_EN_TO_JA
+);
+
+/**
+ * 待遇・福利厚生を日本語から英語に変換
+ */
+export const convertBenefitToEnglish = benefitsTranslator.toEnglish;
+
+/**
+ * 待遇・福利厚生を英語から日本語に変換
+ */
+export const convertBenefitToJapanese = benefitsTranslator.toJapanese;
+
+/**
+ * 待遇・福利厚生の配列を日本語から英語に変換
+ */
+export const convertBenefitsToEnglish = benefitsTranslator.arrayToEnglish;
+
+/**
+ * 待遇・福利厚生の配列を英語から日本語に変換
+ */
+export const convertBenefitsToJapanese = benefitsTranslator.arrayToJapanese;
+
+// ============================================================
+// 入居条件（Move-in Conditions）の変換
+// ============================================================
+
+const MOVE_IN_CONDITIONS_JA_TO_EN = {
+  "男性限定": "male_only",
+  "女性限定": "female_only",
+  "日本人限定": "japanese_only",
+  "禁煙": "no_smoking",
+} as const;
+
+const MOVE_IN_CONDITIONS_EN_TO_JA: Record<string, string> = {
+  male_only: "男性限定",
+  female_only: "女性限定",
+  japanese_only: "日本人限定",
+  no_smoking: "禁煙",
+};
+
+const moveInConditionsTranslator = createBidirectionalTranslator(
+  MOVE_IN_CONDITIONS_JA_TO_EN,
+  MOVE_IN_CONDITIONS_EN_TO_JA
+);
+
+/**
+ * 契約期間の文字列を英語形式に変換
+ * @param months 月数（文字列または数値）
+ * @returns 英語形式の文字列（例: "minimum_period_2_month"）
+ */
+export function convertContractPeriodToEnglish(
+  months: string | number
+): string {
+  const numMonths = typeof months === "string" ? parseInt(months, 10) : months;
+  if (isNaN(numMonths) || numMonths < 1) {
+    throw new Error("Invalid contract period");
+  }
+  return `minimum_period_${numMonths}_month`;
+}
+
+/**
+ * 契約期間の英語形式を日本語に変換
+ * @param englishValue 英語形式の文字列（例: "minimum_period_2_month"）
+ * @returns 日本語の文字列（例: "契約期間2ヶ月以上"）
+ */
+export function convertContractPeriodToJapanese(englishValue: string): string {
+  const match = englishValue.match(/^minimum_period_(\d+)_month$/);
+  if (!match) {
+    return englishValue;
+  }
+  const months = match[1];
+  return `契約期間${months}ヶ月以上`;
+}
+
+/**
+ * 単一の入居条件を日本語から英語に変換（契約期間対応）
+ */
+export function convertMoveInConditionToEnglish(
+  japaneseCondition: string
+): string {
+  const contractPeriodMatch = japaneseCondition.match(/^契約期間(\d+)ヶ月以上$/);
+  if (contractPeriodMatch) {
+    const months = contractPeriodMatch[1];
+    return convertContractPeriodToEnglish(months);
+  }
+  return moveInConditionsTranslator.toEnglish(japaneseCondition);
+}
+
+/**
+ * 単一の入居条件を英語から日本語に変換（契約期間対応）
+ */
+export function convertMoveInConditionToJapanese(
+  englishCondition: string
+): string {
+  if (
+    englishCondition.startsWith("minimum_period_") &&
+    englishCondition.endsWith("_month")
+  ) {
+    return convertContractPeriodToJapanese(englishCondition);
+  }
+  return moveInConditionsTranslator.toJapanese(englishCondition);
+}
+
+/**
+ * 入居条件の配列を日本語から英語に変換（契約期間対応）
+ */
+export function convertMoveInConditionsToEnglish(
+  japaneseConditions: string[]
+): string[] {
+  return japaneseConditions.map(convertMoveInConditionToEnglish);
+}
+
+/**
+ * 入居条件の配列を英語から日本語に変換（契約期間対応）
+ */
+export function convertMoveInConditionsToJapanese(
+  englishConditions: string[]
+): string[] {
+  return englishConditions.map(convertMoveInConditionToJapanese);
+}
+
+// ============================================================
+// 設備（Amenities）の変換
+// ============================================================
+
+const AMENITIES_JA_TO_EN = {
+  "家具付き": "furnished",
+  "洗濯機・乾燥機": "washer_dryer",
+  "SkyTrain駅近く": "skytrain_nearby",
+  "バス停近く": "bus_stop_nearby",
+  "WiFi込み": "wifi_included",
+  "水道代込み": "utilities_included",
+  "セキュリティ完備": "security",
+  "駐車スペースあり": "parking",
+  "専用バスルーム": "private_bathroom",
+  "プール付き": "pool",
+  "ジム付き": "gym",
+  "ジャグジー付き": "jacuzzi",
+  "お米フリー": "rice_free",
+  "日用品フリー": "daily_necessities_free",
+} as const;
+
+const AMENITIES_EN_TO_JA: Record<string, string> = {
+  furnished: "家具付き",
+  washer_dryer: "洗濯機・乾燥機",
+  skytrain_nearby: "SkyTrain駅近く",
+  bus_stop_nearby: "バス停近く",
+  wifi_included: "WiFi込み",
+  utilities_included: "水道代込み",
+  security: "セキュリティ完備",
+  parking: "駐車スペースあり",
+  private_bathroom: "専用バスルーム",
+  pool: "プール付き",
+  gym: "ジム付き",
+  jacuzzi: "ジャグジー付き",
+  rice_free: "お米フリー",
+  daily_necessities_free: "日用品フリー",
+};
+
+const amenitiesTranslator = createBidirectionalTranslator(
+  AMENITIES_JA_TO_EN,
+  AMENITIES_EN_TO_JA
+);
+
+/**
+ * 設備を日本語から英語に変換
+ */
+export const convertAmenityToEnglish = amenitiesTranslator.toEnglish;
+
+/**
+ * 設備を英語から日本語に変換
+ */
+export const convertAmenityToJapanese = amenitiesTranslator.toJapanese;
+
+/**
+ * 設備の配列を日本語から英語に変換
+ */
+export const convertAmenitiesToEnglish = amenitiesTranslator.arrayToEnglish;
+
+/**
+ * 設備の配列を英語から日本語に変換
+ */
+export const convertAmenitiesToJapanese = amenitiesTranslator.arrayToJapanese;

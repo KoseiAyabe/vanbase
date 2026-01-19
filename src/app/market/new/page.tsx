@@ -3,17 +3,15 @@
 import Footer from "@/components/Footer";
 import { ArrowLeft, Camera, Plus, Save } from "lucide-react";
 import Link from "next/link";
+import { areaOptions } from "@/lib/mock/areas";
 import { useState } from "react";
 
-const benefitOptions = [
-  "チップあり",
-  "まかないあり",
-  "割引あり",
-  "制服支給あり",
-  "柔軟なシフト",
-  "ビザ援助あり",
-  "駐車スペースあり",
-  "Zone1圏内",
+const conditionOptions = [
+  "新品・未使用", // 新品で購入し一度も使用していない
+  "未使用に近い", // 数回使用し、あまり使用感がない
+  "目立った傷や汚れなし", // 細かな使用感・傷・汚れはあるが、目立たない
+  "やや傷や汚れあり", // 目に付く傷や汚れがある
+  "傷や汚れあり", // 多くの人が見てわかるような傷や汚れがある
 ];
 
 const MarketNewPostPage = () => {
@@ -117,6 +115,48 @@ const MarketNewPostPage = () => {
 
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+              <span>エリア</span>
+              <span className="text-[var(--accent-strong)]">(必須)</span>
+            </div>
+            <select className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10">
+              <option value="">選択してください</option>
+              {areaOptions.map((area) => (
+                <option key={area} value={area}>
+                  {area}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+              <span>商品の状態</span>
+              <span className="text-[var(--accent-strong)]">(必須)</span>
+            </div>
+            <select className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10">
+              <option value="">選択してください</option>
+              {conditionOptions.map((area) => (
+                <option key={area} value={area}>
+                  {area}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+              <span>受け渡し方法</span>
+              <span className="text-[var(--accent-strong)]">(必須)</span>
+            </div>
+            <textarea
+              rows={3}
+              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
+              placeholder="例：配送可能・直接の受け渡しのみなど"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
               <span>商品の説明</span>
               <span className="text-[var(--accent-strong)]">(必須)</span>
             </div>
@@ -141,7 +181,7 @@ const MarketNewPostPage = () => {
 
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
-              <span>連絡先</span>
+              <span>補足情報</span>
               <span className="text-[var(--accent-strong)]">(必須・複数選択可)</span>
             </div>
             <div className="space-y-3">
