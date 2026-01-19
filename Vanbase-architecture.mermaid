@@ -1,0 +1,44 @@
+%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#fff','primaryTextColor':'#000','primaryBorderColor':'#666','lineColor':'#666','secondaryColor':'#f5f5f5','tertiaryColor':'#fff','background':'#fff','mainBkg':'#fff','secondBkg':'#f5f5f5'}}}%%
+graph TB
+    subgraph Client["<b>クライアント</b>"]
+        A[ブラウザ]
+    end
+    
+    subgraph Vercel["<b>Vercel</b>"]
+        B[Next.js App Router]
+        C[Server Components]
+        D[API Routes]
+        E[Static Pages]
+    end
+    
+    subgraph Supabase["<b>Supabase</b>"]
+        F[Supabase Auth]
+        G[(PostgreSQL)]
+        H[Storage Bucket]
+    end
+    
+    subgraph External["<b>外部サービス</b>"]
+        J[問い合わせフォーム]
+    end
+    
+    A -->|HTTPS| B
+    B --> C
+    B --> D
+    B --> E
+    
+    C -->|認証| F
+    D -->|認証| F
+    C -->|データ取得/更新| G
+    D -->|データ取得/更新| G
+    C -->|画像URL取得| H
+    D -->|画像アップロード| H
+    
+    F -->|ユーザー管理| G
+    F -->|Email/Password<br/>Google OAuth| A
+    
+    A -->|お問い合わせ| J
+    
+    style B fill:#0070f3,stroke:#0070f3,color:#fff
+    style F fill:#3ecf8e,stroke:#3ecf8e,color:#fff
+    style G fill:#3ecf8e,stroke:#3ecf8e,color:#fff
+    style H fill:#3ecf8e,stroke:#3ecf8e,color:#fff
