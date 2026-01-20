@@ -316,3 +316,77 @@ export const convertAreaToEnglish = areasTranslator.toEnglish;
  * エリアを英語から日本語に変換
  */
 export const convertAreaToJapanese = areasTranslator.toJapanese;
+
+// ============================================================
+// 勤務形態（Work Types）の変換
+// ============================================================
+
+const WORK_TYPES_JA_TO_EN = {
+  正社員: "full_time_employee",
+  契約社員: "contract_employee",
+  フルタイム: "full_time",
+  パートタイム: "part_time",
+  "カジュアル（不定期・シフト制）": "casual_shift",
+  "その他（詳細説明欄に記載）": "other",
+} as const;
+
+const WORK_TYPES_EN_TO_JA: Record<string, string> = {
+  full_time_employee: "正社員",
+  contract_employee: "契約社員",
+  full_time: "フルタイム",
+  part_time: "パートタイム",
+  casual_shift: "カジュアル（不定期・シフト制）",
+  other: "その他（詳細説明欄に記載）",
+};
+
+const workTypesTranslator = createBidirectionalTranslator(
+  WORK_TYPES_JA_TO_EN,
+  WORK_TYPES_EN_TO_JA
+);
+
+/**
+ * 勤務形態を日本語から英語に変換
+ */
+export const convertWorkTypeToEnglish = workTypesTranslator.toEnglish;
+
+/**
+ * 勤務形態を英語から日本語に変換
+ */
+export const convertWorkTypeToJapanese = workTypesTranslator.toJapanese;
+
+// ============================================================
+// 商品の状態（Market Conditions）の変換
+// ============================================================
+
+const MARKET_CONDITIONS_JA_TO_EN = {
+  "新品・未使用": "new_unused",
+  "未使用に近い": "almost_unused",
+  "目立った傷や汚れなし": "no_visible_damage",
+  "やや傷や汚れあり": "minor_damage",
+  "傷や汚れあり": "visible_damage",
+} as const;
+
+const MARKET_CONDITIONS_EN_TO_JA: Record<string, string> = {
+  new_unused: "新品・未使用",
+  almost_unused: "未使用に近い",
+  no_visible_damage: "目立った傷や汚れなし",
+  minor_damage: "やや傷や汚れあり",
+  visible_damage: "傷や汚れあり",
+};
+
+const marketConditionsTranslator = createBidirectionalTranslator(
+  MARKET_CONDITIONS_JA_TO_EN,
+  MARKET_CONDITIONS_EN_TO_JA
+);
+
+/**
+ * 商品状態を日本語から英語に変換
+ */
+export const convertMarketConditionToEnglish =
+  marketConditionsTranslator.toEnglish;
+
+/**
+ * 商品状態を英語から日本語に変換
+ */
+export const convertMarketConditionToJapanese =
+  marketConditionsTranslator.toJapanese;

@@ -2,6 +2,10 @@ import { supabaseFetch } from "./supabase/client";
 import type { MarketPostRecord, PostFeedRecord } from "./supabase/types";
 import { getImageUrls, getListingImage } from "./postImages";
 import { formatDateTime, formatCurrency } from "./formatters";
+import {
+  convertAreaToJapanese,
+  convertMarketConditionToJapanese,
+} from "./translations";
 
 export type MarketSummary = {
   id: string;
@@ -49,7 +53,7 @@ function mapToSummary(record: PostFeedRecord): MarketSummary {
     slug: record.slug,
     title: record.title,
     priceLabel: record.money === 0 ? "無料" : record.money.toString(),
-    area: record.area,
+    area: convertAreaToJapanese(record.area),
     description: record.description,
     postedAt: formatDateTime(record.created_at),
     imageUrl,
@@ -65,14 +69,16 @@ function mapToDetail(record: MarketPostRecord): MarketDetail {
     id: record.id,
     slug: record.slug,
     title: record.title,
-    area: record.area,
+    area: convertAreaToJapanese(record.area),
     priceLabel: record.money === 0 ? "無料" : formatCurrency(record.money),
     currency: "CAD",
     description: record.description,
     postedAt: record.created_at,
     galleryImages,
     marketDetails: {
-      condition: marketDetails?.condition ?? "未設定",
+      condition: marketDetails?.condition
+        ? convertMarketConditionToJapanese(marketDetails.condition)
+        : "未設定",
       handoffMethod: marketDetails?.handoff_method ?? "未設定",
       extraNote: marketDetails?.extra_note ?? "",
     },
