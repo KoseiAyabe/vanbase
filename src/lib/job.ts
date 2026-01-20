@@ -1,7 +1,11 @@
 import { supabaseFetch } from "./supabase/client";
 import type { JobPostRecord, PostFeedRecord } from "./supabase/types";
 import { getImageUrls, getListingImage } from "./postImages";
-import { convertBenefitsToJapanese } from "./translations";
+import {
+  convertBenefitsToJapanese,
+  convertAreaToJapanese,
+  convertWorkTypeToJapanese,
+} from "./translations";
 import { formatDateTime, ensureStringArray } from "./formatters";
 
 export type JobSummary = {
@@ -53,9 +57,11 @@ function mapToSummary(record: PostFeedRecord): JobSummary {
     slug: record.slug,
     title: record.title,
     subtitle: record.subtitle ?? "未設定",
-    area: record.area,
+    area: convertAreaToJapanese(record.area),
     money: record.money,
-    workingHours: record.work_hours ?? "要確認",
+    workingHours: record.work_hours
+      ? convertWorkTypeToJapanese(record.work_hours)
+      : "要確認",
     description: record.description,
     postedAt: formatDateTime(record.created_at),
     imageUrl,
@@ -71,7 +77,7 @@ function mapToDetail(record: JobPostRecord): JobDetail {
     id: record.id,
     slug: record.slug,
     title: record.title,
-    area: record.area,
+    area: convertAreaToJapanese(record.area),
     money: record.money,
     currency: "CAD",
     description: record.description,
@@ -81,7 +87,9 @@ function mapToDetail(record: JobPostRecord): JobDetail {
       storeName: jobDetails?.store_name ?? "未設定",
       address: jobDetails?.address ?? "未設定",
       access: jobDetails?.access ?? "未設定",
-      workHours: jobDetails?.work_hours ?? "要確認",
+      workHours: jobDetails?.work_hours
+        ? convertWorkTypeToJapanese(jobDetails.work_hours)
+        : "要確認",
       requirements: jobDetails?.requirements ?? "",
       startTiming: jobDetails?.start_timing ?? "未設定",
       benefits: convertBenefitsToJapanese(
