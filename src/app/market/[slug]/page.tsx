@@ -1,5 +1,6 @@
 import ExpandableText from "@/components/ExpandableText";
 import Footer from "@/components/Footer";
+import PostImageCarousel from "@/components/PostImageCarousel";
 import ShareButton from "@/components/ShareButton";
 import { fetchMarketDetail } from "@/lib/market";
 import {
@@ -15,7 +16,6 @@ import {
   MailWarning,
   Flag,
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -132,32 +132,10 @@ export default async function MarketDetailPage({
       </header>
 
       <main className="mx-auto flex max-w-screen-sm flex-col pb-24">
-        <section className="relative bg-white">
-          <div className="relative aspect-[4/3] w-full">
-            <Image
-              src={marketDetail.galleryImages[0]}
-              alt={`${marketDetail.title}の写真`}
-              fill
-              className="object-cover"
-              sizes="(max-width: 640px) 100vw, 600px"
-              priority
-            />
-
-            <div className="absolute right-3 top-3 rounded-full bg-gray-900/80 px-3 py-1 text-xs font-semibold text-white">
-              1/{marketDetail.galleryImages.length}
-            </div>
-          </div>
-          <div className="flex items-center justify-center gap-1 py-3">
-            {marketDetail.galleryImages.map((_, index) => (
-              <span
-                key={index}
-                className={`h-2.5 w-2.5 rounded-full ${
-                  index === 0 ? "bg-[var(--accent-strong)]" : "bg-gray-200"
-                }`}
-              />
-            ))}
-          </div>
-        </section>
+        <PostImageCarousel
+          images={marketDetail.galleryImages}
+          altText={marketDetail.title}
+        />
 
         <section className="mt-3 space-y-5 bg-white px-5 py-6 shadow-sm ring-1 ring-gray-100">
           <h1 className="text-2xl font-semibold leading-8 text-gray-900">

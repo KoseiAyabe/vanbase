@@ -13,6 +13,7 @@ export interface ListingCardData {
   imageUrl: string;
   slug: string;
   isLiked?: boolean;
+  subtitle?: string;
 }
 
 interface Props<T extends ListingCardData> {
@@ -29,7 +30,7 @@ const ListingCard = <T extends ListingCardData>({
   renderDescription,
 }: Props<T>) => {
   const [copied, setCopied] = useState(false);
-  const { title, area, description, imageUrl, slug, postedAt, isLiked = false } = listing;
+  const { title, area, description, imageUrl, slug, postedAt, isLiked = false, subtitle } = listing;
 
   const handleShare = async () => {
     const url = `${typeof window !== "undefined" ? window.location.origin : ""}/${basePath}/${slug}`;
@@ -76,6 +77,7 @@ const ListingCard = <T extends ListingCardData>({
           <h2 className="text-lg font-semibold leading-6 text-gray-900">
             {title}
           </h2>
+          {subtitle && <p className="text-sm font-medium text-gray-500">{subtitle}</p>}
         </Link>
 
         {renderMetadata ? (

@@ -1,7 +1,8 @@
 "use client";
 
 import Footer from "@/components/Footer";
-import { ArrowLeft, Camera, Plus, Save } from "lucide-react";
+import PostImageUploader from "@/components/PostImageUploader";
+import { ArrowLeft, Save } from "lucide-react";
 import Link from "next/link";
 import { areaOptions } from "@/lib/mock/areas";
 import { useState } from "react";
@@ -10,6 +11,7 @@ import {
   convertMarketConditionToEnglish,
 } from "@/lib/translations";
 import { supabaseFetch } from "@/lib/supabase/client";
+import { uploadPostImages } from "@/lib/postImageUploads";
 import type { Post } from "@/lib/supabase/types";
 
 const conditionOptions = [
@@ -28,6 +30,7 @@ const MarketNewPostPage = () => {
   const [handoffMethod, setHandoffMethod] = useState("");
   const [description, setDescription] = useState("");
   const [extraNote, setExtraNote] = useState("");
+  const [selectedImages, setSelectedImages] = useState<File[]>([]);
   const [contactMethods, setContactMethods] = useState({
     email: { checked: false, value: "" },
     phone: { checked: false, value: "" },
@@ -172,6 +175,10 @@ const MarketNewPostPage = () => {
         }),
       });
 
+      if (selectedImages.length > 0) {
+        await uploadPostImages(createdPost.id, selectedImages);
+      }
+
       setSubmitSuccess(true);
     } catch (error) {
       setSubmitError(
@@ -224,36 +231,10 @@ const MarketNewPostPage = () => {
       </header>
 
       <main className="mx-auto flex max-w-screen-sm flex-col gap-6 px-4 pb-44 pt-6">
-        <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold text-gray-800">写真</p>
-            <p className="text-xs font-medium text-gray-400">最大5枚</p>
-          </div>
-          <div className="mt-4 grid grid-cols-3 gap-3">
-            {Array.from({ length: 5 }).map((_, index) => (
-              <div
-                key={index}
-                className="flex aspect-square items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 text-gray-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]"
-              >
-                <Camera className="h-7 w-7" />
-              </div>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent-strong)] bg-white px-4 py-3 text-sm font-semibold text-[var(--accent-strong)] transition hover:bg-[var(--accent-soft)]/40"
-          >
-            <Plus className="h-5 w-5" />
-            写真を追加
-          </button>
-
-          <div className="mt-4 space-y-1 text-xs text-gray-500">
-            <p>最大5枚まで・1枚2MB以内・合計10MB以内</p>
-            <p>アップロード時に自動圧縮されます</p>
-            <p>位置情報（Exif）は自動削除されます</p>
-          </div>
-        </section>
+        <PostImageUploader
+          files={selectedImages}
+          onChange={setSelectedImages}
+        />
 
         <section className="space-y-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100">
           <div className="space-y-2">

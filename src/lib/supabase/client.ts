@@ -12,6 +12,7 @@ const supabaseRestUrl = `${supabaseUrl}/rest/v1`;
 const SUPABASE_ANON_KEY: string = supabaseAnonKey;
 
 export const supabase = createClient(supabaseRestUrl, SUPABASE_ANON_KEY);
+export const supabaseStorage = createClient(supabaseUrl, SUPABASE_ANON_KEY);
 
 
 type QueryParams = Record<string, string | undefined>;
