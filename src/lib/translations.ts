@@ -359,19 +359,19 @@ export const convertWorkTypeToJapanese = workTypesTranslator.toJapanese;
 // ============================================================
 
 const MARKET_CONDITIONS_JA_TO_EN = {
-  "新品・未使用": "new_unused",
-  "未使用に近い": "almost_unused",
-  "目立った傷や汚れなし": "no_visible_damage",
-  "やや傷や汚れあり": "minor_damage",
-  "傷や汚れあり": "visible_damage",
+  "新品・未使用": "new",
+  "未使用に近い": "like_new",
+  "目立った傷や汚れなし": "good",
+  "やや傷や汚れあり": "fair",
+  "傷や汚れあり": "poor",
 } as const;
 
 const MARKET_CONDITIONS_EN_TO_JA: Record<string, string> = {
-  new_unused: "新品・未使用",
-  almost_unused: "未使用に近い",
-  no_visible_damage: "目立った傷や汚れなし",
-  minor_damage: "やや傷や汚れあり",
-  visible_damage: "傷や汚れあり",
+  new: "新品・未使用",
+  like_new: "未使用に近い",
+  good: "目立った傷や汚れなし",
+  fair: "やや傷や汚れあり",
+  poor: "傷や汚れあり",
 };
 
 const marketConditionsTranslator = createBidirectionalTranslator(

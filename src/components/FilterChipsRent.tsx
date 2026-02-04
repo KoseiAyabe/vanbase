@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 const chips = ["エリア", "家賃", "並び替え"];
 
-const FilterChips = () => {
+const FilterChipsRent = () => {
   return (
     <div className="bg-white">
       <div className="mx-auto flex max-w-screen-sm flex-wrap gap-3 px-4 pb-4">
@@ -20,4 +20,4 @@ const FilterChips = () => {
   );
 };
 
-export default FilterChips;
+export default FilterChipsRent;
