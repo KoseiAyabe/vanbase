@@ -24,7 +24,7 @@ async function getImageDimensions(file: File) {
   }
 }
 
-export async function uploadPostImages(postId: string, files: File[]) {
+async function buildUploads(postId: string, files: File[]) {
   if (files.length === 0) {
     return [];
   }
@@ -34,8 +34,6 @@ export async function uploadPostImages(postId: string, files: File[]) {
   for (const [index, file] of files.entries()) {
     const extension = (file.name.split(".").pop() ?? "jpg").toLowerCase();
     const filePath = `posts/${postId}/${crypto.randomUUID()}.${extension}`;
-
-    const contentType = file.type || "application/octet-stream";
 
     const { data, error } = await supabaseStorage.storage
       .from(POST_IMAGE_BUCKET)
@@ -62,6 +60,12 @@ export async function uploadPostImages(postId: string, files: File[]) {
     });
   }
 
+  return uploads;
+}
+
+export async function uploadPostImages(postId: string, files: File[]) {
+  const uploads = await buildUploads(postId, files);
+
   await supabaseFetch("post_images", {}, {
     method: "POST",
     headers: {
@@ -77,4 +81,8 @@ export async function uploadPostImages(postId: string, files: File[]) {
   });
 
   return uploads;
+}
+
+export async function uploadPostImagesOnly(postId: string, files: File[]) {
+  return buildUploads(postId, files);
 }

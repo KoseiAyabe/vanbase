@@ -13,7 +13,7 @@ import {
   convertRoomTypeToEnglish,
 } from "@/lib/translations";
 import { supabaseFetch } from "@/lib/supabase/client";
-import { uploadPostImages } from "@/lib/postImageUploads";
+import { uploadPostImagesOnly } from "@/lib/postImageUploads";
 import type { Post } from "@/lib/supabase/types";
 
 const conditionOptions = [
@@ -182,8 +182,10 @@ const RentNewPostPage = () => {
     expiresAt.setDate(expiresAt.getDate() + 30);
 
     const DEV_USER_ID = "00000000-0000-0000-0000-000000000000";
+    const postId = crypto.randomUUID();
 
     const postPayload = {
+      id: postId,
       category: "rent",
       slug: `rent-${Date.now()}`,
       title: title.trim(),
@@ -229,47 +231,37 @@ console.log("postPayload before insert:", postPayload);
 
     setIsSubmitting(true);
     try {
-      const createdPosts = await supabaseFetch<Post[]>("posts", {}, {
+      const imageUploads = await uploadPostImagesOnly(postId, selectedImages);
+
+      const createdPost = await supabaseFetch<Post>("rpc/create_rent_post", {}, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Prefer: "return=representation",
-        },
-        body: JSON.stringify(postPayload),
-      });
-
-      const createdPost = createdPosts[0];
-      if (!createdPost) {
-        throw new Error("投稿の作成に失敗しました。");
-      }
-
-      await supabaseFetch("rent_details", {}, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Prefer: "return=representation",
         },
         body: JSON.stringify({
-          post_id: createdPost.id,
-          room_type: convertRoomTypeToEnglish(roomType),
-          address_rough: address.trim(),
-          access: access.trim() ? access.trim() : null,
-          deposit: Number(deposit),
-          available_from: earliestMoveInDate,
-          move_in_conditions: moveInConditions.length
-            ? convertMoveInConditionsToEnglish(moveInConditions)
-            : null,
-          amenities: selectedAmenities.length
-            ? convertAmenitiesToEnglish(selectedAmenities)
-            : null,
-          contact_email: contactEmail,
-          contact_phone: contactPhone,
-          contact_line_id: contactLineId,
+          p_post: postPayload,
+          p_rent_details: {
+            room_type: convertRoomTypeToEnglish(roomType),
+            address_rough: address.trim(),
+            access: access.trim() ? access.trim() : null,
+            deposit: Number(deposit),
+            available_from: earliestMoveInDate,
+            move_in_conditions: moveInConditions.length
+              ? convertMoveInConditionsToEnglish(moveInConditions)
+              : null,
+            amenities: selectedAmenities.length
+              ? convertAmenitiesToEnglish(selectedAmenities)
+              : null,
+            contact_email: contactEmail,
+            contact_phone: contactPhone,
+            contact_line_id: contactLineId,
+          },
+          p_post_images: imageUploads,
         }),
       });
 
-      if (selectedImages.length > 0) {
-        await uploadPostImages(createdPost.id, selectedImages);
+      if (!createdPost) {
+        throw new Error("投稿の作成に失敗しました。");
       }
 
       setSubmitSuccess(true);

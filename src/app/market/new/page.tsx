@@ -11,7 +11,7 @@ import {
   convertMarketConditionToEnglish,
 } from "@/lib/translations";
 import { supabaseFetch } from "@/lib/supabase/client";
-import { uploadPostImages } from "@/lib/postImageUploads";
+import { uploadPostImagesOnly } from "@/lib/postImageUploads";
 import type { Post } from "@/lib/supabase/types";
 
 const conditionOptions = [
@@ -118,8 +118,10 @@ const MarketNewPostPage = () => {
     expiresAt.setDate(expiresAt.getDate() + 30);
 
     const DEV_USER_ID = "00000000-0000-0000-0000-000000000000";
+    const postId = crypto.randomUUID();
 
     const postPayload = {
+      id: postId,
       category: "market",
       slug: `market-${Date.now()}`,
       title: title.trim(),
@@ -144,39 +146,29 @@ const MarketNewPostPage = () => {
 
     setIsSubmitting(true);
     try {
-      const createdPosts = await supabaseFetch<Post[]>("posts", {}, {
+      const imageUploads = await uploadPostImagesOnly(postId, selectedImages);
+
+      const createdPost = await supabaseFetch<Post>("rpc/create_market_post", {}, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Prefer: "return=representation",
-        },
-        body: JSON.stringify(postPayload),
-      });
-
-      const createdPost = createdPosts[0];
-      if (!createdPost) {
-        throw new Error("投稿の作成に失敗しました。");
-      }
-
-      await supabaseFetch("market_details", {}, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Prefer: "return=representation",
         },
         body: JSON.stringify({
-          post_id: createdPost.id,
-          condition: convertMarketConditionToEnglish(condition),
-          handoff_method: handoffMethod.trim(),
-          extra_note: extraNote.trim() ? extraNote.trim() : null,
-          contact_email: contactEmail,
-          contact_phone: contactPhone,
-          contact_line_id: contactLineId,
+          p_post: postPayload,
+          p_market_details: {
+            condition: convertMarketConditionToEnglish(condition),
+            handoff_method: handoffMethod.trim(),
+            extra_note: extraNote.trim() ? extraNote.trim() : null,
+            contact_email: contactEmail,
+            contact_phone: contactPhone,
+            contact_line_id: contactLineId,
+          },
+          p_post_images: imageUploads,
         }),
       });
 
-      if (selectedImages.length > 0) {
-        await uploadPostImages(createdPost.id, selectedImages);
+      if (!createdPost) {
+        throw new Error("投稿の作成に失敗しました。");
       }
 
       setSubmitSuccess(true);
