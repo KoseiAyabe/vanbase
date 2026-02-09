@@ -11,9 +11,18 @@ if (!supabaseUrl || !supabaseAnonKey) {
 const supabaseRestUrl = `${supabaseUrl}/rest/v1`;
 const SUPABASE_ANON_KEY: string = supabaseAnonKey;
 
-export const supabase = createClient(supabaseRestUrl, SUPABASE_ANON_KEY);
-export const supabaseAuth = createClient(supabaseUrl, SUPABASE_ANON_KEY);
-export const supabaseStorage = createClient(supabaseUrl, SUPABASE_ANON_KEY);
+// 1つのクライアントインスタンスを作成し、全ての操作で共有
+const supabaseClient = createClient(supabaseUrl, SUPABASE_ANON_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+  },
+});
+
+// 後方互換性のため、同じクライアントを3つの名前でエクスポート
+export const supabase = supabaseClient;
+export const supabaseAuth = supabaseClient;
+export const supabaseStorage = supabaseClient;
 
 
 type QueryParams = Record<string, string | undefined>;

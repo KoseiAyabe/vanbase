@@ -1,8 +1,10 @@
 "use client";
 
-import { supabaseFetch, supabaseStorage } from "@/lib/supabase/client";
+import { supabaseAuth } from "@/lib/supabase/client";
 
 const POST_IMAGE_BUCKET = "vanbase-beta";
+const MAX_RETRY_ATTEMPTS = 3;
+const INITIAL_RETRY_DELAY = 1000; // 1秒
 
 type UploadResult = {
   path: string;
@@ -12,6 +14,39 @@ type UploadResult = {
   width: number | null;
   height: number | null;
 };
+
+// リトライ用のsleep関数
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// 指数バックオフを使用したリトライ関数
+async function retryWithBackoff<T>(
+  fn: () => Promise<T>,
+  maxAttempts: number = MAX_RETRY_ATTEMPTS,
+  initialDelay: number = INITIAL_RETRY_DELAY,
+): Promise<T> {
+  let lastError: Error | null = null;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      lastError = error as Error;
+      
+      if (attempt < maxAttempts - 1) {
+        const delay = initialDelay * Math.pow(2, attempt);
+        console.log(
+          `アップロード失敗 (試行 ${attempt + 1}/${maxAttempts})。${delay}ms後に再試行します...`,
+          error,
+        );
+        await sleep(delay);
+      }
+    }
+  }
+
+  throw lastError || new Error("リトライに失敗しました");
+}
 
 async function getImageDimensions(file: File) {
   try {
@@ -29,23 +64,35 @@ async function buildUploads(postId: string, files: File[]) {
     return [];
   }
 
+  // セッション情報の確認
+  const { data: { session }, error: sessionError } = await supabaseAuth.auth.getSession();
+  if (!session) {
+    throw new Error("ログインセッションが見つかりません。再度ログインしてください。");
+  }
+
   const uploads: UploadResult[] = [];
 
   for (const [index, file] of files.entries()) {
     const extension = (file.name.split(".").pop() ?? "jpg").toLowerCase();
     const filePath = `posts/${postId}/${crypto.randomUUID()}.${extension}`;
 
-    const { data, error } = await supabaseStorage.storage
-      .from(POST_IMAGE_BUCKET)
-      .upload(filePath, file, {
-        contentType: file.type,
-        upsert: false,
-      });
+    const { data } = await retryWithBackoff(async () => {
+      const uploadResult = await supabaseAuth.storage
+        .from(POST_IMAGE_BUCKET)
+        .upload(filePath, file, {
+          contentType: file.type,
+          upsert: false,
+        });
 
-    if (error || !data?.path) {
-      throw new Error(
-        error?.message ?? "画像のアップロードに失敗しました。",
-      );
+      if (uploadResult.error) {
+        throw new Error(uploadResult.error.message);
+      }
+
+      return uploadResult;
+    });
+
+    if (!data?.path) {
+      throw new Error("画像のアップロードに失敗しました。");
     }
 
     const dimensions = await getImageDimensions(file);
@@ -66,19 +113,18 @@ async function buildUploads(postId: string, files: File[]) {
 export async function uploadPostImages(postId: string, files: File[]) {
   const uploads = await buildUploads(postId, files);
 
-  await supabaseFetch("post_images", {}, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
-    },
-    body: JSON.stringify(
+  const { error } = await supabaseAuth
+    .from("post_images")
+    .insert(
       uploads.map((upload) => ({
         post_id: postId,
         ...upload,
-      })),
-    ),
-  });
+      }))
+    );
+
+  if (error) {
+    throw new Error(error.message);
+  }
 
   return uploads;
 }

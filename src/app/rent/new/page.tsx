@@ -12,9 +12,9 @@ import {
   convertMoveInConditionsToEnglish,
   convertRoomTypeToEnglish,
 } from "@/lib/translations";
-import { supabaseFetch } from "@/lib/supabase/client";
+import { supabaseAuth } from "@/lib/supabase/client";
 import { uploadPostImagesOnly } from "@/lib/postImageUploads";
-import type { Post } from "@/lib/supabase/types";
+import { useAuthGuard } from "@/lib/auth/useAuthGuard";
 
 const conditionOptions = [
   "男性限定",
@@ -50,6 +50,7 @@ const roomTypeOptions = [
 ];
 
 const RentNewPostPage = () => {
+  const { isChecking } = useAuthGuard();
   const [title, setTitle] = useState("");
   const [roomType, setRoomType] = useState("");
   const [area, setArea] = useState("");
@@ -76,6 +77,14 @@ const RentNewPostPage = () => {
   const today = new Date().toISOString().split("T")[0];
   const [earliestMoveInDate, setEarliestMoveInDate] = useState(today);
 
+  if (isChecking) {
+    return (
+      <div className="flex min-h-screen items-center justify-center text-sm text-gray-500">
+        読み込み中...
+      </div>
+    );
+  }
+  
   const hasError = (field: string) => Boolean(errors[field]);
   const inputClassName = (field: string) =>
     `w-full rounded-xl border bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 ${
@@ -181,7 +190,6 @@ const RentNewPostPage = () => {
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 30);
 
-    const DEV_USER_ID = "00000000-0000-0000-0000-000000000000";
     const postId = crypto.randomUUID();
 
     const postPayload = {
@@ -195,7 +203,6 @@ const RentNewPostPage = () => {
       description: description.trim(),
       expires_at: expiresAt.toISOString(),
       is_hidden: false,
-      created_by: DEV_USER_ID, 
     };
     
     // const {
@@ -217,48 +224,37 @@ const RentNewPostPage = () => {
     ? contactMethods.line.value.trim()
     : null;
 
-    // ★ ここで確認
-    console.log("postPayload before insert:", postPayload);
-    console.log("SUPABASE_URL:", process.env.NEXT_PUBLIC_SUPABASE_URL);
-
-//     const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-//     if (sessionError) throw sessionError;
-//     if (!session) throw new Error("ログインセッションがありません。");
-// const accessToken = session.access_token;
-
-console.log("postPayload before insert:", postPayload);
-// console.log("accessToken (head):", accessToken.slice(0, 20));
-
     setIsSubmitting(true);
     try {
+      // const { data: { session } } = await supabaseAuth.auth.getSession();
+      // console.log("session user:", session?.user?.id);
+      // console.log("postPayload before insert");
       const imageUploads = await uploadPostImagesOnly(postId, selectedImages);
 
-      const createdPost = await supabaseFetch<Post>("rpc/create_rent_post", {}, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          p_post: postPayload,
-          p_rent_details: {
-            room_type: convertRoomTypeToEnglish(roomType),
-            address_rough: address.trim(),
-            access: access.trim() ? access.trim() : null,
-            deposit: Number(deposit),
-            available_from: earliestMoveInDate,
-            move_in_conditions: moveInConditions.length
-              ? convertMoveInConditionsToEnglish(moveInConditions)
-              : null,
-            amenities: selectedAmenities.length
-              ? convertAmenitiesToEnglish(selectedAmenities)
-              : null,
-            contact_email: contactEmail,
-            contact_phone: contactPhone,
-            contact_line_id: contactLineId,
-          },
-          p_post_images: imageUploads,
-        }),
+      const { data: createdPost, error: rpcError } = await supabaseAuth.rpc("create_rent_post", {
+        p_post: postPayload,
+        p_rent_details: {
+                  room_type: convertRoomTypeToEnglish(roomType),
+                  address_rough: address.trim(),
+                  access: access.trim() ? access.trim() : null,
+                  deposit: Number(deposit),
+                  available_from: earliestMoveInDate,
+                  move_in_conditions: moveInConditions.length
+                    ? convertMoveInConditionsToEnglish(moveInConditions)
+                    : null,
+                  amenities: selectedAmenities.length
+                    ? convertAmenitiesToEnglish(selectedAmenities)
+                    : null,
+                  contact_email: contactEmail,
+                  contact_phone: contactPhone,
+                  contact_line_id: contactLineId,
+                },
+        p_post_images: imageUploads,
       });
+
+      if (rpcError) {
+        throw new Error(rpcError.message);
+      }
 
       if (!createdPost) {
         throw new Error("投稿の作成に失敗しました。");

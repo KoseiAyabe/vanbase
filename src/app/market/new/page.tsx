@@ -10,9 +10,9 @@ import {
   convertAreaToEnglish,
   convertMarketConditionToEnglish,
 } from "@/lib/translations";
-import { supabaseFetch } from "@/lib/supabase/client";
+import { supabaseAuth } from "@/lib/supabase/client";
 import { uploadPostImagesOnly } from "@/lib/postImageUploads";
-import type { Post } from "@/lib/supabase/types";
+import { useAuthGuard } from "@/lib/auth/useAuthGuard";
 
 const conditionOptions = [
   "新品・未使用", // 新品で購入し一度も使用していない
@@ -23,6 +23,7 @@ const conditionOptions = [
 ];
 
 const MarketNewPostPage = () => {
+  const { isChecking } = useAuthGuard();
   const [title, setTitle] = useState("");
   const [price, setPrice] = useState("");
   const [area, setArea] = useState("");
@@ -40,6 +41,14 @@ const MarketNewPostPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [submitSuccess, setSubmitSuccess] = useState(false);
+
+  if (isChecking) {
+    return (
+      <div className="flex min-h-screen items-center justify-center text-sm text-gray-500">
+        読み込み中...
+      </div>
+    );
+  }
 
   const hasError = (field: string) => Boolean(errors[field]);
   const inputClassName = (field: string) =>
@@ -117,7 +126,6 @@ const MarketNewPostPage = () => {
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 30);
 
-    const DEV_USER_ID = "00000000-0000-0000-0000-000000000000";
     const postId = crypto.randomUUID();
 
     const postPayload = {
@@ -131,7 +139,6 @@ const MarketNewPostPage = () => {
       description: description.trim(),
       expires_at: expiresAt.toISOString(),
       is_hidden: false,
-      created_by: DEV_USER_ID,
     };
 
     const contactEmail = contactMethods.email.checked
@@ -145,16 +152,15 @@ const MarketNewPostPage = () => {
       : null;
 
     setIsSubmitting(true);
-    try {
+    try {      
+      // const { data: { session } } = await supabaseAuth.auth.getSession();
+      // console.log("session user:", session?.user?.id);
+      // console.log("postPayload before insert");
+
       const imageUploads = await uploadPostImagesOnly(postId, selectedImages);
 
-      const createdPost = await supabaseFetch<Post>("rpc/create_market_post", {}, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          p_post: postPayload,
+      const { data: createdPost, error: rpcError } = await supabaseAuth.rpc("create_market_post", {
+        p_post: postPayload,
           p_market_details: {
             condition: convertMarketConditionToEnglish(condition),
             handoff_method: handoffMethod.trim(),
@@ -164,8 +170,11 @@ const MarketNewPostPage = () => {
             contact_line_id: contactLineId,
           },
           p_post_images: imageUploads,
-        }),
       });
+
+      if (rpcError) {
+        throw new Error(rpcError.message);
+      }
 
       if (!createdPost) {
         throw new Error("投稿の作成に失敗しました。");

@@ -73,6 +73,31 @@ export async function POST(request: Request) {
       );
     }
 
+    const userId = data.user?.id ?? data.session?.user?.id;
+    if (!userId) {
+      return NextResponse.json(
+        { message: "ユーザー情報の取得に失敗しました。" },
+        { status: 500 },
+      );
+    }
+
+    const { error: profileError } = await supabaseAdmin
+      .from("profiles")
+      .upsert(
+        {
+          id: userId,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "id" },
+      );
+
+    if (profileError) {
+      return NextResponse.json(
+        { message: "プロフィールの作成に失敗しました。" },
+        { status: 500 },
+      );
+    }
+    
     return NextResponse.json({ session: data.session });
   } catch (error) {
     console.error("OTP Verify Error:", error);

@@ -11,9 +11,9 @@ import {
   convertBenefitsToEnglish,
   convertWorkTypeToEnglish,
 } from "@/lib/translations";
-import { supabaseFetch } from "@/lib/supabase/client";
+import { supabaseAuth } from "@/lib/supabase/client";
 import { uploadPostImagesOnly } from "@/lib/postImageUploads";
-import type { Post } from "@/lib/supabase/types";
+import { useAuthGuard } from "@/lib/auth/useAuthGuard";
 
 const benefitOptions = [
   "チップあり",
@@ -36,6 +36,7 @@ const workTypeOptions = [
 ];
 
 const JobNewPostPage = () => {
+  const { isChecking } = useAuthGuard();
   const [title, setTitle] = useState("");
   const [storeName, setStoreName] = useState("");
   const [area, setArea] = useState("");
@@ -58,6 +59,14 @@ const JobNewPostPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [submitSuccess, setSubmitSuccess] = useState(false);
+
+  if (isChecking) {
+    return (
+      <div className="flex min-h-screen items-center justify-center text-sm text-gray-500">
+        読み込み中...
+      </div>
+    );
+  }
   // 今日の日付をYYYY-MM-DD形式で取得
   const today = new Date().toISOString().split("T")[0];
 
@@ -152,7 +161,6 @@ const JobNewPostPage = () => {
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 30);
 
-    const DEV_USER_ID = "00000000-0000-0000-0000-000000000000";
     const postId = crypto.randomUUID();
 
     const postPayload = {
@@ -166,7 +174,6 @@ const JobNewPostPage = () => {
       description: jobDescription.trim(),
       expires_at: expiresAt.toISOString(),
       is_hidden: false,
-      created_by: DEV_USER_ID,
     };
 
     const contactEmail = contactMethods.email.checked
@@ -181,15 +188,14 @@ const JobNewPostPage = () => {
 
     setIsSubmitting(true);
     try {
+      // const { data: { session } } = await supabaseAuth.auth.getSession();
+      // console.log("session user:", session?.user?.id);
+      // console.log("postPayload before insert");
+      
       const imageUploads = await uploadPostImagesOnly(postId, selectedImages);
 
-      const createdPost = await supabaseFetch<Post>("rpc/create_job_post", {}, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          p_post: postPayload,
+      const { data: createdPost, error: rpcError } = await supabaseAuth.rpc("create_job_post", {
+        p_post: postPayload,
           p_job_details: {
             store_name: storeName.trim(),
             address: address.trim(),
@@ -206,8 +212,11 @@ const JobNewPostPage = () => {
             contact_line_id: contactLineId,
           },
           p_post_images: imageUploads,
-        }),
       });
+
+      if (rpcError) {
+        throw new Error(rpcError.message);
+      }
 
       if (!createdPost) {
         throw new Error("投稿の作成に失敗しました。");

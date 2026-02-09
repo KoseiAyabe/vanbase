@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import PrimaryTabs from "@/components/PrimaryTabs";
 import { supabaseAuth } from "@/lib/supabase/client";
@@ -24,6 +24,7 @@ const formatRemaining = (seconds: number) => {
 
 const LoginPage = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [step, setStep] = useState<"email" | "otp">("email");
@@ -35,18 +36,59 @@ const LoginPage = () => {
   const [lockedUntil, setLockedUntil] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
 
+  const nextDestination = searchParams?.get("next") || "/mypage";
+  const noticeParam = searchParams?.get("notice");
+
+  const redirectAfterLogin = useCallback(
+    async (accessToken: string) => {
+      const response = await fetch("/api/profile/me", {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          setError("ログイン情報の取得に失敗しました。");
+          return;
+        }
+        router.replace(
+          `/mypage/profile?next=${encodeURIComponent(nextDestination)}`,
+        );
+        return;
+      }
+
+      const payload = await response.json();
+      if (!payload?.profile?.username) {
+        router.replace(
+          `/mypage/profile?next=${encodeURIComponent(nextDestination)}`,
+        );
+        return;
+      }
+
+      router.replace(nextDestination);
+    },
+    [nextDestination, router],
+  );
+
+  useEffect(() => {
+    if (noticeParam === "login_required") {
+      setError("投稿するにはログインが必要です。");
+    }
+  }, [noticeParam]);
+
   useEffect(() => {
     let isMounted = true;
     supabaseAuth.auth.getSession().then(({ data }) => {
       if (isMounted && data.session) {
-        router.replace("/mypage");
+        redirectAfterLogin(data.session.access_token);
       }
     });
 
     return () => {
       isMounted = false;
     };
-  }, [router]);
+  }, [redirectAfterLogin]);
 
   useEffect(() => {
     if (!cooldownUntil && !lockedUntil) return;
@@ -196,7 +238,7 @@ const LoginPage = () => {
         refresh_token,
       });
 
-      router.push("/mypage");
+      await redirectAfterLogin(access_token);
     } catch (err) {
       console.error("Verify OTP Error:", {
         error: err,
