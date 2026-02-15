@@ -28,6 +28,7 @@ export type MarketDetail = {
   currency: string;
   description: string;
   postedAt: string;
+  postedBy: string;
   galleryImages: string[];
   marketDetails: {
     condition: string;
@@ -74,6 +75,7 @@ function mapToDetail(record: MarketPostRecord): MarketDetail {
     currency: "CAD",
     description: record.description,
     postedAt: record.created_at,
+    postedBy: "", // resolved after mapping
     galleryImages,
     marketDetails: {
       condition: marketDetails?.condition
@@ -106,12 +108,29 @@ export async function fetchMarketListings(): Promise<MarketSummary[]> {
   return records.map(mapToSummary);
 }
 
+async function resolveUsername(
+  userId: string | null,
+): Promise<string> {
+  if (!userId) return "不明";
+
+  try {
+    const profiles = await supabaseFetch<{ username: string }[]>("profiles", {
+      select: "username",
+      id: `eq.${userId}`,
+      limit: "1",
+    });
+    return profiles[0]?.username || "不明";
+  } catch {
+    return "不明";
+  }
+}
+
 export async function fetchMarketDetail(
   slug: string,
 ): Promise<MarketDetail | null> {
   const params = {
     select:
-      "id,slug,title,area,money,description,created_at,expires_at,status,is_hidden,post_images(path,sort_order),market_details(condition,handoff_method,extra_note,contact_email,contact_phone,contact_line_id)",
+      "id,slug,title,area,money,description,created_at,expires_at,status,is_hidden,created_by,post_images(path,sort_order),market_details(condition,handoff_method,extra_note,contact_email,contact_phone,contact_line_id)",
     slug: `eq.${slug}`,
     category: "eq.market",
     is_hidden: "eq.false",
@@ -127,5 +146,7 @@ export async function fetchMarketDetail(
     return null;
   }
 
-  return mapToDetail(record);
+  const detail = mapToDetail(record);
+  detail.postedBy = await resolveUsername(record.created_by);
+  return detail;
 }

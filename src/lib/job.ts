@@ -31,6 +31,7 @@ export type JobDetail = {
   currency: string;
   description: string;
   postedAt: string;
+  postedBy: string;
   galleryImages: string[];
   jobDetails: {
     storeName: string;
@@ -82,6 +83,7 @@ function mapToDetail(record: JobPostRecord): JobDetail {
     currency: "CAD",
     description: record.description,
     postedAt: record.created_at,
+    postedBy: "", // resolved after mapping
     galleryImages,
     jobDetails: {
       storeName: jobDetails?.store_name ?? "未設定",
@@ -121,12 +123,29 @@ export async function fetchJobListings(): Promise<JobSummary[]> {
   return records.map(mapToSummary);
 }
 
+async function resolveUsername(
+  userId: string | null,
+): Promise<string> {
+  if (!userId) return "不明";
+
+  try {
+    const profiles = await supabaseFetch<{ username: string }[]>("profiles", {
+      select: "username",
+      id: `eq.${userId}`,
+      limit: "1",
+    });
+    return profiles[0]?.username || "不明";
+  } catch {
+    return "不明";
+  }
+}
+
 export async function fetchJobDetail(
   slug: string,
 ): Promise<JobDetail | null> {
   const params = {
     select:
-      "id,slug,title,area,money,description,created_at,expires_at,status,is_hidden,post_images(path,sort_order),job_details(store_name,address,access,work_hours,requirements,start_timing,benefits,extra_note,contact_email,contact_phone,contact_line_id)",
+      "id,slug,title,area,money,description,created_at,expires_at,status,is_hidden,created_by,post_images(path,sort_order),job_details(store_name,address,access,work_hours,requirements,start_timing,benefits,extra_note,contact_email,contact_phone,contact_line_id)",
     slug: `eq.${slug}`,
     category: "eq.job",
     is_hidden: "eq.false",
@@ -142,5 +161,7 @@ export async function fetchJobDetail(
     return null;
   }
 
-  return mapToDetail(record);
+  const detail = mapToDetail(record);
+  detail.postedBy = await resolveUsername(record.created_by);
+  return detail;
 }

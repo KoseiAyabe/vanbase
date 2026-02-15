@@ -191,7 +191,7 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
             <div className="flex items-center gap-2">
               <User className="h-4 w-4 text-gray-400" />
               <span className="w-20 text-gray-500">投稿者</span>
-              <span className="font-semibold text-gray-900">Kosei</span>
+              <span className="font-semibold text-gray-900">{rentDetail.postedBy}</span>
             </div>
           </dl>
 
