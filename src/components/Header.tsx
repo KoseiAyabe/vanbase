@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { User } from "lucide-react";
-import Image from "next/image";
 import { supabaseAuth } from "@/lib/supabase/client";
 
 const Header = () => {
@@ -42,14 +41,12 @@ const Header = () => {
   return (
     // <header className="flex items-center justify-between bg-[var(--accent-strong)] px-4 py-3 text-white shadow-md">
     <header className="flex items-center justify-between bg-[#F90115] px-4 py-3 text-white shadow-md">
-      <Link href="/" className="flex items-center">
-        <Image
-          src="/images/logo.png"
-          alt="VanBase"
-          width={120}
-          height={40}
-          className="h-8 w-auto"
-        />
+      <Link
+        href="/"
+        className="text-2xl font-bold tracking-tight text-white"
+        style={{ fontFamily: "var(--font-noto-sans), sans-serif" }}
+      >
+        VanBase
       </Link>
       <Link
         href={isAuthenticated ? "/mypage" : "/login"}
