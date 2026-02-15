@@ -7,6 +7,7 @@ export async function cropImage(
   imageSrc: string,
   cropArea: Area,
   fileName = "avatar.jpeg",
+  mimeType: "image/jpeg" | "image/png" | "image/webp" = "image/jpeg",
 ): Promise<File> {
   const image = await loadImage(imageSrc);
   const canvas = document.createElement("canvas");
@@ -35,9 +36,9 @@ export async function cropImage(
           reject(new Error("Failed to create image blob"));
           return;
         }
-        resolve(new File([blob], fileName, { type: "image/jpeg" }));
+        resolve(new File([blob], fileName, { type: mimeType }));
       },
-      "image/jpeg",
+      mimeType,
       0.9,
     );
   });

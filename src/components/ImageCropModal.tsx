@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { createPortal } from "react-dom";
 import Cropper from "react-easy-crop";
 import type { Area } from "react-easy-crop";
 import { cropImage } from "@/lib/cropImage";
@@ -9,9 +10,10 @@ type Props = {
   imageSrc: string;
   onConfirm: (croppedFile: File) => void;
   onCancel: () => void;
+  aspect?: number;
 };
 
-const ImageCropModal = ({ imageSrc, onConfirm, onCancel }: Props) => {
+const ImageCropModal = ({ imageSrc, onConfirm, onCancel, aspect = 1 }: Props) => {
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedArea, setCroppedArea] = useState<Area | null>(null);
@@ -38,14 +40,14 @@ const ImageCropModal = ({ imageSrc, onConfirm, onCancel }: Props) => {
     }
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[100] flex flex-col bg-black/80">
       <div className="relative flex-1">
         <Cropper
           image={imageSrc}
           crop={crop}
           zoom={zoom}
-          aspect={1}
+          aspect={aspect}
           onCropChange={setCrop}
           onZoomChange={setZoom}
           onCropComplete={handleCropComplete}
@@ -70,7 +72,8 @@ const ImageCropModal = ({ imageSrc, onConfirm, onCancel }: Props) => {
           {isProcessing ? "処理中..." : "確定"}
         </button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
 
