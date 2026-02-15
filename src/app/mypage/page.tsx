@@ -1,6 +1,6 @@
 "use client";
 
-import { type ComponentType, useEffect, useState } from "react";
+import type { ComponentType } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -17,27 +17,30 @@ import {
 import Link from "next/link";
 import { supabaseAuth } from "@/lib/supabase/client";
 import { useAuthGuard } from "@/lib/auth/useAuthGuard";
+import { useAuth } from "@/lib/auth/AuthContext";
+import { getAvatarUrl } from "@/lib/avatarImage";
 import Footer from "@/components/Footer";
 
 type MenuItem = {
   label: string;
   icon: ComponentType<{ className?: string }>;
+  href: string;
 };
 
 const personalItems: MenuItem[] = [
-  { label: "自分の投稿", icon: Pencil },
-  { label: "保存した投稿", icon: Bookmark },
+  { label: "自分の投稿", icon: Pencil, href: "/mypage/myposts" },
+  { label: "保存した投稿", icon: Bookmark, href: "/mypage/saved" },
 ];
 
 const accountItems: MenuItem[] = [
-  { label: "アカウント設定", icon: Settings },
-  { label: "通報履歴", icon: Flag },
+  { label: "アカウント設定", icon: Settings, href: "/mypage/settings" },
+  { label: "通報履歴", icon: Flag, href: "/mypage/reports" },
 ];
 
 const policyItems: MenuItem[] = [
-  { label: "利用規約", icon: FileText },
-  { label: "プライバシーポリシー", icon: Shield },
-  { label: "コミュニティガイドライン", icon: Users },
+  { label: "利用規約", icon: FileText, href: "/terms" },
+  { label: "プライバシーポリシー", icon: Shield, href: "/privacy" },
+  { label: "コミュニティガイドライン", icon: Users, href: "/guidelines" },
 ];
 
 const sectionTitleClass =
@@ -50,41 +53,14 @@ const listItemClass =
 const MyPage = () => {
   const router = useRouter();
   const { isChecking } = useAuthGuard({ requireProfile: false });
-  const [email, setEmail] = useState("");
-  const [username, setUsername] = useState<string | null>(null);
+  const { email, profile, clear } = useAuth();
+  const username = profile?.username ?? null;
 
   const handleLogout = async () => {
+    clear();
     await supabaseAuth.auth.signOut();
     router.push("/login");
   };
-
-  useEffect(() => {
-    let isMounted = true;
-
-    const loadUser = async () => {
-      const { data } = await supabaseAuth.auth.getSession();
-      const session = data.session;
-      if (!isMounted || !session) return;
-
-      if (session.user?.email) {
-        setEmail(session.user.email);
-      }
-
-      const res = await fetch("/api/profile/me", {
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      });
-      if (isMounted && res.ok) {
-        const payload = await res.json();
-        setUsername(payload?.profile?.username ?? null);
-      }
-    };
-
-    loadUser();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
 
   if (isChecking) {
     return (
@@ -98,7 +74,7 @@ const MyPage = () => {
     items.map((item) => {
       const Icon = item.icon;
       return (
-        <button key={item.label} type="button" className={listItemClass}>
+        <Link key={item.label} href={item.href} className={listItemClass}>
           <div className="flex items-center gap-3.5">
             <Icon className="h-5 w-5 text-gray-400" />
             <span className="text-sm font-medium text-gray-900">
@@ -106,8 +82,8 @@ const MyPage = () => {
             </span>
           </div>
           <ChevronRight className="h-6 w-6 text-gray-400" />
-        </button>
-        );
+        </Link>
+      );
     });
 
   return (
@@ -129,8 +105,16 @@ const MyPage = () => {
 
       <main className="mx-auto max-w-screen-sm pb-12">
         <section className="border-b border-gray-200 bg-white px-6 py-5 text-center">
-          <div className="mx-auto flex h-32 w-32 items-center justify-center rounded-full bg-gray-200">
-            <CircleUserRound className="h-12 w-12 text-gray-500" />
+          <div className="mx-auto flex h-32 w-32 items-center justify-center overflow-hidden rounded-full bg-gray-200">
+            {profile?.avatar_url ? (
+              <img
+                src={getAvatarUrl(profile.avatar_url)}
+                alt="アバター"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <CircleUserRound className="h-12 w-12 text-gray-500" />
+            )}
           </div>
           <p className="mt-6 text-[24px] font-semibold tracking-[-0.015em] text-gray-900">
             {username || "ユーザー名未設定"}

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import PrimaryTabs from "@/components/PrimaryTabs";
 import { supabaseAuth } from "@/lib/supabase/client";
+import { useAuth } from "@/lib/auth/AuthContext";
 import {
   OTP_EXPIRES_MINUTES,
   OTP_RESEND_COOLDOWN_SECONDS,
@@ -25,6 +26,7 @@ const formatRemaining = (seconds: number) => {
 const LoginPage = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { setProfile } = useAuth();
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [step, setStep] = useState<"email" | "otp">("email");
@@ -59,16 +61,19 @@ const LoginPage = () => {
       }
 
       const payload = await response.json();
-      if (!payload?.profile?.username) {
+      const profile = payload?.profile ?? null;
+
+      if (!profile?.username) {
         router.replace(
           `/mypage/profile?next=${encodeURIComponent(nextDestination)}`,
         );
         return;
       }
 
+      setProfile(profile);
       router.replace(nextDestination);
     },
-    [nextDestination, router],
+    [nextDestination, router, setProfile],
   );
 
   useEffect(() => {

@@ -33,16 +33,19 @@ export async function POST(request: Request) {
     );
   }
 
+  const upsertPayload: Record<string, string> = {
+    id: data.user.id,
+    username,
+    updated_at: new Date().toISOString(),
+  };
+
+  if (typeof body.avatar_url === "string") {
+    upsertPayload.avatar_url = body.avatar_url;
+  }
+
   const { error: upsertError } = await supabaseAdmin
     .from("profiles")
-    .upsert(
-      {
-        id: data.user.id,
-        username,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "id" },
-    );
+    .upsert(upsertPayload, { onConflict: "id" });
 
   if (upsertError) {
     return NextResponse.json(

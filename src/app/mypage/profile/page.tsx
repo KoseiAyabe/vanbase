@@ -6,12 +6,14 @@ import Header from "@/components/Header";
 import PrimaryTabs from "@/components/PrimaryTabs";
 import { supabaseAuth } from "@/lib/supabase/client";
 import { normalizeUsername } from "@/lib/auth/username";
+import { useAuth } from "@/lib/auth/AuthContext";
 import type { ProfileData } from "@/lib/auth/useAuthGuard";
 
 const ProfilePage = () => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { fetchProfile } = useAuth();
   const [username, setUsername] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -111,6 +113,7 @@ const ProfilePage = () => {
       }
 
       setNotice("プロフィールを保存しました。");
+      await fetchProfile();
       router.push(nextDestination);
     } finally {
       setIsSaving(false);
