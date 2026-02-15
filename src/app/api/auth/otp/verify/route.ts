@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase/server";
+import { supabaseAdmin, createSupabaseAdmin } from "@/lib/supabase/server";
 import {
   clearOtpLock,
   getOtpLockState,
@@ -39,7 +39,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data, error } = await supabaseAdmin.auth.verifyOtp({
+    // verifyOtp はクライアントの内部セッションをユーザーに書き換えるため、
+    // シングルトンの supabaseAdmin を汚染しないよう使い捨てクライアントを使う
+    const authClient = createSupabaseAdmin();
+    const { data, error } = await authClient.auth.verifyOtp({
       email,
       token,
       type: "email",
@@ -104,7 +107,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { 
         message: "サーバーエラーが発生しました。",
-        error: error instanceof Error ? error.message : String(error),
+        error: error instanceof Error ? error.message : JSON.stringify(error),
       },
       { status: 500 },
     );

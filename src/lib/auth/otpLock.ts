@@ -5,12 +5,6 @@ import {
   OTP_MAX_ATTEMPTS,
 } from "@/config/auth";
 
-type OtpLockRecord = {
-  email: string;
-  failed_attempts: number;
-  locked_until: string | null;
-};
-
 export type OtpLockState = {
   isLocked: boolean;
   lockedUntil: string | null;
@@ -30,17 +24,15 @@ export async function getOtpLockState(
     throw error;
   }
 
-  const record = data as OtpLockRecord | null;
-
-  if (!record?.locked_until) {
+  if (!data?.locked_until) {
     return {
       isLocked: false,
       lockedUntil: null,
-      failedAttempts: record?.failed_attempts ?? 0,
+      failedAttempts: data?.failed_attempts ?? 0,
     };
   }
 
-  const lockedUntilDate = new Date(record.locked_until);
+  const lockedUntilDate = new Date(data.locked_until);
   const now = new Date();
 
   if (lockedUntilDate <= now) {
@@ -62,20 +54,39 @@ export async function getOtpLockState(
 
   return {
     isLocked: true,
-    lockedUntil: record.locked_until,
-    failedAttempts: record.failed_attempts,
+    lockedUntil: data.locked_until,
+    failedAttempts: data.failed_attempts,
   };
 }
 
 export async function recordOtpFailure(email: string) {
-  const { data, error } = await supabaseAdmin.rpc(
-    "handle_otp_failure",
-    {
-      p_email: email,
-      p_max_attempts: OTP_MAX_ATTEMPTS,
-      p_lock_seconds: OTP_LOCK_SECONDS,
-    },
-  );
+  const now = new Date();
+  const lockUntil = new Date(now.getTime() + OTP_LOCK_SECONDS * 1000);
+
+  // 既存レコードを取得
+  const { data: existing } = await supabaseAdmin
+    .from("auth_otp_locks")
+    .select("failed_attempts")
+    .eq("email", email)
+    .maybeSingle();
+
+  const newFailedAttempts = (existing?.failed_attempts ?? 0) + 1;
+  const shouldLock = newFailedAttempts >= OTP_MAX_ATTEMPTS;
+
+  const { data, error } = await supabaseAdmin
+    .from("auth_otp_locks")
+    .upsert(
+      {
+        email,
+        failed_attempts: newFailedAttempts,
+        locked_until: shouldLock ? lockUntil.toISOString() : null,
+        last_attempt_at: now.toISOString(),
+        updated_at: now.toISOString(),
+      },
+      { onConflict: "email" }
+    )
+    .select("failed_attempts, locked_until")
+    .single();
 
   if (error) {
     throw error;

@@ -211,10 +211,20 @@ const LoginPage = () => {
       let payload;
       try {
         payload = await response.json();
-      } catch {
-        console.error("Failed to parse response JSON. Status:", response.status);
-        setError("サーバーエラーが発生しました。");
-        return;
+      } catch (err) {
+        console.error("OTP Verify Error:", err);
+
+        const errorText =
+          err instanceof Error
+            ? `${err.name}: ${err.message}\n${err.stack ?? ""}`
+            : JSON.stringify(err, null, 2);
+            return Response.json(
+          {
+            message: "サーバーエラーが発生しました。",
+            error: errorText,
+          },
+          { status: 500 }
+        );
       }
 
       console.log("Verify OTP Response:", { status: response.status, payload });
