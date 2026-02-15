@@ -29,10 +29,40 @@ const AuthContext = createContext<AuthState>({
   clear: () => {},
 });
 
+const SESSION_PROFILE_KEY = "vanbase_profile";
+
+function loadCachedProfile(): ProfileData | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = sessionStorage.getItem(SESSION_PROFILE_KEY);
+    return raw ? (JSON.parse(raw) as ProfileData) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveCachedProfile(profile: ProfileData | null) {
+  if (typeof window === "undefined") return;
+  try {
+    if (profile) {
+      sessionStorage.setItem(SESSION_PROFILE_KEY, JSON.stringify(profile));
+    } else {
+      sessionStorage.removeItem(SESSION_PROFILE_KEY);
+    }
+  } catch {
+    // sessionStorage may be unavailable
+  }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [email, setEmail] = useState<string | null>(null);
-  const [profile, setProfile] = useState<ProfileData | null>(null);
+  const [profile, setProfileState] = useState<ProfileData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  const setProfile = useCallback((p: ProfileData | null) => {
+    setProfileState(p);
+    saveCachedProfile(p);
+  }, []);
 
   const fetchProfile = useCallback(async () => {
     const { data } = await supabaseAuth.auth.getSession();
@@ -46,6 +76,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     setEmail(session.user?.email ?? null);
 
+    // Use cached profile if available to avoid an API call
+    const cached = loadCachedProfile();
+    if (cached) {
+      setProfileState(cached);
+      setIsLoading(false);
+      return;
+    }
+
     const res = await fetch("/api/profile/me", {
       headers: { Authorization: `Bearer ${session.access_token}` },
     });
@@ -54,12 +92,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setProfile(payload?.profile ?? null);
     }
     setIsLoading(false);
-  }, []);
+  }, [setProfile]);
 
   const clear = useCallback(() => {
     setEmail(null);
     setProfile(null);
-  }, []);
+  }, [setProfile]);
 
   useEffect(() => {
     fetchProfile();

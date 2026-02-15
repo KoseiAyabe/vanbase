@@ -29,6 +29,7 @@ export type MarketDetail = {
   description: string;
   postedAt: string;
   postedBy: string;
+  postedByAvatarUrl: string | null;
   galleryImages: string[];
   marketDetails: {
     condition: string;
@@ -76,6 +77,7 @@ function mapToDetail(record: MarketPostRecord): MarketDetail {
     description: record.description,
     postedAt: record.created_at,
     postedBy: "", // resolved after mapping
+    postedByAvatarUrl: null,
     galleryImages,
     marketDetails: {
       condition: marketDetails?.condition
@@ -108,20 +110,24 @@ export async function fetchMarketListings(): Promise<MarketSummary[]> {
   return records.map(mapToSummary);
 }
 
-async function resolveUsername(
+async function resolvePostedBy(
   userId: string | null,
-): Promise<string> {
-  if (!userId) return "不明";
+): Promise<{ username: string; avatarUrl: string | null }> {
+  if (!userId) return { username: "不明", avatarUrl: null };
 
   try {
-    const profiles = await supabaseFetch<{ username: string }[]>("profiles", {
-      select: "username",
+    const profiles = await supabaseFetch<{ username: string; avatar_url: string | null }[]>("profiles", {
+      select: "username,avatar_url",
       id: `eq.${userId}`,
       limit: "1",
     });
-    return profiles[0]?.username || "不明";
+    const p = profiles[0];
+    return {
+      username: p?.username || "不明",
+      avatarUrl: p?.avatar_url || null,
+    };
   } catch {
-    return "不明";
+    return { username: "不明", avatarUrl: null };
   }
 }
 
@@ -147,6 +153,8 @@ export async function fetchMarketDetail(
   }
 
   const detail = mapToDetail(record);
-  detail.postedBy = await resolveUsername(record.created_by);
+  const poster = await resolvePostedBy(record.created_by);
+  detail.postedBy = poster.username;
+  detail.postedByAvatarUrl = poster.avatarUrl;
   return detail;
 }

@@ -3,6 +3,7 @@ import Footer from "@/components/Footer";
 import PostImageCarousel from "@/components/PostImageCarousel";
 import ShareButton from "@/components/ShareButton";
 import { fetchJobDetail } from "@/lib/job";
+import { getPostImageUrl } from "@/lib/postImages";
 import {
   ArrowLeft,
   CalendarClock,
@@ -184,7 +185,16 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
             <div className="flex items-center gap-2">
               <User className="h-4 w-4 text-gray-400" />
               <span className="w-20 text-gray-500">投稿者</span>
-              <span className="font-semibold text-gray-900">
+              <span className="font-semibold text-gray-900 flex items-center gap-1">
+                {jobDetail.postedByAvatarUrl ? (
+                <img
+                  src={getPostImageUrl(jobDetail.postedByAvatarUrl)}
+                  alt=""
+                  className="h-6 w-6 rounded-full object-cover"
+                />
+              ) : (
+                <User className="h-4 w-4 text-gray-400" />
+              )}
                 {jobDetail.postedBy || "不明"}
               </span>
             </div>

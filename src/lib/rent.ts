@@ -31,6 +31,7 @@ export type RentDetail = {
   description: string;
   postedAt: string;
   postedBy: string;
+  postedByAvatarUrl: string | null;
   galleryImages: string[];
   rentDetails: {
     roomType: string;
@@ -83,6 +84,7 @@ function mapToDetail(record: RentPostRecord): RentDetail {
     description: record.description,
     postedAt: record.created_at,
     postedBy: record.created_by,
+    postedByAvatarUrl: null,
     galleryImages,
     rentDetails: {
       roomType: convertRoomTypeToJapanese(rentDetails?.room_type ?? "未設定"),
@@ -121,20 +123,24 @@ export async function fetchRentListings(): Promise<RentSummary[]> {
   return records.map(mapToSummary);
 }
 
-async function resolveUsername(
+async function resolvePostedBy(
   userId: string | null,
-): Promise<string> {
-  if (!userId) return "不明";
+): Promise<{ username: string; avatarUrl: string | null }> {
+  if (!userId) return { username: "不明", avatarUrl: null };
 
   try {
-    const profiles = await supabaseFetch<{ username: string }[]>("profiles", {
-      select: "username",
+    const profiles = await supabaseFetch<{ username: string; avatar_url: string | null }[]>("profiles", {
+      select: "username,avatar_url",
       id: `eq.${userId}`,
       limit: "1",
     });
-    return profiles[0]?.username || "不明";
+    const p = profiles[0];
+    return {
+      username: p?.username || "不明",
+      avatarUrl: p?.avatar_url || null,
+    };
   } catch {
-    return "不明";
+    return { username: "不明", avatarUrl: null };
   }
 }
 
@@ -160,6 +166,8 @@ export async function fetchRentDetail(
   }
 
   const detail = mapToDetail(record);
-  detail.postedBy = await resolveUsername(record.created_by);
+  const poster = await resolvePostedBy(record.created_by);
+  detail.postedBy = poster.username;
+  detail.postedByAvatarUrl = poster.avatarUrl;
   return detail;
 }
