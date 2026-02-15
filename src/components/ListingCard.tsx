@@ -16,11 +16,17 @@ export interface ListingCardData {
   subtitle?: string;
 }
 
+export type StatusBadge = {
+  label: string;
+  color: string;
+};
+
 interface Props<T extends ListingCardData> {
   listing: T;
   basePath: string;
   renderMetadata?: (listing: T) => ReactNode;
   renderDescription?: (listing: T) => ReactNode;
+  statusBadge?: StatusBadge;
 }
 
 const ListingCard = <T extends ListingCardData>({
@@ -28,6 +34,7 @@ const ListingCard = <T extends ListingCardData>({
   basePath,
   renderMetadata,
   renderDescription,
+  statusBadge,
 }: Props<T>) => {
   const [copied, setCopied] = useState(false);
   const { title, area, description, imageUrl, slug, postedAt, isLiked = false, subtitle } = listing;
@@ -70,6 +77,13 @@ const ListingCard = <T extends ListingCardData>({
             sizes="(max-width: 640px) 100vw, 600px"
             priority
           />
+          {statusBadge && (
+            <span
+              className={`absolute left-3 top-3 rounded-full px-4.5 py-1.5 text-sm font-semibold text-white ${statusBadge.color}`}
+            >
+              {statusBadge.label}
+            </span>
+          )}
         </div>
       </Link>
       <div className="flex flex-col gap-3 px-5 py-5">

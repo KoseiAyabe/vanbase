@@ -1,9 +1,228 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { MapPin, DollarSign, Clock4 } from "lucide-react";
+import { useAuthGuard } from "@/lib/auth/useAuthGuard";
+import { supabaseAuth } from "@/lib/supabase/client";
+import ListingCard, { type ListingCardData, type StatusBadge } from "@/components/ListingCard";
+import { getListingImage } from "@/lib/postImages";
+import { convertAreaToJapanese } from "@/lib/translations";
+import { formatDateTime } from "@/lib/formatters";
+import type { ReactNode } from "react";
+
+type PostRecord = {
+  id: string;
+  category: string;
+  slug: string;
+  title: string;
+  status: string;
+  area: string;
+  money: number;
+  description: string;
+  updated_at: string;
+  created_at: string;
+  work_hours?: string | null;
+  subtitle?: string | null;
+  post_images?: { path: string; sort_order: number | null }[] | null;
+};
+
+type Cursor = { updated_at: string; id: string } | null;
+
+type Tab = {
+  key: string;
+  label: string;
+  badge: StatusBadge;
+};
+
+const TABS: Tab[] = [
+  { key: "open", label: "公開中", badge: { label: "公開中", color: "bg-green-600/80" } },
+  { key: "draft", label: "下書き", badge: { label: "下書き", color: "bg-yellow-500/80" } },
+  { key: "deleted", label: "削除済み", badge: { label: "削除済み", color: "bg-red-600/80" } },
+];
+
+const CATEGORY_BASE_PATH: Record<string, string> = {
+  rent: "rent",
+  job: "job",
+  market: "market",
+};
+
+function toListingCardData(post: PostRecord): ListingCardData {
+  const imageUrl = getListingImage({
+    post_images: post.post_images as Parameters<typeof getListingImage>[0]["post_images"],
+  });
+
+  return {
+    title: post.title,
+    area: convertAreaToJapanese(post.area),
+    description: post.description,
+    postedAt: formatDateTime(post.updated_at),
+    imageUrl,
+    slug: post.slug,
+    subtitle: post.subtitle ?? undefined,
+  };
+}
+
+type ExtendedCardData = ListingCardData & {
+  money: number;
+  workHours?: string | null;
+  category: string;
+};
+
+function toExtendedCardData(post: PostRecord): ExtendedCardData {
+  return {
+    ...toListingCardData(post),
+    money: post.money,
+    workHours: post.work_hours,
+    category: post.category,
+  };
+}
+
+function renderMetadataByCategory(listing: ExtendedCardData): ReactNode {
+  if (listing.category === "job") {
+    return (
+      <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-2 gap-3 text-[13px] font-medium text-gray-700">
+          <div className="flex items-center gap-1.5 text-lg">
+            <MapPin className="h-5 w-5 text-gray-400" />
+            <span>{listing.area}</span>
+          </div>
+          <div className="flex items-center gap-1.5 text-lg">
+            <DollarSign className="h-5 w-5 text-gray-400" />
+            <span>{typeof listing.money === "number" ? listing.money.toFixed(1) : listing.money}</span>
+          </div>
+        </div>
+        {listing.workHours && (
+          <div className="flex items-center gap-1.5 text-[13px] font-medium text-gray-700 text-lg">
+            <Clock4 className="h-5 w-5 text-gray-400" />
+            <span>{listing.workHours}</span>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (listing.category === "market") {
+    return (
+      <div className="grid grid-cols-2 gap-3 text-[13px] font-medium text-gray-700">
+        <div className="flex items-center gap-1.5 text-lg">
+          <DollarSign className="h-5 w-5 text-gray-400" />
+          <span>{listing.money}</span>
+        </div>
+        <div className="flex items-center gap-1.5 text-lg">
+          <MapPin className="h-5 w-5 text-gray-400" />
+          <span>{listing.area}</span>
+        </div>
+      </div>
+    );
+  }
+
+  // rent (default)
+  return (
+    <div className="grid grid-cols-2 gap-3 text-[13px] font-medium text-gray-700">
+      <div className="flex items-center gap-1.5 text-lg">
+        <MapPin className="h-5 w-5 text-gray-400" />
+        <span>{listing.area}</span>
+      </div>
+      <div className="flex items-center gap-1.5 text-lg">
+        <DollarSign className="h-5 w-5 text-gray-400" />
+        <span>{listing.money}</span>
+      </div>
+    </div>
+  );
+}
 
 const MyPostsPage = () => {
+  const { isChecking } = useAuthGuard();
+  const [activeTab, setActiveTab] = useState(TABS[0].key);
+  const [posts, setPosts] = useState<PostRecord[]>([]);
+  const [nextCursor, setNextCursor] = useState<Cursor>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const isFetchingRef = useRef(false);
+
+  const fetchPosts = useCallback(
+    async (status: string, cursor?: Cursor) => {
+      if (isFetchingRef.current) return;
+      isFetchingRef.current = true;
+      setIsLoading(true);
+
+      try {
+        const { data: sessionData } = await supabaseAuth.auth.getSession();
+        if (!sessionData.session) return;
+
+        const params = new URLSearchParams({ status, limit: "10" });
+        if (cursor) {
+          params.set("cursor_updated_at", cursor.updated_at);
+          params.set("cursor_id", cursor.id);
+        }
+
+        const res = await fetch(`/api/posts/my?${params.toString()}`, {
+          headers: {
+            Authorization: `Bearer ${sessionData.session.access_token}`,
+          },
+        });
+
+        if (!res.ok) return;
+
+        const json = await res.json();
+        const newPosts: PostRecord[] = json.posts;
+        const newCursor: Cursor = json.nextCursor;
+
+        if (cursor) {
+          setPosts((prev) => [...prev, ...newPosts]);
+        } else {
+          setPosts(newPosts);
+        }
+        setNextCursor(newCursor);
+        setHasMore(newCursor !== null);
+      } finally {
+        setIsLoading(false);
+        isFetchingRef.current = false;
+      }
+    },
+    [],
+  );
+
+  // Fetch on tab change
+  useEffect(() => {
+    if (isChecking) return;
+    setPosts([]);
+    setNextCursor(null);
+    setHasMore(true);
+    fetchPosts(activeTab);
+  }, [activeTab, isChecking, fetchPosts]);
+
+  // IntersectionObserver for infinite scroll
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasMore && !isFetchingRef.current) {
+          fetchPosts(activeTab, nextCursor);
+        }
+      },
+      { threshold: 0.1 },
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [activeTab, hasMore, nextCursor, fetchPosts]);
+
+  if (isChecking) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f5f6f8]">
+        <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+      </div>
+    );
+  }
+
+  const currentTab = TABS.find((t) => t.key === activeTab)!;
+
   return (
     <div className="min-h-screen bg-[#f5f6f8] text-gray-900">
       <header className="sticky top-0 z-50 border-b border-gray-100 bg-white shadow-sm">
@@ -19,14 +238,69 @@ const MyPostsPage = () => {
           <p className="text-base font-semibold text-gray-900">自分の投稿</p>
           <div className="w-16" />
         </div>
+
+        {/* Tabs */}
+        <nav className="bg-white shadow-sm">
+          <div className="mx-auto flex max-w-screen-sm items-center justify-between px-4">
+            {TABS.map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setActiveTab(tab.key)}
+                className={`relative flex flex-1 items-center justify-center py-3 text-sm font-medium transition ${
+                  activeTab === tab.key
+                    ? "text-[var(--accent-strong)]"
+                    : "text-gray-500 hover:text-gray-700"
+                }`}
+              >
+                {tab.label}
+                {activeTab === tab.key ? (
+                  <span className="absolute -bottom-[1px] left-1/2 h-0.5 w-12 -translate-x-1/2 rounded-full bg-[var(--accent-strong)]" />
+                ) : null}
+              </button>
+            ))}
+          </div>
+        </nav>
       </header>
 
-      <main className="mx-auto max-w-screen-sm px-6 py-16">
-        <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5">
-          <p className="text-center text-sm text-gray-500">
-            投稿はまだありません。
-          </p>
-        </div>
+      <main className="mx-auto max-w-screen-sm">
+        {/* Post list */}
+        {posts.length === 0 && !isLoading ? (
+          <div className="px-6 py-16">
+            <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5">
+              <p className="text-center text-sm text-gray-500">
+                投稿はありません
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-0">
+            {posts.map((post) => {
+              const extendedData = toExtendedCardData(post);
+              const basePath = CATEGORY_BASE_PATH[post.category] ?? post.category;
+
+              return (
+                <ListingCard
+                  key={post.id}
+                  listing={extendedData}
+                  basePath={basePath}
+                  statusBadge={currentTab.badge}
+                  renderMetadata={renderMetadataByCategory}
+                />
+              );
+            })}
+          </div>
+        )}
+
+        {/* Loading spinner */}
+        {isLoading && (
+          <div className="flex justify-center py-8">
+            <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
+          </div>
+        )}
+
+        {/* Sentinel for infinite scroll */}
+        <div ref={sentinelRef} className="h-4" />
       </main>
     </div>
   );
