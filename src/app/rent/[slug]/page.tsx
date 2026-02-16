@@ -1,3 +1,4 @@
+import SavePostButton from "@/components/SavePostButton";
 import Footer from "@/components/Footer";
 import ExpandableText from "@/components/ExpandableText";
 import PostImageCarousel from "@/components/PostImageCarousel";
@@ -7,7 +8,6 @@ import { getPostImageUrl } from "@/lib/postImages";
 import {
   ArrowLeft,
   CalendarClock,
-  Bookmark,
   Mail,
   MapPin,
   CircleDollarSign,
@@ -208,13 +208,7 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
           </dl>
 
           <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-800 shadow-sm transition hover:border-[var(--accent-strong)] hover:text-[var(--accent-strong)]"
-            >
-              <Bookmark className="h-4 w-4" />
-              保存
-            </button>
+            <SavePostButton postId={rentDetail.id} />
             <ShareButton
               slug={slug}
               path="rent"
