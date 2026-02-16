@@ -7,7 +7,7 @@ import { getPostImageUrl } from "@/lib/postImages";
 import {
   ArrowLeft,
   CalendarClock,
-  Heart,
+  Bookmark,
   Mail,
   MapPin,
   CircleDollarSign,
@@ -212,7 +212,7 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
               type="button"
               className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-800 shadow-sm transition hover:border-[var(--accent-strong)] hover:text-[var(--accent-strong)]"
             >
-              <Heart className="h-4 w-4" />
+              <Bookmark className="h-4 w-4" />
               保存
             </button>
             <ShareButton

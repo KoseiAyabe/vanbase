@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, MapPin, DollarSign, Share2 } from "lucide-react";
+import { Bookmark, MapPin, DollarSign, Share2 } from "lucide-react";
 import { ReactNode, useState } from "react";
 import { useSavePost } from "@/lib/hooks/useSavePost";
 
@@ -152,7 +152,7 @@ const ListingCard = <T extends ListingCardData>({
                   isSaved ? "text-[var(--accent-strong)]" : "text-gray-400"
                 }`}
               >
-                <Heart className="h-5 w-5" fill={isSaved ? "currentColor" : "none"} />
+                <Bookmark className="h-5 w-5" fill={isSaved ? "currentColor" : "none"} />
               </button>
             )}
           </div>

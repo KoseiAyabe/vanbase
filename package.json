@@ -10,8 +10,10 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.90.1",
+    "gray-matter": "^4.0.3",
     "lucide-react": "^0.561.0",
     "next": "^16.1.6",
+    "next-mdx-remote": "^6.0.0",
     "react": "19.2.1",
     "react-dom": "19.2.1",
     "react-easy-crop": "^5.5.6"
