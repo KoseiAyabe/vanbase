@@ -1,45 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { User } from "lucide-react";
-import { supabaseAuth } from "@/lib/supabase/client";
+import { useAuth } from "@/lib/auth/AuthContext";
+import { getAvatarUrl } from "@/lib/avatarImage";
 
 const Header = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    supabaseAuth.auth
-      .getSession()
-      .then(({ data }) => {
-        if (isMounted) {
-          setIsAuthenticated(Boolean(data.session));
-        }
-      })
-      .catch(() => {
-        if (isMounted) {
-          setIsAuthenticated(false);
-        }
-      });
-
-    const { data: authListener } = supabaseAuth.auth.onAuthStateChange(
-      (_event, session) => {
-        if (isMounted) {
-          setIsAuthenticated(Boolean(session));
-        }
-      },
-    );
-
-    return () => {
-      isMounted = false;
-      authListener.subscription.unsubscribe();
-    };
-  }, []);
+  const { email, profile } = useAuth();
+  const isAuthenticated = Boolean(email);
+  const avatarUrl = profile?.avatar_url
+    ? getAvatarUrl(profile.avatar_url)
+    : null;
 
   return (
-    // <header className="flex items-center justify-between bg-[var(--accent-strong)] px-4 py-3 text-white shadow-md">
     <header className="flex items-center justify-between bg-[#F90115] px-4 py-3 text-white shadow-md">
       <Link
         href="/"
@@ -51,10 +25,20 @@ const Header = () => {
       <Link
         href={isAuthenticated ? "/mypage" : "/login"}
         aria-label="プロフィール"
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 outline ring-1 ring-white/30 transition hover:bg-white/25"
+        className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-white/15 ring-1 ring-white/30 transition hover:bg-white/25"
       >
-        <User className="h-5 w-5 text-white-400" />
-
+        {avatarUrl ? (
+          <Image
+            src={avatarUrl}
+            alt="プロフィール画像"
+            width={36}
+            height={36}
+            className="h-full w-full object-cover"
+            unoptimized
+          />
+        ) : (
+          <User className="h-5 w-5 text-white-400" />
+        )}
       </Link>
     </header>
   );
