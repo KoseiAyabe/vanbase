@@ -1,10 +1,18 @@
 "use client";
 
 import Footer from "@/components/Footer";
-import { ArrowLeft, Camera, Plus, Save } from "lucide-react";
+import PostImageUploader from "@/components/PostImageUploader";
+import { ArrowLeft, Save } from "lucide-react";
 import Link from "next/link";
 import { areaOptions } from "@/lib/mock/areas";
 import { useState } from "react";
+import {
+  convertAreaToEnglish,
+  convertMarketConditionToEnglish,
+} from "@/lib/translations";
+import { supabaseAuth } from "@/lib/supabase/client";
+import { uploadPostImagesOnly } from "@/lib/postImageUploads";
+import { useAuthGuard } from "@/lib/auth/useAuthGuard";
 
 const conditionOptions = [
   "新品・未使用", // 新品で購入し一度も使用していない
@@ -15,16 +23,188 @@ const conditionOptions = [
 ];
 
 const MarketNewPostPage = () => {
-  const [contractPeriodChecked, setContractPeriodChecked] = useState(false);
-  const [contractPeriodValue, setContractPeriodValue] = useState("");
+  const { isChecking } = useAuthGuard();
+  const [title, setTitle] = useState("");
+  const [price, setPrice] = useState("");
+  const [area, setArea] = useState("");
+  const [condition, setCondition] = useState("");
+  const [handoffMethod, setHandoffMethod] = useState("");
+  const [description, setDescription] = useState("");
+  const [extraNote, setExtraNote] = useState("");
+  const [selectedImages, setSelectedImages] = useState<File[]>([]);
   const [contactMethods, setContactMethods] = useState({
     email: { checked: false, value: "" },
     phone: { checked: false, value: "" },
     line: { checked: false, value: "" },
   });
-  // 今日の日付をYYYY-MM-DD形式で取得
-  const today = new Date().toISOString().split("T")[0];
-  const [earliestMoveInDate, setEarliestMoveInDate] = useState(today);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+
+  if (isChecking) {
+    return (
+      <div className="flex min-h-screen items-center justify-center text-sm text-gray-500">
+        読み込み中...
+      </div>
+    );
+  }
+
+  const hasError = (field: string) => Boolean(errors[field]);
+  const inputClassName = (field: string) =>
+    `w-full rounded-xl border bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 ${
+      hasError(field) ? "border-red-400" : "border-gray-200"
+    }`;
+
+  const validate = () => {
+    const nextErrors: Record<string, string> = {};
+
+    if (!title.trim()) {
+      nextErrors.title = "タイトルを入力してください。";
+    }
+    if (!price.trim() || Number.isNaN(Number(price)) || Number(price) < 0) {
+      nextErrors.price = "金額を正しく入力してください。";
+    }
+    if (!area || area === "選択してください") {
+      nextErrors.area = "エリアを選択してください。";
+    }
+    if (!condition || condition === "選択してください") {
+      nextErrors.condition = "商品の状態を選択してください。";
+    }
+    if (!handoffMethod.trim()) {
+      nextErrors.handoffMethod = "受け渡し方法を入力してください。";
+    }
+    if (!description.trim()) {
+      nextErrors.description = "商品の説明を入力してください。";
+    }
+
+    const emailValue = contactMethods.email.value.trim();
+    const phoneValue = contactMethods.phone.value.trim();
+    const lineValue = contactMethods.line.value.trim();
+    const hasContact =
+      (contactMethods.email.checked && emailValue) ||
+      (contactMethods.phone.checked && phoneValue) ||
+      (contactMethods.line.checked && lineValue);
+
+    if (!hasContact) {
+      nextErrors.contact = "いずれかの連絡先を入力してください。";
+    }
+
+    if (contactMethods.email.checked) {
+      if (!emailValue) {
+        nextErrors.email = "メールアドレスを入力してください。";
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
+        nextErrors.email = "メールアドレスの形式が正しくありません。";
+      }
+    }
+
+    if (contactMethods.phone.checked) {
+      const phoneDigits = phoneValue.replace(/\D/g, "");
+      if (!phoneValue) {
+        nextErrors.phone = "電話番号を入力してください。";
+      } else if (phoneDigits.length < 7) {
+        nextErrors.phone = "電話番号の形式が正しくありません。";
+      }
+    }
+
+    if (contactMethods.line.checked && !lineValue) {
+      nextErrors.line = "LINE IDを入力してください。";
+    }
+
+    return nextErrors;
+  };
+
+  const handleSubmit = async () => {
+    setSubmitError("");
+    setSubmitSuccess(false);
+    const nextErrors = validate();
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      return;
+    }
+
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 30);
+
+    const postId = crypto.randomUUID();
+
+    const postPayload = {
+      id: postId,
+      category: "market",
+      slug: `market-${Date.now()}`,
+      title: title.trim(),
+      status: "open",
+      area: convertAreaToEnglish(area),
+      money: Number(price),
+      description: description.trim(),
+      expires_at: expiresAt.toISOString(),
+      is_hidden: false,
+    };
+
+    const contactEmail = contactMethods.email.checked
+      ? contactMethods.email.value.trim()
+      : null;
+    const contactPhone = contactMethods.phone.checked
+      ? contactMethods.phone.value.trim()
+      : null;
+    const contactLineId = contactMethods.line.checked
+      ? contactMethods.line.value.trim()
+      : null;
+
+    setIsSubmitting(true);
+    try {      
+      // const { data: { session } } = await supabaseAuth.auth.getSession();
+      // console.log("session user:", session?.user?.id);
+      // console.log("postPayload before insert");
+
+      const imageUploads = await uploadPostImagesOnly(postId, selectedImages);
+
+      const { data: createdPost, error: rpcError } = await supabaseAuth.rpc("create_market_post", {
+        p_post: postPayload,
+          p_market_details: {
+            condition: convertMarketConditionToEnglish(condition),
+            handoff_method: handoffMethod.trim(),
+            extra_note: extraNote.trim() ? extraNote.trim() : null,
+            contact_email: contactEmail,
+            contact_phone: contactPhone,
+            contact_line_id: contactLineId,
+          },
+          p_post_images: imageUploads,
+      });
+
+      if (rpcError) {
+        throw new Error(rpcError.message);
+      }
+
+      if (!createdPost) {
+        throw new Error("投稿の作成に失敗しました。");
+      }
+
+      setSubmitSuccess(true);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : "投稿の登録に失敗しました。",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const hasValidationErrors = Object.keys(errors).length > 0;
+  const helperMessage = submitSuccess
+    ? "投稿が完了しました。"
+    : submitError
+      ? submitError
+      : hasValidationErrors
+        ? "必須項目を入力してください"
+        : "";
+  const helperMessageClass = submitSuccess
+    ? "text-green-600"
+    : submitError
+      ? "text-red-500"
+      : "text-[var(--accent-strong)]";
 
   return (
     <div className="relative min-h-screen bg-[var(--background)] text-gray-900">
@@ -52,36 +232,10 @@ const MarketNewPostPage = () => {
       </header>
 
       <main className="mx-auto flex max-w-screen-sm flex-col gap-6 px-4 pb-44 pt-6">
-        <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold text-gray-800">写真</p>
-            <p className="text-xs font-medium text-gray-400">最大5枚</p>
-          </div>
-          <div className="mt-4 grid grid-cols-3 gap-3">
-            {Array.from({ length: 5 }).map((_, index) => (
-              <div
-                key={index}
-                className="flex aspect-square items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 text-gray-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]"
-              >
-                <Camera className="h-7 w-7" />
-              </div>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent-strong)] bg-white px-4 py-3 text-sm font-semibold text-[var(--accent-strong)] transition hover:bg-[var(--accent-soft)]/40"
-          >
-            <Plus className="h-5 w-5" />
-            写真を追加
-          </button>
-
-          <div className="mt-4 space-y-1 text-xs text-gray-500">
-            <p>最大5枚まで・1枚2MB以内・合計10MB以内</p>
-            <p>アップロード時に自動圧縮されます</p>
-            <p>位置情報（Exif）は自動削除されます</p>
-          </div>
-        </section>
+        <PostImageUploader
+          files={selectedImages}
+          onChange={setSelectedImages}
+        />
 
         <section className="space-y-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100">
           <div className="space-y-2">
@@ -90,9 +244,14 @@ const MarketNewPostPage = () => {
               <span className="text-[var(--accent-strong)]">(必須)</span>
             </div>
             <input
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className={inputClassName("title")}
               placeholder="商品名を入力してください"
             />
+            {hasError("title") && (
+              <p className="text-sm text-red-500">{errors.title}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -104,13 +263,20 @@ const MarketNewPostPage = () => {
               <input
                 type="number"
                 inputMode="numeric"
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 pr-16 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                className={`w-full rounded-xl border bg-white px-4 py-3 pr-16 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 ${
+                  hasError("price") ? "border-red-400" : "border-gray-200"
+                }`}
                 placeholder="10"
               />
               <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-semibold text-gray-400">
                 CAD
               </span>
             </div>
+            {hasError("price") && (
+              <p className="text-sm text-red-500">{errors.price}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -118,7 +284,13 @@ const MarketNewPostPage = () => {
               <span>エリア</span>
               <span className="text-[var(--accent-strong)]">(必須)</span>
             </div>
-            <select className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10">
+            <select
+              value={area}
+              onChange={(e) => setArea(e.target.value)}
+              className={`w-full rounded-xl border bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 ${
+                hasError("area") ? "border-red-400" : "border-gray-200"
+              }`}
+            >
               <option value="">選択してください</option>
               {areaOptions.map((area) => (
                 <option key={area} value={area}>
@@ -126,6 +298,9 @@ const MarketNewPostPage = () => {
                 </option>
               ))}
             </select>
+            {hasError("area") && (
+              <p className="text-sm text-red-500">{errors.area}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -133,7 +308,13 @@ const MarketNewPostPage = () => {
               <span>商品の状態</span>
               <span className="text-[var(--accent-strong)]">(必須)</span>
             </div>
-            <select className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10">
+            <select
+              value={condition}
+              onChange={(e) => setCondition(e.target.value)}
+              className={`w-full rounded-xl border bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 ${
+                hasError("condition") ? "border-red-400" : "border-gray-200"
+              }`}
+            >
               <option value="">選択してください</option>
               {conditionOptions.map((area) => (
                 <option key={area} value={area}>
@@ -141,6 +322,9 @@ const MarketNewPostPage = () => {
                 </option>
               ))}
             </select>
+            {hasError("condition") && (
+              <p className="text-sm text-red-500">{errors.condition}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -150,9 +334,14 @@ const MarketNewPostPage = () => {
             </div>
             <textarea
               rows={3}
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
+              value={handoffMethod}
+              onChange={(e) => setHandoffMethod(e.target.value)}
+              className={inputClassName("handoffMethod")}
               placeholder="例：配送可能・直接の受け渡しのみなど"
             />
+            {hasError("handoffMethod") && (
+              <p className="text-sm text-red-500">{errors.handoffMethod}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -162,9 +351,14 @@ const MarketNewPostPage = () => {
             </div>
             <textarea
               rows={3}
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className={inputClassName("description")}
               placeholder="例：商品の状態、使用期間、付属品など"
             />
+            {hasError("description") && (
+              <p className="text-sm text-red-500">{errors.description}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -174,6 +368,8 @@ const MarketNewPostPage = () => {
             </div>
             <textarea
               rows={3}
+              value={extraNote}
+              onChange={(e) => setExtraNote(e.target.value)}
               className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
               placeholder="追加の情報があれば記入してください"
             />
@@ -212,9 +408,12 @@ const MarketNewPostPage = () => {
                       email: { ...contactMethods.email, value: e.target.value },
                     })
                   }
-                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
+                  className={inputClassName("email")}
                   placeholder="例：example@email.com"
                 />
+              )}
+              {hasError("email") && (
+                <p className="text-sm text-red-500">{errors.email}</p>
               )}
 
               <label className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-sm transition hover:border-[var(--accent-strong)]/60">
@@ -245,9 +444,12 @@ const MarketNewPostPage = () => {
                       phone: { ...contactMethods.phone, value: e.target.value },
                     })
                   }
-                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
+                  className={inputClassName("phone")}
                   placeholder="例：604-123-4567"
                 />
+              )}
+              {hasError("phone") && (
+                <p className="text-sm text-red-500">{errors.phone}</p>
               )}
 
               <label className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-sm transition hover:border-[var(--accent-strong)]/60">
@@ -277,11 +479,17 @@ const MarketNewPostPage = () => {
                       line: { ...contactMethods.line, value: e.target.value },
                     })
                   }
-                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
+                  className={inputClassName("line")}
                   placeholder="例：line_id_123"
                 />
               )}
+              {hasError("line") && (
+                <p className="text-sm text-red-500">{errors.line}</p>
+              )}
             </div>
+            {hasError("contact") && (
+              <p className="text-sm text-red-500">{errors.contact}</p>
+            )}
           </div>
 
         </section>
@@ -297,12 +505,16 @@ const MarketNewPostPage = () => {
 
       <div className="fixed bottom-0 left-0 right-0 border-t border-gray-200 bg-white/95 backdrop-blur">
         <div className="mx-auto w-full max-w-screen-sm px-4 py-4">
-          <p className="mb-2 text-xs font-semibold text-[var(--accent-strong)]">
-            必須項目を入力してください
-          </p>
+          {helperMessage && (
+            <p className={`mb-2 text-xs font-semibold ${helperMessageClass}`}>
+              {helperMessage}
+            </p>
+          )}
           <button
             type="button"
-            className="w-full rounded-full bg-[var(--accent-strong)] px-4 py-4 text-base font-semibold text-white shadow-lg shadow-[var(--accent-strong)]/30 transition hover:translate-y-[-1px] hover:shadow-xl"
+            onClick={handleSubmit}
+            disabled={isSubmitting}
+            className="w-full rounded-full bg-[var(--accent-strong)] px-4 py-4 text-base font-semibold text-white shadow-lg shadow-[var(--accent-strong)]/30 transition hover:translate-y-[-1px] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-70"
           >
             投稿する
           </button>

@@ -36,7 +36,6 @@ const JobListingCard = ({ listing }: Props) => {
 
   const renderDescription = (job: JobSummary) => (
     <div className="flex flex-col gap-2">
-      {job.subtitle && <p className="text-sm font-medium text-gray-500">{job.subtitle}</p>}
       <p className="text-sm leading-6 text-gray-700 whitespace-pre-line line-clamp-4">
         {job.description}
       </p>

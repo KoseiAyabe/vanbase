@@ -1,7 +1,8 @@
 "use client";
 
 import Footer from "@/components/Footer";
-import { ArrowLeft, Camera, Plus, Save } from "lucide-react";
+import PostImageUploader from "@/components/PostImageUploader";
+import { ArrowLeft, Save } from "lucide-react";
 import Link from "next/link";
 import { areaOptions } from "@/lib/mock/areas";
 import { useState } from "react";
@@ -11,8 +12,9 @@ import {
   convertMoveInConditionsToEnglish,
   convertRoomTypeToEnglish,
 } from "@/lib/translations";
-import { supabase, supabaseFetch } from "@/lib/supabase/client";
-import type { Post } from "@/lib/supabase/types";
+import { supabaseAuth } from "@/lib/supabase/client";
+import { uploadPostImagesOnly } from "@/lib/postImageUploads";
+import { useAuthGuard } from "@/lib/auth/useAuthGuard";
 
 const conditionOptions = [
   "男性限定",
@@ -48,6 +50,7 @@ const roomTypeOptions = [
 ];
 
 const RentNewPostPage = () => {
+  const { isChecking } = useAuthGuard();
   const [title, setTitle] = useState("");
   const [roomType, setRoomType] = useState("");
   const [area, setArea] = useState("");
@@ -58,6 +61,7 @@ const RentNewPostPage = () => {
   const [description, setDescription] = useState("");
   const [contractPeriodChecked, setContractPeriodChecked] = useState(false);
   const [contractPeriodValue, setContractPeriodValue] = useState("");
+  const [selectedImages, setSelectedImages] = useState<File[]>([]);
   const [selectedConditions, setSelectedConditions] = useState<string[]>([]);
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
   const [contactMethods, setContactMethods] = useState({
@@ -73,6 +77,14 @@ const RentNewPostPage = () => {
   const today = new Date().toISOString().split("T")[0];
   const [earliestMoveInDate, setEarliestMoveInDate] = useState(today);
 
+  if (isChecking) {
+    return (
+      <div className="flex min-h-screen items-center justify-center text-sm text-gray-500">
+        読み込み中...
+      </div>
+    );
+  }
+  
   const hasError = (field: string) => Boolean(errors[field]);
   const inputClassName = (field: string) =>
     `w-full rounded-xl border bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 ${
@@ -178,9 +190,10 @@ const RentNewPostPage = () => {
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 30);
 
-    const DEV_USER_ID = "00000000-0000-0000-0000-000000000000";
+    const postId = crypto.randomUUID();
 
     const postPayload = {
+      id: postId,
       category: "rent",
       slug: `rent-${Date.now()}`,
       title: title.trim(),
@@ -190,7 +203,6 @@ const RentNewPostPage = () => {
       description: description.trim(),
       expires_at: expiresAt.toISOString(),
       is_hidden: false,
-      created_by: DEV_USER_ID, 
     };
     
     // const {
@@ -212,58 +224,41 @@ const RentNewPostPage = () => {
     ? contactMethods.line.value.trim()
     : null;
 
-    // ★ ここで確認
-    console.log("postPayload before insert:", postPayload);
-    console.log("SUPABASE_URL:", process.env.NEXT_PUBLIC_SUPABASE_URL);
-
-//     const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-//     if (sessionError) throw sessionError;
-//     if (!session) throw new Error("ログインセッションがありません。");
-// const accessToken = session.access_token;
-
-console.log("postPayload before insert:", postPayload);
-// console.log("accessToken (head):", accessToken.slice(0, 20));
-
     setIsSubmitting(true);
     try {
-      const createdPosts = await supabaseFetch<Post[]>("posts", {}, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Prefer: "return=representation",
-        },
-        body: JSON.stringify(postPayload),
+      // const { data: { session } } = await supabaseAuth.auth.getSession();
+      // console.log("session user:", session?.user?.id);
+      // console.log("postPayload before insert");
+      const imageUploads = await uploadPostImagesOnly(postId, selectedImages);
+
+      const { data: createdPost, error: rpcError } = await supabaseAuth.rpc("create_rent_post", {
+        p_post: postPayload,
+        p_rent_details: {
+                  room_type: convertRoomTypeToEnglish(roomType),
+                  address_rough: address.trim(),
+                  access: access.trim() ? access.trim() : null,
+                  deposit: Number(deposit),
+                  available_from: earliestMoveInDate,
+                  move_in_conditions: moveInConditions.length
+                    ? convertMoveInConditionsToEnglish(moveInConditions)
+                    : null,
+                  amenities: selectedAmenities.length
+                    ? convertAmenitiesToEnglish(selectedAmenities)
+                    : null,
+                  contact_email: contactEmail,
+                  contact_phone: contactPhone,
+                  contact_line_id: contactLineId,
+                },
+        p_post_images: imageUploads,
       });
 
-      const createdPost = createdPosts[0];
+      if (rpcError) {
+        throw new Error(rpcError.message);
+      }
+
       if (!createdPost) {
         throw new Error("投稿の作成に失敗しました。");
       }
-
-      await supabaseFetch("rent_details", {}, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Prefer: "return=representation",
-        },
-        body: JSON.stringify({
-          post_id: createdPost.id,
-          room_type: convertRoomTypeToEnglish(roomType),
-          address_rough: address.trim(),
-          access: access.trim() ? access.trim() : null,
-          deposit: Number(deposit),
-          available_from: earliestMoveInDate,
-          move_in_conditions: moveInConditions.length
-            ? convertMoveInConditionsToEnglish(moveInConditions)
-            : null,
-          amenities: selectedAmenities.length
-            ? convertAmenitiesToEnglish(selectedAmenities)
-            : null,
-          contact_email: contactEmail,
-          contact_phone: contactPhone,
-          contact_line_id: contactLineId,
-        }),
-      });
 
       setSubmitSuccess(true);
     } catch (error) {
@@ -317,36 +312,10 @@ console.log("postPayload before insert:", postPayload);
       </header>
 
       <main className="mx-auto flex max-w-screen-sm flex-col gap-6 px-4 pb-44 pt-6">
-        <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold text-gray-800">写真</p>
-            <p className="text-xs font-medium text-gray-400">最大5枚</p>
-          </div>
-          <div className="mt-4 grid grid-cols-3 gap-3">
-            {Array.from({ length: 5 }).map((_, index) => (
-              <div
-                key={index}
-                className="flex aspect-square items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 text-gray-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]"
-              >
-                <Camera className="h-7 w-7" />
-              </div>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent-strong)] bg-white px-4 py-3 text-sm font-semibold text-[var(--accent-strong)] transition hover:bg-[var(--accent-soft)]/40"
-          >
-            <Plus className="h-5 w-5" />
-            写真を追加
-          </button>
-
-          <div className="mt-4 space-y-1 text-xs text-gray-500">
-            <p>最大5枚まで・1枚2MB以内・合計10MB以内</p>
-            <p>アップロード時に自動圧縮されます</p>
-            <p>位置情報（Exif）は自動削除されます</p>
-          </div>
-        </section>
+        <PostImageUploader
+          files={selectedImages}
+          onChange={setSelectedImages}
+        />
 
         <section className="space-y-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100">
           <div className="space-y-2">

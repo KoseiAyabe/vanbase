@@ -1,7 +1,7 @@
 import Header from "@/components/Header";
 import PrimaryTabs from "@/components/PrimaryTabs";
 import SearchBar from "@/components/SearchBar";
-import FilterChips from "@/components/FilterChips";
+import FilterChipsRent from "@/components/FilterChipsRent";
 import Footer from "@/components/Footer";
 import FloatingActionButton from "@/components/FloatingActionButton";
 import RentListingCard from "@/components/RentListingCard";
@@ -29,7 +29,7 @@ export default async function Home() {
       </div>
 
       <SearchBar />
-      <FilterChips />
+      <FilterChipsRent />
 
       <main className="mx-auto flex max-w-screen-sm flex-col pb-28">
         {loadError ? (

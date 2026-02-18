@@ -2,10 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, MapPin, DollarSign, Share2 } from "lucide-react";
+import { Bookmark, MapPin, DollarSign, Share2 } from "lucide-react";
 import { ReactNode, useState } from "react";
+import { useSavePost } from "@/lib/hooks/useSavePost";
 
 export interface ListingCardData {
+  id?: string;
   title: string;
   area: string;
   description: string;
@@ -13,13 +15,22 @@ export interface ListingCardData {
   imageUrl: string;
   slug: string;
   isLiked?: boolean;
+  subtitle?: string;
 }
+
+export type StatusBadge = {
+  label: string;
+  color: string;
+};
 
 interface Props<T extends ListingCardData> {
   listing: T;
   basePath: string;
   renderMetadata?: (listing: T) => ReactNode;
   renderDescription?: (listing: T) => ReactNode;
+  statusBadge?: StatusBadge;
+  defaultSaved?: boolean;
+  onSaveChange?: (saved: boolean) => void;
 }
 
 const ListingCard = <T extends ListingCardData>({
@@ -27,9 +38,13 @@ const ListingCard = <T extends ListingCardData>({
   basePath,
   renderMetadata,
   renderDescription,
+  statusBadge,
+  defaultSaved,
+  onSaveChange,
 }: Props<T>) => {
   const [copied, setCopied] = useState(false);
-  const { title, area, description, imageUrl, slug, postedAt, isLiked = false } = listing;
+  const { title, area, description, imageUrl, slug, postedAt, subtitle } = listing;
+  const { isSaved, toggle: toggleSave } = useSavePost(listing.id, defaultSaved);
 
   const handleShare = async () => {
     const url = `${typeof window !== "undefined" ? window.location.origin : ""}/${basePath}/${slug}`;
@@ -69,6 +84,13 @@ const ListingCard = <T extends ListingCardData>({
             sizes="(max-width: 640px) 100vw, 600px"
             priority
           />
+          {statusBadge && (
+            <span
+              className={`absolute left-3 top-3 rounded-full px-4.5 py-1.5 text-sm font-semibold text-white ${statusBadge.color}`}
+            >
+              {statusBadge.label}
+            </span>
+          )}
         </div>
       </Link>
       <div className="flex flex-col gap-3 px-5 py-5">
@@ -76,6 +98,7 @@ const ListingCard = <T extends ListingCardData>({
           <h2 className="text-lg font-semibold leading-6 text-gray-900">
             {title}
           </h2>
+          {subtitle && <p className="text-sm font-medium text-gray-500">{subtitle}</p>}
         </Link>
 
         {renderMetadata ? (
@@ -115,15 +138,23 @@ const ListingCard = <T extends ListingCardData>({
                 </div>
               )}
             </button>
-            <button
-              type="button"
-              aria-label="お気に入りに追加"
-              className={`flex h-9 w-9 items-center justify-center rounded-full transition hover:text-[var(--accent-strong)] ${
-                isLiked ? "text-[var(--accent-strong)]" : "text-gray-400"
-              }`}
-            >
-              <Heart className="h-5 w-5" />
-            </button>
+            {listing.id && (
+              <button
+                type="button"
+                aria-label="お気に入りに追加"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  toggleSave();
+                  if (onSaveChange) onSaveChange(!isSaved);
+                }}
+                className={`flex h-9 w-9 items-center justify-center rounded-full transition hover:text-[var(--accent-strong)] ${
+                  isSaved ? "text-[var(--accent-strong)]" : "text-gray-400"
+                }`}
+              >
+                <Bookmark className="h-5 w-5" fill={isSaved ? "currentColor" : "none"} />
+              </button>
+            )}
           </div>
         </div>
       </div>

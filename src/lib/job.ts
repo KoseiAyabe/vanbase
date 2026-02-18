@@ -1,7 +1,11 @@
 import { supabaseFetch } from "./supabase/client";
 import type { JobPostRecord, PostFeedRecord } from "./supabase/types";
 import { getImageUrls, getListingImage } from "./postImages";
-import { convertBenefitsToJapanese } from "./translations";
+import {
+  convertBenefitsToJapanese,
+  convertAreaToJapanese,
+  convertWorkTypeToJapanese,
+} from "./translations";
 import { formatDateTime, ensureStringArray } from "./formatters";
 
 export type JobSummary = {
@@ -27,6 +31,8 @@ export type JobDetail = {
   currency: string;
   description: string;
   postedAt: string;
+  postedBy: string;
+  postedByAvatarUrl: string | null;
   galleryImages: string[];
   jobDetails: {
     storeName: string;
@@ -53,9 +59,11 @@ function mapToSummary(record: PostFeedRecord): JobSummary {
     slug: record.slug,
     title: record.title,
     subtitle: record.subtitle ?? "未設定",
-    area: record.area,
+    area: convertAreaToJapanese(record.area),
     money: record.money,
-    workingHours: record.work_hours ?? "要確認",
+    workingHours: record.work_hours
+      ? convertWorkTypeToJapanese(record.work_hours)
+      : "要確認",
     description: record.description,
     postedAt: formatDateTime(record.created_at),
     imageUrl,
@@ -71,17 +79,21 @@ function mapToDetail(record: JobPostRecord): JobDetail {
     id: record.id,
     slug: record.slug,
     title: record.title,
-    area: record.area,
+    area: convertAreaToJapanese(record.area),
     money: record.money,
     currency: "CAD",
     description: record.description,
     postedAt: record.created_at,
+    postedBy: "", // resolved after mapping
+    postedByAvatarUrl: null,
     galleryImages,
     jobDetails: {
       storeName: jobDetails?.store_name ?? "未設定",
       address: jobDetails?.address ?? "未設定",
       access: jobDetails?.access ?? "未設定",
-      workHours: jobDetails?.work_hours ?? "要確認",
+      workHours: jobDetails?.work_hours
+        ? convertWorkTypeToJapanese(jobDetails.work_hours)
+        : "要確認",
       requirements: jobDetails?.requirements ?? "",
       startTiming: jobDetails?.start_timing ?? "未設定",
       benefits: convertBenefitsToJapanese(
@@ -113,12 +125,33 @@ export async function fetchJobListings(): Promise<JobSummary[]> {
   return records.map(mapToSummary);
 }
 
+async function resolvePostedBy(
+  userId: string | null,
+): Promise<{ username: string; avatarUrl: string | null }> {
+  if (!userId) return { username: "不明", avatarUrl: null };
+
+  try {
+    const profiles = await supabaseFetch<{ username: string; avatar_url: string | null }[]>("profiles", {
+      select: "username,avatar_url",
+      id: `eq.${userId}`,
+      limit: "1",
+    });
+    const p = profiles[0];
+    return {
+      username: p?.username || "不明",
+      avatarUrl: p?.avatar_url || null,
+    };
+  } catch {
+    return { username: "不明", avatarUrl: null };
+  }
+}
+
 export async function fetchJobDetail(
   slug: string,
 ): Promise<JobDetail | null> {
   const params = {
     select:
-      "id,slug,title,area,money,description,created_at,expires_at,status,is_hidden,post_images(path,sort_order),job_details(store_name,address,access,work_hours,requirements,start_timing,benefits,extra_note,contact_email,contact_phone,contact_line_id)",
+      "id,slug,title,area,money,description,created_at,expires_at,status,is_hidden,created_by,post_images(path,sort_order),job_details(store_name,address,access,work_hours,requirements,start_timing,benefits,extra_note,contact_email,contact_phone,contact_line_id)",
     slug: `eq.${slug}`,
     category: "eq.job",
     is_hidden: "eq.false",
@@ -134,5 +167,9 @@ export async function fetchJobDetail(
     return null;
   }
 
-  return mapToDetail(record);
+  const detail = mapToDetail(record);
+  const poster = await resolvePostedBy(record.created_by);
+  detail.postedBy = poster.username;
+  detail.postedByAvatarUrl = poster.avatarUrl;
+  return detail;
 }
