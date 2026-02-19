@@ -94,8 +94,15 @@ function mapToDetail(record: MarketPostRecord): MarketDetail {
   };
 }
 
-export async function fetchMarketListings(): Promise<MarketSummary[]> {
-  const params = {
+export async function fetchMarketListings(options?: {
+  minPrice?: number;
+  maxPrice?: number;
+}): Promise<MarketSummary[]> {
+  const moneyFilters: string[] = [];
+  if (options?.minPrice != null) moneyFilters.push(`gte.${options.minPrice}`);
+  if (options?.maxPrice != null) moneyFilters.push(`lte.${options.maxPrice}`);
+
+  const params: Record<string, string | string[]> = {
     select:
       "id,slug,title,area,money,description,created_at,post_images(path,sort_order)",
     category: "eq.market",
@@ -104,6 +111,10 @@ export async function fetchMarketListings(): Promise<MarketSummary[]> {
     expires_at: `gte.${new Date().toISOString()}`,
     order: "created_at.desc",
   };
+
+  if (moneyFilters.length > 0) {
+    params.money = moneyFilters.length === 1 ? moneyFilters[0] : moneyFilters;
+  }
 
   const records = await supabaseFetch<PostFeedRecord[]>("posts_feed", params);
 

@@ -109,8 +109,15 @@ function mapToDetail(record: JobPostRecord): JobDetail {
   };
 }
 
-export async function fetchJobListings(): Promise<JobSummary[]> {
-  const params = {
+export async function fetchJobListings(options?: {
+  minPrice?: number;
+  maxPrice?: number;
+}): Promise<JobSummary[]> {
+  const moneyFilters: string[] = [];
+  if (options?.minPrice != null) moneyFilters.push(`gte.${options.minPrice}`);
+  if (options?.maxPrice != null) moneyFilters.push(`lte.${options.maxPrice}`);
+
+  const params: Record<string, string | string[]> = {
     select:
       "id,slug,title,area,money,description,created_at,subtitle,work_hours,post_images(path,sort_order)",
     category: "eq.job",
@@ -119,6 +126,10 @@ export async function fetchJobListings(): Promise<JobSummary[]> {
     expires_at: `gte.${new Date().toISOString()}`,
     order: "created_at.desc",
   };
+
+  if (moneyFilters.length > 0) {
+    params.money = moneyFilters.length === 1 ? moneyFilters[0] : moneyFilters;
+  }
 
   const records = await supabaseFetch<PostFeedRecord[]>("posts_feed", params);
 

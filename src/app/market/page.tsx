@@ -10,12 +10,20 @@ import type { MarketSummary } from "@/lib/market";
 
 export const revalidate = 60;
 
-const MarketPage = async () => {
+type MarketPageProps = {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+};
+
+const MarketPage = async ({ searchParams }: MarketPageProps) => {
+  const params = await searchParams;
+  const minPrice = params.minPrice ? Number(params.minPrice) : undefined;
+  const maxPrice = params.maxPrice ? Number(params.maxPrice) : undefined;
+
   let marketListings: MarketSummary[] = [];
   let loadError: string | null = null;
 
   try {
-    marketListings = await fetchMarketListings();
+    marketListings = await fetchMarketListings({ minPrice, maxPrice });
   } catch (error) {
     console.error("Failed to fetch market listings:", error);
     loadError = "売買投稿の取得に失敗しました。時間をおいて再度お試しください。";
