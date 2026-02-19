@@ -18,12 +18,13 @@ const JobPage = async ({ searchParams }: JobPageProps) => {
   const params = await searchParams;
   const minPrice = params.minPrice ? Number(params.minPrice) : undefined;
   const maxPrice = params.maxPrice ? Number(params.maxPrice) : undefined;
+  const keyword = typeof params.q === "string" ? params.q : undefined;
 
   let jobListings: JobSummary[] = [];
   let loadError: string | null = null;
 
   try {
-    jobListings = await fetchJobListings({ minPrice, maxPrice });
+    jobListings = await fetchJobListings({ minPrice, maxPrice, keyword });
   } catch (error) {
     console.error("Failed to fetch job listings:", error);
     loadError = "仕事投稿の取得に失敗しました。時間をおいて再度お試しください。";

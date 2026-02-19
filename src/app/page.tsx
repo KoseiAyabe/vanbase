@@ -18,12 +18,13 @@ export default async function Home({ searchParams }: HomeProps) {
   const params = await searchParams;
   const minPrice = params.minPrice ? Number(params.minPrice) : undefined;
   const maxPrice = params.maxPrice ? Number(params.maxPrice) : undefined;
+  const keyword = typeof params.q === "string" ? params.q : undefined;
 
   let rentListings: RentSummary[] = [];
   let loadError: string | null = null;
 
   try {
-    rentListings = await fetchRentListings({ minPrice, maxPrice });
+    rentListings = await fetchRentListings({ minPrice, maxPrice, keyword });
   } catch (error) {
     console.error("Failed to fetch rent listings:", error);
     loadError = "賃貸投稿の取得に失敗しました。時間をおいて再度お試しください。";

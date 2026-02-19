@@ -110,6 +110,7 @@ function mapToDetail(record: RentPostRecord): RentDetail {
 export async function fetchRentListings(options?: {
   minPrice?: number;
   maxPrice?: number;
+  keyword?: string;
 }): Promise<RentSummary[]> {
   const moneyFilters: string[] = [];
   if (options?.minPrice != null) moneyFilters.push(`gte.${options.minPrice}`);
@@ -127,6 +128,11 @@ export async function fetchRentListings(options?: {
 
   if (moneyFilters.length > 0) {
     params.money = moneyFilters.length === 1 ? moneyFilters[0] : moneyFilters;
+  }
+
+  if (options?.keyword) {
+    const escaped = options.keyword.replace(/[%_]/g, "\\$&");
+    params.or = `(title.ilike.*${escaped}*,description.ilike.*${escaped}*)`;
   }
 
   const records = await supabaseFetch<PostFeedRecord[]>("posts_feed", params);

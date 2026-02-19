@@ -18,12 +18,13 @@ const MarketPage = async ({ searchParams }: MarketPageProps) => {
   const params = await searchParams;
   const minPrice = params.minPrice ? Number(params.minPrice) : undefined;
   const maxPrice = params.maxPrice ? Number(params.maxPrice) : undefined;
+  const keyword = typeof params.q === "string" ? params.q : undefined;
 
   let marketListings: MarketSummary[] = [];
   let loadError: string | null = null;
 
   try {
-    marketListings = await fetchMarketListings({ minPrice, maxPrice });
+    marketListings = await fetchMarketListings({ minPrice, maxPrice, keyword });
   } catch (error) {
     console.error("Failed to fetch market listings:", error);
     loadError = "売買投稿の取得に失敗しました。時間をおいて再度お試しください。";
