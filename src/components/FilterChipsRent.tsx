@@ -2,6 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 import PriceRangeFilter from "./PriceRangeFilter";
+import SortFilter from "./SortFilter";
 
 // $500以下 → $500〜$3000 ($100刻み) → $3000以上
 const RENT_STOPS = [
@@ -20,8 +21,6 @@ const formatRentStop = (_value: number, index: number, total: number) => {
 };
 
 const FilterChipsRent = () => {
-  const otherChips = ["エリア", "並び替え"];
-
   return (
     <div className="bg-white">
       <div className="mx-auto flex max-w-screen-sm flex-wrap gap-3 px-4 pb-4">
@@ -34,16 +33,14 @@ const FilterChipsRent = () => {
           openEndedMin
           openEndedMax
         />
-        {otherChips.map((chip) => (
-          <button
-            key={chip}
-            type="button"
-            className="flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-4 py-2 text-sm font-medium text-[var(--accent-strong)] shadow-sm ring-1 ring-[var(--accent-strong)]/10 transition hover:bg-[var(--accent-soft)]/80"
-          >
-            {chip}
-            <ChevronDown className="h-5 w-5 text-sm text-[var(--accent-strong)]" />
-          </button>
-        ))}
+        <button
+          type="button"
+          className="flex w-28 items-center justify-center gap-1 rounded-full bg-[var(--accent-soft)] px-3 py-2 text-sm font-medium text-[var(--accent-strong)] shadow-sm ring-1 ring-[var(--accent-strong)]/10 transition hover:bg-[var(--accent-soft)]/80"
+        >
+          エリア
+          <ChevronDown className="h-5 w-5 text-sm text-[var(--accent-strong)]" />
+        </button>
+        <SortFilter />
       </div>
     </div>
   );

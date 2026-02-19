@@ -33,3 +33,17 @@ export const formatCurrency = (value: number): string =>
     currency: "CAD",
     maximumFractionDigits: 0,
   }).format(value);
+
+/** Convert sort param to PostgREST order value */
+export function toPostgrestOrder(sort?: string): string {
+  switch (sort) {
+    case "oldest":
+      return "created_at.asc";
+    case "price_asc":
+      return "money.asc";
+    case "price_desc":
+      return "money.desc";
+    default:
+      return "created_at.desc";
+  }
+}

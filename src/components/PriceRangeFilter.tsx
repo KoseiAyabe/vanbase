@@ -164,13 +164,13 @@ const PriceRangeFilter = ({
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium shadow-sm transition ${
+        className={`flex w-28 items-center justify-center gap-1 rounded-full px-3 py-2 text-sm font-medium shadow-sm transition ${
           isFiltered
             ? "bg-[var(--accent-strong)] text-white ring-1 ring-[var(--accent-strong)]"
             : "bg-[var(--accent-soft)] text-[var(--accent-strong)] ring-1 ring-[var(--accent-strong)]/10 hover:bg-[var(--accent-soft)]/80"
         }`}
       >
-        {chipLabel}
+        <span className="truncate">{chipLabel}</span>
         <ChevronDown className={`h-4 w-4 transition ${open ? "rotate-180" : ""}`} />
       </button>
 

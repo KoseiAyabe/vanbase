@@ -7,7 +7,7 @@ import {
   convertAmenitiesToJapanese,
   convertRoomTypeToJapanese,
 } from "./translations";
-import { formatDateTime, ensureStringArray } from "./formatters";
+import { formatDateTime, ensureStringArray, toPostgrestOrder } from "./formatters";
 
 export type RentSummary = {
   id: string;
@@ -111,6 +111,7 @@ export async function fetchRentListings(options?: {
   minPrice?: number;
   maxPrice?: number;
   keyword?: string;
+  sort?: string;
 }): Promise<RentSummary[]> {
   const moneyFilters: string[] = [];
   if (options?.minPrice != null) moneyFilters.push(`gte.${options.minPrice}`);
@@ -123,7 +124,7 @@ export async function fetchRentListings(options?: {
     is_hidden: "eq.false",
     status: "eq.open",
     expires_at: `gte.${new Date().toISOString()}`,
-    order: "created_at.desc",
+    order: toPostgrestOrder(options?.sort),
   };
 
   if (moneyFilters.length > 0) {

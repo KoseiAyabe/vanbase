@@ -1,7 +1,7 @@
 import { supabaseFetch } from "./supabase/client";
 import type { MarketPostRecord, PostFeedRecord } from "./supabase/types";
 import { getImageUrls, getListingImage } from "./postImages";
-import { formatDateTime, formatCurrency } from "./formatters";
+import { formatDateTime, formatCurrency, toPostgrestOrder } from "./formatters";
 import {
   convertAreaToJapanese,
   convertMarketConditionToJapanese,
@@ -98,6 +98,7 @@ export async function fetchMarketListings(options?: {
   minPrice?: number;
   maxPrice?: number;
   keyword?: string;
+  sort?: string;
 }): Promise<MarketSummary[]> {
   const moneyFilters: string[] = [];
   if (options?.minPrice != null) moneyFilters.push(`gte.${options.minPrice}`);
@@ -110,7 +111,7 @@ export async function fetchMarketListings(options?: {
     is_hidden: "eq.false",
     status: "eq.open",
     expires_at: `gte.${new Date().toISOString()}`,
-    order: "created_at.desc",
+    order: toPostgrestOrder(options?.sort),
   };
 
   if (moneyFilters.length > 0) {
