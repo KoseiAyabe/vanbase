@@ -10,12 +10,22 @@ import type { JobSummary } from "@/lib/job";
 
 export const revalidate = 60;
 
-const JobPage = async () => {
+type JobPageProps = {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+};
+
+const JobPage = async ({ searchParams }: JobPageProps) => {
+  const params = await searchParams;
+  const minPrice = params.minPrice ? Number(params.minPrice) : undefined;
+  const maxPrice = params.maxPrice ? Number(params.maxPrice) : undefined;
+  const keyword = typeof params.q === "string" ? params.q : undefined;
+  const sort = typeof params.sort === "string" ? params.sort : undefined;
+
   let jobListings: JobSummary[] = [];
   let loadError: string | null = null;
 
   try {
-    jobListings = await fetchJobListings();
+    jobListings = await fetchJobListings({ minPrice, maxPrice, keyword, sort });
   } catch (error) {
     console.error("Failed to fetch job listings:", error);
     loadError = "仕事投稿の取得に失敗しました。時間をおいて再度お試しください。";

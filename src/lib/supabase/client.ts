@@ -25,7 +25,7 @@ export const supabaseAuth = supabaseClient;
 export const supabaseStorage = supabaseClient;
 
 
-type QueryParams = Record<string, string | undefined>;
+type QueryParams = Record<string, string | string[] | undefined>;
 
 function normalizeHeaders(headers?: HeadersInit): Record<string, string> {
   if (!headers) return {};
@@ -42,7 +42,12 @@ export async function supabaseFetch<T>(
   const url = new URL(`${supabaseRestUrl}/${path}`);
 
   Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined && value !== "") {
+    if (value === undefined || value === "") return;
+    if (Array.isArray(value)) {
+      value.forEach((v) => {
+        if (v !== undefined && v !== "") url.searchParams.append(key, v);
+      });
+    } else {
       url.searchParams.append(key, value);
     }
   });

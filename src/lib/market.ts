@@ -1,7 +1,7 @@
 import { supabaseFetch } from "./supabase/client";
 import type { MarketPostRecord, PostFeedRecord } from "./supabase/types";
 import { getImageUrls, getListingImage } from "./postImages";
-import { formatDateTime, formatCurrency } from "./formatters";
+import { formatDateTime, formatCurrency, toPostgrestOrder } from "./formatters";
 import {
   convertAreaToJapanese,
   convertMarketConditionToJapanese,
@@ -94,16 +94,34 @@ function mapToDetail(record: MarketPostRecord): MarketDetail {
   };
 }
 
-export async function fetchMarketListings(): Promise<MarketSummary[]> {
-  const params = {
+export async function fetchMarketListings(options?: {
+  minPrice?: number;
+  maxPrice?: number;
+  keyword?: string;
+  sort?: string;
+}): Promise<MarketSummary[]> {
+  const moneyFilters: string[] = [];
+  if (options?.minPrice != null) moneyFilters.push(`gte.${options.minPrice}`);
+  if (options?.maxPrice != null) moneyFilters.push(`lte.${options.maxPrice}`);
+
+  const params: Record<string, string | string[]> = {
     select:
       "id,slug,title,area,money,description,created_at,post_images(path,sort_order)",
     category: "eq.market",
     is_hidden: "eq.false",
     status: "eq.open",
     expires_at: `gte.${new Date().toISOString()}`,
-    order: "created_at.desc",
+    order: toPostgrestOrder(options?.sort),
   };
+
+  if (moneyFilters.length > 0) {
+    params.money = moneyFilters.length === 1 ? moneyFilters[0] : moneyFilters;
+  }
+
+  if (options?.keyword) {
+    const escaped = options.keyword.replace(/[%_]/g, "\\$&");
+    params.or = `(title.ilike.*${escaped}*,description.ilike.*${escaped}*)`;
+  }
 
   const records = await supabaseFetch<PostFeedRecord[]>("posts_feed", params);
 

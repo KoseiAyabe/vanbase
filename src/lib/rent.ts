@@ -7,7 +7,7 @@ import {
   convertAmenitiesToJapanese,
   convertRoomTypeToJapanese,
 } from "./translations";
-import { formatDateTime, ensureStringArray } from "./formatters";
+import { formatDateTime, ensureStringArray, toPostgrestOrder } from "./formatters";
 
 export type RentSummary = {
   id: string;
@@ -107,16 +107,34 @@ function mapToDetail(record: RentPostRecord): RentDetail {
   };
 }
 
-export async function fetchRentListings(): Promise<RentSummary[]> {
-  const params = {
+export async function fetchRentListings(options?: {
+  minPrice?: number;
+  maxPrice?: number;
+  keyword?: string;
+  sort?: string;
+}): Promise<RentSummary[]> {
+  const moneyFilters: string[] = [];
+  if (options?.minPrice != null) moneyFilters.push(`gte.${options.minPrice}`);
+  if (options?.maxPrice != null) moneyFilters.push(`lte.${options.maxPrice}`);
+
+  const params: Record<string, string | string[]> = {
     select:
       "id,slug,title,area,money,description,created_at,post_images(path,sort_order)",
     category: "eq.rent",
     is_hidden: "eq.false",
     status: "eq.open",
     expires_at: `gte.${new Date().toISOString()}`,
-    order: "created_at.desc",
+    order: toPostgrestOrder(options?.sort),
   };
+
+  if (moneyFilters.length > 0) {
+    params.money = moneyFilters.length === 1 ? moneyFilters[0] : moneyFilters;
+  }
+
+  if (options?.keyword) {
+    const escaped = options.keyword.replace(/[%_]/g, "\\$&");
+    params.or = `(title.ilike.*${escaped}*,description.ilike.*${escaped}*)`;
+  }
 
   const records = await supabaseFetch<PostFeedRecord[]>("posts_feed", params);
 
