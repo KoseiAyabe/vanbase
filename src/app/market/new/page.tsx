@@ -6,6 +6,7 @@ import { ArrowLeft, Save } from "lucide-react";
 import Link from "next/link";
 import { areaOptions } from "@/lib/mock/areas";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   convertAreaToEnglish,
   convertMarketConditionToEnglish,
@@ -24,6 +25,7 @@ const conditionOptions = [
 
 const MarketNewPostPage = () => {
   const { isChecking } = useAuthGuard();
+  const router = useRouter();
   const [title, setTitle] = useState("");
   const [price, setPrice] = useState("");
   const [area, setArea] = useState("");
@@ -50,9 +52,11 @@ const MarketNewPostPage = () => {
     );
   }
 
+  const isLocked = submitSuccess || isSubmitting;
+
   const hasError = (field: string) => Boolean(errors[field]);
   const inputClassName = (field: string) =>
-    `w-full rounded-xl border bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 ${
+    `w-full rounded-xl border bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60 ${
       hasError(field) ? "border-red-400" : "border-gray-200"
     }`;
 
@@ -115,8 +119,8 @@ const MarketNewPostPage = () => {
   };
 
   const handleSubmit = async () => {
+    if (submitSuccess) return;
     setSubmitError("");
-    setSubmitSuccess(false);
     const nextErrors = validate();
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
@@ -127,11 +131,15 @@ const MarketNewPostPage = () => {
     expiresAt.setDate(expiresAt.getDate() + 30);
 
     const postId = crypto.randomUUID();
+    const slug = `market-${Date.now()}`;
+
+    const { data: { session } } = await supabaseAuth.auth.getSession();
+    const userId = session?.user?.id ?? "";
 
     const postPayload = {
       id: postId,
       category: "market",
-      slug: `market-${Date.now()}`,
+      slug,
       title: title.trim(),
       status: "open",
       area: convertAreaToEnglish(area),
@@ -139,6 +147,7 @@ const MarketNewPostPage = () => {
       description: description.trim(),
       expires_at: expiresAt.toISOString(),
       is_hidden: false,
+      created_by: userId,
     };
 
     const contactEmail = contactMethods.email.checked
@@ -152,7 +161,7 @@ const MarketNewPostPage = () => {
       : null;
 
     setIsSubmitting(true);
-    try {      
+    try {
       // const { data: { session } } = await supabaseAuth.auth.getSession();
       // console.log("session user:", session?.user?.id);
       // console.log("postPayload before insert");
@@ -181,6 +190,8 @@ const MarketNewPostPage = () => {
       }
 
       setSubmitSuccess(true);
+      alert("投稿が完了しました。");
+      router.push(`/market/${slug}`);
     } catch (error) {
       setSubmitError(
         error instanceof Error
@@ -193,18 +204,14 @@ const MarketNewPostPage = () => {
   };
 
   const hasValidationErrors = Object.keys(errors).length > 0;
-  const helperMessage = submitSuccess
-    ? "投稿が完了しました。"
-    : submitError
-      ? submitError
-      : hasValidationErrors
-        ? "必須項目を入力してください"
-        : "";
-  const helperMessageClass = submitSuccess
-    ? "text-green-600"
-    : submitError
-      ? "text-red-500"
-      : "text-[var(--accent-strong)]";
+  const helperMessage = submitError
+    ? submitError
+    : hasValidationErrors
+      ? "必須項目を入力してください"
+      : "";
+  const helperMessageClass = submitError
+    ? "text-red-500"
+    : "text-[var(--accent-strong)]";
 
   return (
     <div className="relative min-h-screen bg-[var(--background)] text-gray-900">
@@ -232,10 +239,12 @@ const MarketNewPostPage = () => {
       </header>
 
       <main className="mx-auto flex max-w-screen-sm flex-col gap-6 px-4 pb-44 pt-6">
-        <PostImageUploader
-          files={selectedImages}
-          onChange={setSelectedImages}
-        />
+        <div className={submitSuccess ? "pointer-events-none opacity-60" : ""}>
+          <PostImageUploader
+            files={selectedImages}
+            onChange={setSelectedImages}
+          />
+        </div>
 
         <section className="space-y-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100">
           <div className="space-y-2">
@@ -248,6 +257,7 @@ const MarketNewPostPage = () => {
               onChange={(e) => setTitle(e.target.value)}
               className={inputClassName("title")}
               placeholder="商品名を入力してください"
+              disabled={isLocked}
             />
             {hasError("title") && (
               <p className="text-sm text-red-500">{errors.title}</p>
@@ -265,10 +275,11 @@ const MarketNewPostPage = () => {
                 inputMode="numeric"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                className={`w-full rounded-xl border bg-white px-4 py-3 pr-16 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 ${
+                className={`w-full rounded-xl border bg-white px-4 py-3 pr-16 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60 ${
                   hasError("price") ? "border-red-400" : "border-gray-200"
                 }`}
                 placeholder="10"
+                disabled={isLocked}
               />
               <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-semibold text-gray-400">
                 CAD
@@ -287,9 +298,10 @@ const MarketNewPostPage = () => {
             <select
               value={area}
               onChange={(e) => setArea(e.target.value)}
-              className={`w-full rounded-xl border bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 ${
+              className={`w-full rounded-xl border bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60 ${
                 hasError("area") ? "border-red-400" : "border-gray-200"
               }`}
+              disabled={isLocked}
             >
               <option value="">選択してください</option>
               {areaOptions.map((area) => (
@@ -311,9 +323,10 @@ const MarketNewPostPage = () => {
             <select
               value={condition}
               onChange={(e) => setCondition(e.target.value)}
-              className={`w-full rounded-xl border bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 ${
+              className={`w-full rounded-xl border bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60 ${
                 hasError("condition") ? "border-red-400" : "border-gray-200"
               }`}
+              disabled={isLocked}
             >
               <option value="">選択してください</option>
               {conditionOptions.map((area) => (
@@ -338,6 +351,7 @@ const MarketNewPostPage = () => {
               onChange={(e) => setHandoffMethod(e.target.value)}
               className={inputClassName("handoffMethod")}
               placeholder="例：配送可能・直接の受け渡しのみなど"
+              disabled={isLocked}
             />
             {hasError("handoffMethod") && (
               <p className="text-sm text-red-500">{errors.handoffMethod}</p>
@@ -355,6 +369,7 @@ const MarketNewPostPage = () => {
               onChange={(e) => setDescription(e.target.value)}
               className={inputClassName("description")}
               placeholder="例：商品の状態、使用期間、付属品など"
+              disabled={isLocked}
             />
             {hasError("description") && (
               <p className="text-sm text-red-500">{errors.description}</p>
@@ -370,8 +385,9 @@ const MarketNewPostPage = () => {
               rows={3}
               value={extraNote}
               onChange={(e) => setExtraNote(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10"
+              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60"
               placeholder="追加の情報があれば記入してください"
+              disabled={isLocked}
             />
           </div>
 
@@ -395,6 +411,7 @@ const MarketNewPostPage = () => {
                     });
                   }}
                   className="h-4 w-4 rounded border-gray-300 text-[var(--accent-strong)] focus:ring-[var(--accent-strong)]"
+                  disabled={isLocked}
                 />
                 <span>メール</span>
               </label>
@@ -410,6 +427,7 @@ const MarketNewPostPage = () => {
                   }
                   className={inputClassName("email")}
                   placeholder="例：example@email.com"
+                  disabled={isLocked}
                 />
               )}
               {hasError("email") && (
@@ -430,6 +448,7 @@ const MarketNewPostPage = () => {
                     });
                   }}
                   className="h-4 w-4 rounded border-gray-300 text-[var(--accent-strong)] focus:ring-[var(--accent-strong)]"
+                  disabled={isLocked}
                 />
                 <span>電話番号</span>
               </label>
@@ -446,6 +465,7 @@ const MarketNewPostPage = () => {
                   }
                   className={inputClassName("phone")}
                   placeholder="例：604-123-4567"
+                  disabled={isLocked}
                 />
               )}
               {hasError("phone") && (
@@ -466,6 +486,7 @@ const MarketNewPostPage = () => {
                     });
                   }}
                   className="h-4 w-4 rounded border-gray-300 text-[var(--accent-strong)] focus:ring-[var(--accent-strong)]"
+                  disabled={isLocked}
                 />
                 <span>LINE ID</span>
               </label>
@@ -481,6 +502,7 @@ const MarketNewPostPage = () => {
                   }
                   className={inputClassName("line")}
                   placeholder="例：line_id_123"
+                  disabled={isLocked}
                 />
               )}
               {hasError("line") && (
@@ -513,7 +535,7 @@ const MarketNewPostPage = () => {
           <button
             type="button"
             onClick={handleSubmit}
-            disabled={isSubmitting}
+            disabled={isLocked}
             className="w-full rounded-full bg-[var(--accent-strong)] px-4 py-4 text-base font-semibold text-white shadow-lg shadow-[var(--accent-strong)]/30 transition hover:translate-y-[-1px] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-70"
           >
             投稿する
