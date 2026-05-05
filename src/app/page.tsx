@@ -4,9 +4,19 @@ import SearchBar from "@/components/SearchBar";
 import FilterChipsRent from "@/components/FilterChipsRent";
 import Footer from "@/components/Footer";
 import FloatingActionButton from "@/components/FloatingActionButton";
-import RentListingCard from "@/components/RentListingCard";
+import RentListingsFeed, { PAGE_SIZE } from "@/components/RentListingsFeed";
 import { fetchRentListings } from "@/lib/rent";
-import type { RentSummary } from "@/lib/rent";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "賃貸 | VanBase",
+  description: "VanBaseでバンクーバーの最新賃貸情報をチェック",
+  openGraph: {
+    title: "賃貸 | VanBase",
+    description: "VanBaseでバンクーバーの最新賃貸情報をチェック",
+    images: ["/images/vanbase-logo-sample3.png"],
+  },
+};
 
 export const revalidate = 60;
 
@@ -21,15 +31,16 @@ export default async function Home({ searchParams }: HomeProps) {
   const keyword = typeof params.q === "string" ? params.q : undefined;
   const sort = typeof params.sort === "string" ? params.sort : undefined;
 
-  let rentListings: RentSummary[] = [];
-  let loadError: string | null = null;
-
-  try {
-    rentListings = await fetchRentListings({ minPrice, maxPrice, keyword, sort });
-  } catch (error) {
+  let rentListings = await fetchRentListings({
+    minPrice,
+    maxPrice,
+    keyword,
+    sort,
+    limit: PAGE_SIZE,
+  }).catch((error: unknown) => {
     console.error("Failed to fetch rent listings:", error);
-    loadError = "賃貸投稿の取得に失敗しました。時間をおいて再度お試しください。";
-  }
+    return null;
+  });
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-gray-900">
@@ -42,18 +53,20 @@ export default async function Home({ searchParams }: HomeProps) {
       <FilterChipsRent />
 
       <main className="mx-auto flex max-w-screen-sm flex-col pb-28">
-        {loadError ? (
+        {rentListings === null ? (
           <div className="px-5 py-12 text-center text-sm text-red-600">
-            {loadError}
-          </div>
-        ) : rentListings.length === 0 ? (
-          <div className="px-5 py-12 text-center text-sm text-gray-500">
-            現在表示できる賃貸投稿がありません。
+            投稿の取得に失敗しました。時間をおいて再度お試しください。
           </div>
         ) : (
-          rentListings.map((listing) => (
-            <RentListingCard key={listing.id} listing={listing} />
-          ))
+          <RentListingsFeed
+            key={`${minPrice}-${maxPrice}-${keyword}-${sort}`}
+            initialListings={rentListings}
+            initialHasMore={rentListings.length === PAGE_SIZE}
+            minPrice={minPrice}
+            maxPrice={maxPrice}
+            keyword={keyword}
+            sort={sort}
+          />
         )}
       </main>
 

@@ -4,9 +4,19 @@ import SearchBar from "@/components/SearchBar";
 import FilterChipsJob from "@/components/FilterChipsJob";
 import Footer from "@/components/Footer";
 import FloatingActionButton from "@/components/FloatingActionButton";
-import JobListingCard from "@/components/JobListingCard";
+import JobListingsFeed, { PAGE_SIZE } from "@/components/JobListingsFeed";
 import { fetchJobListings } from "@/lib/job";
-import type { JobSummary } from "@/lib/job";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "仕事 | VanBase",
+  description: "VanBaseでバンクーバーの最新仕事情報をチェック",
+  openGraph: {
+    title: "仕事 | VanBase",
+    description: "VanBaseでバンクーバーの最新仕事情報をチェック",
+    images: ["/images/vanbase-logo-sample3.png"],
+  },
+};
 
 export const revalidate = 60;
 
@@ -21,15 +31,16 @@ const JobPage = async ({ searchParams }: JobPageProps) => {
   const keyword = typeof params.q === "string" ? params.q : undefined;
   const sort = typeof params.sort === "string" ? params.sort : undefined;
 
-  let jobListings: JobSummary[] = [];
-  let loadError: string | null = null;
-
-  try {
-    jobListings = await fetchJobListings({ minPrice, maxPrice, keyword, sort });
-  } catch (error) {
+  const jobListings = await fetchJobListings({
+    minPrice,
+    maxPrice,
+    keyword,
+    sort,
+    limit: PAGE_SIZE,
+  }).catch((error: unknown) => {
     console.error("Failed to fetch job listings:", error);
-    loadError = "仕事投稿の取得に失敗しました。時間をおいて再度お試しください。";
-  }
+    return null;
+  });
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-gray-900">
@@ -41,18 +52,20 @@ const JobPage = async ({ searchParams }: JobPageProps) => {
       <FilterChipsJob />
 
       <main className="mx-auto flex max-w-screen-sm flex-col pb-28">
-        {loadError ? (
+        {jobListings === null ? (
           <div className="px-5 py-12 text-center text-sm text-red-600">
-            {loadError}
-          </div>
-        ) : jobListings.length === 0 ? (
-          <div className="px-5 py-12 text-center text-sm text-gray-500">
-            現在表示できる仕事投稿がありません。
+            投稿の取得に失敗しました。時間をおいて再度お試しください。
           </div>
         ) : (
-          jobListings.map((listing) => (
-            <JobListingCard key={listing.id} listing={listing} />
-          ))
+          <JobListingsFeed
+            key={`${minPrice}-${maxPrice}-${keyword}-${sort}`}
+            initialListings={jobListings}
+            initialHasMore={jobListings.length === PAGE_SIZE}
+            minPrice={minPrice}
+            maxPrice={maxPrice}
+            keyword={keyword}
+            sort={sort}
+          />
         )}
       </main>
       <Footer />

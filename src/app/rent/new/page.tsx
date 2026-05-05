@@ -42,6 +42,12 @@ const equipmentOptions = [
 ];
 
 const roomTypeOptions = [
+  "スタジオ",
+  "1ベッドルーム",
+  "1LDK",
+  "2LDK",
+  "一軒家",
+  "リビングルームシェア",
   "マスタールーム",
   "セカンドルーム",
   "ソラリウム",

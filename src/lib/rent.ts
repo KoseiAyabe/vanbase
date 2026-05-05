@@ -112,6 +112,8 @@ export async function fetchRentListings(options?: {
   maxPrice?: number;
   keyword?: string;
   sort?: string;
+  limit?: number;
+  offset?: number;
 }): Promise<RentSummary[]> {
   const moneyFilters: string[] = [];
   if (options?.minPrice != null) moneyFilters.push(`gte.${options.minPrice}`);
@@ -126,6 +128,9 @@ export async function fetchRentListings(options?: {
     expires_at: `gte.${new Date().toISOString()}`,
     order: toPostgrestOrder(options?.sort),
   };
+
+  if (options?.limit != null) params.limit = options.limit.toString();
+  if (options?.offset != null) params.offset = options.offset.toString();
 
   if (moneyFilters.length > 0) {
     params.money = moneyFilters.length === 1 ? moneyFilters[0] : moneyFilters;

@@ -16,8 +16,15 @@ const notoSans = Noto_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "VanBase | 賃貸フィード",
-  description: "VanBaseの賃貸フィードで最新の部屋情報をチェック",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
+  ),
+  title: "VanBase",
+  description: "VanBaseで最新の賃貸・仕事・売買情報をチェック",
+  openGraph: {
+    siteName: "VanBase",
+    images: ["/images/vanbase-logo-sample3.png"],
+  },
 };
 
 export const viewport: Viewport = {

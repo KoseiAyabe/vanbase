@@ -21,10 +21,36 @@ import {
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import type { Metadata } from "next";
 
 type RentDetailPageProps = {
   params: Promise<{ slug: string }>;
 };
+
+export async function generateMetadata({
+  params,
+}: RentDetailPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  try {
+    const detail = await fetchRentDetail(slug);
+    if (!detail) return {};
+    const description =
+      detail.description.length > 150
+        ? detail.description.slice(0, 150) + "..."
+        : detail.description;
+    return {
+      title: `${detail.title} | VanBase`,
+      description,
+      openGraph: {
+        title: detail.title,
+        description,
+        images: [detail.galleryImages[0]],
+      },
+    };
+  } catch {
+    return {};
+  }
+}
 
 export default async function RentDetailPage({ params }: RentDetailPageProps) {
   const { slug } = await params;

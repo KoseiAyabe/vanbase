@@ -238,6 +238,12 @@ export const convertAmenitiesToJapanese = amenitiesTranslator.arrayToJapanese;
 // ============================================================
 
 const ROOM_TYPES_JA_TO_EN = {
+  "スタジオ": "studio",
+  "1ベッドルーム": "one_bedroom",
+  "1LDK": "one_ldk",
+  "2LDK": "two_ldk",
+  "一軒家": "house",
+  "リビングルームシェア": "living_room_share",
   "マスタールーム": "master_room",
   "セカンドルーム": "second_room",
   "ソラリウム": "solarium",
@@ -247,6 +253,12 @@ const ROOM_TYPES_JA_TO_EN = {
 } as const;
 
 const ROOM_TYPES_EN_TO_JA: Record<string, string> = {
+  studio: "スタジオ",
+  one_bedroom: "1ベッドルーム",
+  one_ldk: "1LDK",
+  two_ldk: "2LDK",
+  house: "一軒家",
+  living_room_share: "リビングルームシェア",
   master_room: "マスタールーム",
   second_room: "セカンドルーム",
   solarium: "ソラリウム",

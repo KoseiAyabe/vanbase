@@ -4,9 +4,19 @@ import SearchBar from "@/components/SearchBar";
 import FilterChipsMarket from "@/components/FilterChipsMarket";
 import Footer from "@/components/Footer";
 import FloatingActionButton from "@/components/FloatingActionButton";
-import MarketListingCard from "@/components/MarketListingCard";
+import MarketListingsFeed, { PAGE_SIZE } from "@/components/MarketListingsFeed";
 import { fetchMarketListings } from "@/lib/market";
-import type { MarketSummary } from "@/lib/market";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "売買 | VanBase",
+  description: "VanBaseでバンクーバーの最新売買情報をチェック",
+  openGraph: {
+    title: "売買 | VanBase",
+    description: "VanBaseでバンクーバーの最新売買情報をチェック",
+    images: ["/images/vanbase-logo-sample3.png"],
+  },
+};
 
 export const revalidate = 60;
 
@@ -21,15 +31,16 @@ const MarketPage = async ({ searchParams }: MarketPageProps) => {
   const keyword = typeof params.q === "string" ? params.q : undefined;
   const sort = typeof params.sort === "string" ? params.sort : undefined;
 
-  let marketListings: MarketSummary[] = [];
-  let loadError: string | null = null;
-
-  try {
-    marketListings = await fetchMarketListings({ minPrice, maxPrice, keyword, sort });
-  } catch (error) {
+  const marketListings = await fetchMarketListings({
+    minPrice,
+    maxPrice,
+    keyword,
+    sort,
+    limit: PAGE_SIZE,
+  }).catch((error: unknown) => {
     console.error("Failed to fetch market listings:", error);
-    loadError = "売買投稿の取得に失敗しました。時間をおいて再度お試しください。";
-  }
+    return null;
+  });
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-gray-900">
@@ -41,18 +52,20 @@ const MarketPage = async ({ searchParams }: MarketPageProps) => {
       <FilterChipsMarket />
 
       <main className="mx-auto flex max-w-screen-sm flex-col pb-28">
-        {loadError ? (
+        {marketListings === null ? (
           <div className="px-5 py-12 text-center text-sm text-red-600">
-            {loadError}
-          </div>
-        ) : marketListings.length === 0 ? (
-          <div className="px-5 py-12 text-center text-sm text-gray-500">
-            現在表示できる売買投稿がありません。
+            投稿の取得に失敗しました。時間をおいて再度お試しください。
           </div>
         ) : (
-          marketListings.map((listing) => (
-            <MarketListingCard key={listing.id} listing={listing} />
-          ))
+          <MarketListingsFeed
+            key={`${minPrice}-${maxPrice}-${keyword}-${sort}`}
+            initialListings={marketListings}
+            initialHasMore={marketListings.length === PAGE_SIZE}
+            minPrice={minPrice}
+            maxPrice={maxPrice}
+            keyword={keyword}
+            sort={sort}
+          />
         )}
       </main>
       <Footer />
