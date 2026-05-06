@@ -42,12 +42,6 @@ const TABS: Tab[] = [
   { key: "deleted", label: "削除済み", badge: { label: "削除済み", color: "bg-red-600/80" } },
 ];
 
-const CATEGORY_BASE_PATH: Record<string, string> = {
-  rent: "rent",
-  job: "job",
-  market: "market",
-};
-
 function toListingCardData(post: PostRecord): ListingCardData {
   const imageUrl = getListingImage({
     post_images: post.post_images as Parameters<typeof getListingImage>[0]["post_images"],
@@ -133,6 +127,12 @@ function renderMetadataByCategory(listing: ExtendedCardData): ReactNode {
   );
 }
 
+const CATEGORY_BASE_PATH: Record<string, string> = {
+  rent: "rent",
+  job: "job",
+  market: "market",
+};
+
 const MyPostsPage = () => {
   const { isChecking } = useAuthGuard();
   const [activeTab, setActiveTab] = useState(TABS[0].key);
@@ -142,6 +142,29 @@ const MyPostsPage = () => {
   const [hasMore, setHasMore] = useState(true);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const isFetchingRef = useRef(false);
+  const changingRef = useRef<Set<string>>(new Set());
+
+  const changeStatus = useCallback(async (postId: string, newStatus: string) => {
+    if (changingRef.current.has(postId)) return;
+    changingRef.current.add(postId);
+    try {
+      const { data: sessionData } = await supabaseAuth.auth.getSession();
+      if (!sessionData.session) return;
+      const res = await fetch(`/api/posts/${postId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionData.session.access_token}`,
+        },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      if (res.ok) {
+        setPosts((prev) => prev.filter((p) => p.id !== postId));
+      }
+    } finally {
+      changingRef.current.delete(postId);
+    }
+  }, []);
 
   const fetchPosts = useCallback(
     async (status: string, cursor?: Cursor) => {
@@ -279,6 +302,74 @@ const MyPostsPage = () => {
               const extendedData = toExtendedCardData(post);
               const basePath = CATEGORY_BASE_PATH[post.category] ?? post.category;
 
+              const btnBase = "flex-1 rounded-lg py-2 text-xs font-semibold text-center transition";
+              const blueBtn = `${btnBase} bg-blue-500 text-white hover:bg-blue-50 hover:text-blue-600`;
+              const greenBtn = `${btnBase} bg-green-600/80 text-white hover:bg-green-50 hover:text-green-700`;
+              const yellowBtn = `${btnBase} bg-yellow-500/80 text-white hover:bg-yellow-50 hover:text-yellow-700`;
+              const redBtn = `${btnBase} bg-red-600/80 text-white hover:bg-red-50 hover:text-red-600`;
+
+              const renderActions = () => (
+                <div className="flex gap-2">
+                  <Link href={`/${basePath}/${post.slug}/edit`} className={blueBtn}>
+                    編集
+                  </Link>
+                  {activeTab === "open" && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.confirm("この投稿を下書きに戻しますか？")) changeStatus(post.id, "draft");
+                        }}
+                        className={yellowBtn}
+                      >
+                        下書きに戻す
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.confirm("この投稿を削除しますか？")) changeStatus(post.id, "deleted");
+                        }}
+                        className={redBtn}
+                      >
+                        削除
+                      </button>
+                    </>
+                  )}
+                  {activeTab === "draft" && (
+                    <>
+                      <button type="button" onClick={() => changeStatus(post.id, "open")} className={greenBtn}>
+                        公開
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.confirm("この投稿を削除しますか？")) changeStatus(post.id, "deleted");
+                        }}
+                        className={redBtn}
+                      >
+                        削除
+                      </button>
+                    </>
+                  )}
+                  {activeTab === "deleted" && (
+                    <>
+                      <button type="button" onClick={() => changeStatus(post.id, "open")} className={greenBtn}>
+                        公開
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.confirm("この投稿を下書きに戻しますか？")) changeStatus(post.id, "draft");
+                        }}
+                        className={yellowBtn}
+                      >
+                        下書きに戻す
+                      </button>
+                    </>
+                  )}
+                </div>
+              );
+
               return (
                 <ListingCard
                   key={post.id}
@@ -286,6 +377,7 @@ const MyPostsPage = () => {
                   basePath={basePath}
                   statusBadge={currentTab.badge}
                   renderMetadata={renderMetadataByCategory}
+                  renderActions={renderActions}
                 />
               );
             })}

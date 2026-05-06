@@ -28,6 +28,7 @@ interface Props<T extends ListingCardData> {
   basePath: string;
   renderMetadata?: (listing: T) => ReactNode;
   renderDescription?: (listing: T) => ReactNode;
+  renderActions?: () => ReactNode;
   statusBadge?: StatusBadge;
   defaultSaved?: boolean;
   onSaveChange?: (saved: boolean) => void;
@@ -38,6 +39,7 @@ const ListingCard = <T extends ListingCardData>({
   basePath,
   renderMetadata,
   renderDescription,
+  renderActions,
   statusBadge,
   defaultSaved,
   onSaveChange,
@@ -157,6 +159,11 @@ const ListingCard = <T extends ListingCardData>({
             )}
           </div>
         </div>
+        {renderActions && (
+          <div className="border-t border-gray-100 pt-3">
+            {renderActions()}
+          </div>
+        )}
       </div>
     </article>
   );
