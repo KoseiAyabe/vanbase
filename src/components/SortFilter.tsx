@@ -18,7 +18,12 @@ const SORT_OPTIONS: SortOption[] = [
 
 const DEFAULT_SORT = "newest";
 
-const SortFilter = () => {
+type Props = {
+  variant?: "chip" | "radio";
+  className?: string;
+};
+
+const SortFilter = ({ variant = "chip", className }: Props) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -40,7 +45,6 @@ const SortFilter = () => {
     setOpen(false);
   };
 
-  // Close on outside click
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -51,19 +55,47 @@ const SortFilter = () => {
     return () => document.removeEventListener("mousedown", handleClick);
   }, [open]);
 
+  if (variant === "radio") {
+    return (
+      <div className="space-y-2">
+        {SORT_OPTIONS.map((option) => (
+          <label key={option.value} className="flex cursor-pointer items-center gap-3">
+            <input
+              type="radio"
+              name="sort"
+              value={option.value}
+              checked={current === option.value}
+              onChange={() => select(option.value)}
+              className="h-4 w-4 accent-[var(--accent-strong)]"
+            />
+            <span
+              className={`text-sm ${
+                current === option.value
+                  ? "font-semibold text-[var(--accent-strong)]"
+                  : "text-gray-700"
+              }`}
+            >
+              {option.label}
+            </span>
+          </label>
+        ))}
+      </div>
+    );
+  }
+
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className={`relative ${className ?? ""}`} ref={dropdownRef}>
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className={`flex w-28 items-center justify-center gap-1 rounded-full px-3 py-2 text-sm font-medium shadow-sm transition ${
+        className={`flex w-full items-center justify-center gap-1 rounded-full px-3 py-2 text-sm font-medium shadow-sm transition ${
           isFiltered
             ? "bg-[var(--accent-strong)] text-white ring-1 ring-[var(--accent-strong)]"
             : "bg-[var(--accent-soft)] text-[var(--accent-strong)] ring-1 ring-[var(--accent-strong)]/10 hover:bg-[var(--accent-soft)]/80"
         }`}
       >
         <span className="truncate">{isFiltered ? currentLabel : "並び替え"}</span>
-        <ChevronDown className={`h-4 w-4 transition ${open ? "rotate-180" : ""}`} />
+        <ChevronDown className={`h-4 w-4 shrink-0 transition ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open && (

@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import PrimaryTabs from "@/components/PrimaryTabs";
 import SearchBar from "@/components/SearchBar";
 import FilterChipsJob from "@/components/FilterChipsJob";
+import FilterSidebarJob from "@/components/FilterSidebarJob";
 import Footer from "@/components/Footer";
 import FloatingActionButton from "@/components/FloatingActionButton";
 import JobListingsFeed, { PAGE_SIZE } from "@/components/JobListingsFeed";
@@ -48,26 +49,35 @@ const JobPage = async ({ searchParams }: JobPageProps) => {
         <Header />
         <PrimaryTabs />
       </div>
-      <SearchBar />
-      <FilterChipsJob />
-
-      <main className="mx-auto flex max-w-screen-sm flex-col pb-28">
-        {jobListings === null ? (
-          <div className="px-5 py-12 text-center text-sm text-red-600">
-            投稿の取得に失敗しました。時間をおいて再度お試しください。
+      <div className="lg:mx-auto lg:grid lg:max-w-screen-xl lg:grid-cols-[280px_1fr] lg:gap-x-8 lg:px-8 lg:pt-6">
+        <aside className="lg:sticky lg:top-[104px] lg:self-start">
+          <SearchBar />
+          <div className="lg:hidden">
+            <FilterChipsJob />
           </div>
-        ) : (
-          <JobListingsFeed
-            key={`${minPrice}-${maxPrice}-${keyword}-${sort}`}
-            initialListings={jobListings}
-            initialHasMore={jobListings.length === PAGE_SIZE}
-            minPrice={minPrice}
-            maxPrice={maxPrice}
-            keyword={keyword}
-            sort={sort}
-          />
-        )}
-      </main>
+          <div className="hidden lg:block">
+            <FilterSidebarJob />
+          </div>
+        </aside>
+
+        <main className="mx-auto flex max-w-screen-sm flex-col pb-28 lg:mx-0">
+          {jobListings === null ? (
+            <div className="px-5 py-12 text-center text-sm text-red-600">
+              投稿の取得に失敗しました。時間をおいて再度お試しください。
+            </div>
+          ) : (
+            <JobListingsFeed
+              key={`${minPrice}-${maxPrice}-${keyword}-${sort}`}
+              initialListings={jobListings}
+              initialHasMore={jobListings.length === PAGE_SIZE}
+              minPrice={minPrice}
+              maxPrice={maxPrice}
+              keyword={keyword}
+              sort={sort}
+            />
+          )}
+        </main>
+      </div>
       <Footer />
       <FloatingActionButton />
     </div>

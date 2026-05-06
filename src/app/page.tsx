@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import PrimaryTabs from "@/components/PrimaryTabs";
 import SearchBar from "@/components/SearchBar";
 import FilterChipsRent from "@/components/FilterChipsRent";
+import FilterSidebarRent from "@/components/FilterSidebarRent";
 import Footer from "@/components/Footer";
 import FloatingActionButton from "@/components/FloatingActionButton";
 import RentListingsFeed, { PAGE_SIZE } from "@/components/RentListingsFeed";
@@ -49,26 +50,35 @@ export default async function Home({ searchParams }: HomeProps) {
         <PrimaryTabs />
       </div>
 
-      <SearchBar />
-      <FilterChipsRent />
-
-      <main className="mx-auto flex max-w-screen-sm flex-col pb-28">
-        {rentListings === null ? (
-          <div className="px-5 py-12 text-center text-sm text-red-600">
-            投稿の取得に失敗しました。時間をおいて再度お試しください。
+      <div className="lg:mx-auto lg:grid lg:max-w-screen-xl lg:grid-cols-[280px_1fr] lg:gap-x-8 lg:px-8 lg:pt-6">
+        <aside className="lg:sticky lg:top-[104px] lg:self-start">
+          <SearchBar />
+          <div className="lg:hidden">
+            <FilterChipsRent />
           </div>
-        ) : (
-          <RentListingsFeed
-            key={`${minPrice}-${maxPrice}-${keyword}-${sort}`}
-            initialListings={rentListings}
-            initialHasMore={rentListings.length === PAGE_SIZE}
-            minPrice={minPrice}
-            maxPrice={maxPrice}
-            keyword={keyword}
-            sort={sort}
-          />
-        )}
-      </main>
+          <div className="hidden lg:block">
+            <FilterSidebarRent />
+          </div>
+        </aside>
+
+        <main className="mx-auto flex max-w-screen-sm flex-col pb-28 lg:mx-0">
+          {rentListings === null ? (
+            <div className="px-5 py-12 text-center text-sm text-red-600">
+              投稿の取得に失敗しました。時間をおいて再度お試しください。
+            </div>
+          ) : (
+            <RentListingsFeed
+              key={`${minPrice}-${maxPrice}-${keyword}-${sort}`}
+              initialListings={rentListings}
+              initialHasMore={rentListings.length === PAGE_SIZE}
+              minPrice={minPrice}
+              maxPrice={maxPrice}
+              keyword={keyword}
+              sort={sort}
+            />
+          )}
+        </main>
+      </div>
 
       <Footer />
       <FloatingActionButton />
