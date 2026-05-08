@@ -2,6 +2,7 @@
 
 import PriceRangeFilter from "./PriceRangeFilter";
 import SortFilter from "./SortFilter";
+import OpenOnlyFilter from "./OpenOnlyFilter";
 import {
   MARKET_STOPS,
   MARKET_DEFAULT_MIN_IDX,
@@ -11,6 +12,11 @@ import {
 const FilterSidebarMarket = () => {
   return (
     <div className="space-y-6 px-4 py-4">
+      <section>
+        <h3 className="mb-3 text-sm font-semibold text-gray-900">掲載状態</h3>
+        <OpenOnlyFilter />
+      </section>
+      <div className="border-t border-gray-100" />
       <section>
         <h3 className="mb-3 text-sm font-semibold text-gray-900">価格</h3>
         <PriceRangeFilter

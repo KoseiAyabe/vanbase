@@ -16,7 +16,6 @@ import {
   Phone,
   Share2,
   MailWarning,
-  Flag,
 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -166,10 +165,22 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
       </header>
 
       <main className="mx-auto flex max-w-screen-sm flex-col pb-24">
-        <PostImageCarousel
-          images={jobDetail.galleryImages}
-          altText={jobDetail.title}
-        />
+        <div className="relative">
+          <PostImageCarousel
+            images={jobDetail.galleryImages}
+            altText={jobDetail.title}
+          />
+          {jobDetail.status === "closed" && (
+            <span className="absolute left-3 top-3 rounded-full bg-slate-500/80 px-4 py-1.5 text-sm font-semibold text-white">
+              募集終了
+            </span>
+          )}
+          {jobDetail.status === "open" && (
+            <span className="absolute left-3 top-3 rounded-full bg-red-500/80 px-4 py-1.5 text-sm font-semibold text-white">
+              募集中
+            </span>
+          )}
+        </div>
 
         <section className="mt-3 space-y-5 bg-white px-5 py-6 shadow-sm ring-1 ring-gray-100">
           <h1 className="text-2xl font-semibold leading-8 text-gray-900">
@@ -311,28 +322,30 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
           />
         </section>
 
-        <section className="mt-3 space-y-5 bg-white px-5 py-6 shadow-sm ring-1 ring-gray-100">
-          <h3 className="text-lg font-semibold text-gray-900">お問い合わせ先</h3>
+        {jobDetail.status !== "closed" && (
+          <section className="mt-3 space-y-5 bg-white px-5 py-6 shadow-sm ring-1 ring-gray-100">
+            <h3 className="text-lg font-semibold text-gray-900">お問い合わせ先</h3>
 
-          {contactMethods.length === 0 ? (
-            <p className="text-sm text-gray-500">
-              現在表示できる連絡先がありません。
-            </p>
-          ) : (
-            <div className={`grid gap-3 ${contactGridCols}`}>
-              {contactMethods.map((method) => (
-                <Link
-                  key={method.label}
-                  href={method.href}
-                  className={`flex items-center justify-center gap-2 rounded-xl border border-[var(--accent-strong)] bg-[var(--accent-strong)] px-4 py-3 font-semibold text-white shadow-sm transition hover:brightness-95 ${contactTextSize}`}
-                >
-                  {method.icon}
-                  {method.label}
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
+            {contactMethods.length === 0 ? (
+              <p className="text-sm text-gray-500">
+                現在表示できる連絡先がありません。
+              </p>
+            ) : (
+              <div className={`grid gap-3 ${contactGridCols}`}>
+                {contactMethods.map((method) => (
+                  <Link
+                    key={method.label}
+                    href={method.href}
+                    className={`flex items-center justify-center gap-2 rounded-xl border border-[var(--accent-strong)] bg-[var(--accent-strong)] px-4 py-3 font-semibold text-white shadow-sm transition hover:brightness-95 ${contactTextSize}`}
+                  >
+                    {method.icon}
+                    {method.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
       </main>
 
       <Footer />

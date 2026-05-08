@@ -11,6 +11,7 @@ export type MarketSummary = {
   id: string;
   slug: string;
   title: string;
+  status: string;
   priceLabel: string;
   area: string;
   description: string;
@@ -23,6 +24,7 @@ export type MarketDetail = {
   id: string;
   slug: string;
   title: string;
+  status: string;
   area: string;
   priceLabel: string;
   currency: string;
@@ -54,6 +56,7 @@ function mapToSummary(record: PostFeedRecord): MarketSummary {
     id: record.id,
     slug: record.slug,
     title: record.title,
+    status: record.status ?? "open",
     priceLabel: record.money === 0 ? "無料" : record.money.toString(),
     area: convertAreaToJapanese(record.area),
     description: record.description,
@@ -71,6 +74,7 @@ function mapToDetail(record: MarketPostRecord): MarketDetail {
     id: record.id,
     slug: record.slug,
     title: record.title,
+    status: record.status ?? "open",
     area: convertAreaToJapanese(record.area),
     priceLabel: record.money === 0 ? "無料" : formatCurrency(record.money),
     currency: "CAD",
@@ -101,6 +105,7 @@ export async function fetchMarketListings(options?: {
   sort?: string;
   limit?: number;
   offset?: number;
+  openOnly?: boolean;
 }): Promise<MarketSummary[]> {
   const moneyFilters: string[] = [];
   if (options?.minPrice != null) moneyFilters.push(`gte.${options.minPrice}`);
@@ -108,10 +113,10 @@ export async function fetchMarketListings(options?: {
 
   const params: Record<string, string | string[]> = {
     select:
-      "id,slug,title,area,money,description,created_at,post_images(path,sort_order)",
+      "id,slug,title,status,area,money,description,created_at,post_images(path,sort_order)",
     category: "eq.market",
     is_hidden: "eq.false",
-    status: "eq.open",
+    status: options?.openOnly ? "eq.open" : "in.(open,closed)",
     expires_at: `gte.${new Date().toISOString()}`,
     order: toPostgrestOrder(options?.sort),
   };
@@ -163,7 +168,7 @@ export async function fetchMarketDetail(
     slug: `eq.${slug}`,
     category: "eq.market",
     is_hidden: "eq.false",
-    status: "eq.open",
+    status: "in.(open,closed)",
     expires_at: `gte.${new Date().toISOString()}`,
     limit: "1",
   };

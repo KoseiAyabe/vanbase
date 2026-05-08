@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
-const VALID_STATUSES = ["open", "draft", "deleted"];
+const VALID_STATUSES = ["open", "closed", "draft", "deleted"];
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function getAccessToken(request: Request) {

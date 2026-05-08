@@ -31,6 +31,7 @@ const MarketPage = async ({ searchParams }: MarketPageProps) => {
   const maxPrice = params.maxPrice ? Number(params.maxPrice) : undefined;
   const keyword = typeof params.q === "string" ? params.q : undefined;
   const sort = typeof params.sort === "string" ? params.sort : undefined;
+  const openOnly = params.openOnly === "true";
 
   const marketListings = await fetchMarketListings({
     minPrice,
@@ -38,6 +39,7 @@ const MarketPage = async ({ searchParams }: MarketPageProps) => {
     keyword,
     sort,
     limit: PAGE_SIZE,
+    openOnly,
   }).catch((error: unknown) => {
     console.error("Failed to fetch market listings:", error);
     return null;
@@ -67,13 +69,14 @@ const MarketPage = async ({ searchParams }: MarketPageProps) => {
             </div>
           ) : (
             <MarketListingsFeed
-              key={`${minPrice}-${maxPrice}-${keyword}-${sort}`}
+              key={`${minPrice}-${maxPrice}-${keyword}-${sort}-${openOnly}`}
               initialListings={marketListings}
               initialHasMore={marketListings.length === PAGE_SIZE}
               minPrice={minPrice}
               maxPrice={maxPrice}
               keyword={keyword}
               sort={sort}
+              openOnly={openOnly}
             />
           )}
         </main>

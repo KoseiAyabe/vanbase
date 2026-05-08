@@ -2,7 +2,7 @@
 
 import { DollarSign, MapPin } from "lucide-react";
 import type { MarketSummary } from "@/lib/market";
-import ListingCard from "./ListingCard";
+import ListingCard, { getStatusBadge } from "./ListingCard";
 
 type Props = {
   listing: MarketSummary;
@@ -30,6 +30,7 @@ const MarketListingCard = ({ listing }: Props) => {
     <ListingCard
       listing={listing}
       basePath="market"
+      statusBadge={getStatusBadge(listing.status)}
       renderMetadata={renderMetadata}
     />
   );

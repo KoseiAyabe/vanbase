@@ -23,6 +23,12 @@ export type StatusBadge = {
   color: string;
 };
 
+export function getStatusBadge(status: string): StatusBadge | undefined {
+  if (status === "open") return { label: "募集中", color: "bg-red-500/80" };
+  if (status === "closed") return { label: "募集終了", color: "bg-slate-500/80" };
+  return undefined;
+}
+
 interface Props<T extends ListingCardData> {
   listing: T;
   basePath: string;

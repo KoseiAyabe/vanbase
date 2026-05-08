@@ -31,6 +31,7 @@ const JobPage = async ({ searchParams }: JobPageProps) => {
   const maxPrice = params.maxPrice ? Number(params.maxPrice) : undefined;
   const keyword = typeof params.q === "string" ? params.q : undefined;
   const sort = typeof params.sort === "string" ? params.sort : undefined;
+  const openOnly = params.openOnly === "true";
 
   const jobListings = await fetchJobListings({
     minPrice,
@@ -38,6 +39,7 @@ const JobPage = async ({ searchParams }: JobPageProps) => {
     keyword,
     sort,
     limit: PAGE_SIZE,
+    openOnly,
   }).catch((error: unknown) => {
     console.error("Failed to fetch job listings:", error);
     return null;
@@ -67,13 +69,14 @@ const JobPage = async ({ searchParams }: JobPageProps) => {
             </div>
           ) : (
             <JobListingsFeed
-              key={`${minPrice}-${maxPrice}-${keyword}-${sort}`}
+              key={`${minPrice}-${maxPrice}-${keyword}-${sort}-${openOnly}`}
               initialListings={jobListings}
               initialHasMore={jobListings.length === PAGE_SIZE}
               minPrice={minPrice}
               maxPrice={maxPrice}
               keyword={keyword}
               sort={sort}
+              openOnly={openOnly}
             />
           )}
         </main>

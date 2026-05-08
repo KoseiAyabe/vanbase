@@ -14,6 +14,7 @@ type Props = {
   maxPrice?: number;
   keyword?: string;
   sort?: string;
+  openOnly?: boolean;
 };
 
 export default function MarketListingsFeed({
@@ -23,6 +24,7 @@ export default function MarketListingsFeed({
   maxPrice,
   keyword,
   sort,
+  openOnly,
 }: Props) {
   const loadMore = useCallback(
     async (offset: number) => {
@@ -33,10 +35,11 @@ export default function MarketListingsFeed({
         sort,
         limit: PAGE_SIZE,
         offset,
+        openOnly,
       });
       return { items, hasMore: items.length === PAGE_SIZE };
     },
-    [minPrice, maxPrice, keyword, sort],
+    [minPrice, maxPrice, keyword, sort, openOnly],
   );
 
   return (

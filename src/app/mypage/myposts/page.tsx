@@ -37,10 +37,17 @@ type Tab = {
 };
 
 const TABS: Tab[] = [
-  { key: "open", label: "公開中", badge: { label: "公開中", color: "bg-green-600/80" } },
+  { key: "public", label: "公開中", badge: { label: "公開中", color: "bg-green-600/80" } },
   { key: "draft", label: "下書き", badge: { label: "下書き", color: "bg-yellow-500/80" } },
   { key: "deleted", label: "削除済み", badge: { label: "削除済み", color: "bg-red-600/80" } },
 ];
+
+const STATUS_BADGE: Record<string, StatusBadge> = {
+  open: { label: "公開中", color: "bg-green-600/80" },
+  closed: { label: "募集終了", color: "bg-slate-500/80" },
+  draft: { label: "下書き", color: "bg-yellow-500/80" },
+  deleted: { label: "削除済み", color: "bg-red-600/80" },
+};
 
 function toListingCardData(post: PostRecord): ListingCardData {
   const imageUrl = getListingImage({
@@ -159,7 +166,16 @@ const MyPostsPage = () => {
         body: JSON.stringify({ status: newStatus }),
       });
       if (res.ok) {
-        setPosts((prev) => prev.filter((p) => p.id !== postId));
+        const staysInTab =
+          activeTab === "public" &&
+          (newStatus === "open" || newStatus === "closed");
+        if (staysInTab) {
+          setPosts((prev) =>
+            prev.map((p) => (p.id === postId ? { ...p, status: newStatus } : p)),
+          );
+        } else {
+          setPosts((prev) => prev.filter((p) => p.id !== postId));
+        }
       }
     } finally {
       changingRef.current.delete(postId);
@@ -313,8 +329,17 @@ const MyPostsPage = () => {
                   <Link href={`/${basePath}/${post.slug}/edit`} className={blueBtn}>
                     編集
                   </Link>
-                  {activeTab === "open" && (
+                  {activeTab === "public" && post.status === "open" && (
                     <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.confirm("この投稿を成約済みにしますか？")) changeStatus(post.id, "closed");
+                        }}
+                        className={`${btnBase} bg-slate-500/80 text-white hover:bg-slate-50 hover:text-slate-600`}
+                      >
+                        募集終了
+                      </button>
                       <button
                         type="button"
                         onClick={() => {
@@ -323,6 +348,22 @@ const MyPostsPage = () => {
                         className={yellowBtn}
                       >
                         下書きに戻す
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.confirm("この投稿を削除しますか？")) changeStatus(post.id, "deleted");
+                        }}
+                        className={redBtn}
+                      >
+                        削除
+                      </button>
+                    </>
+                  )}
+                  {activeTab === "public" && post.status === "closed" && (
+                    <>
+                      <button type="button" onClick={() => changeStatus(post.id, "open")} className={greenBtn}>
+                        募集再開
                       </button>
                       <button
                         type="button"
@@ -375,7 +416,7 @@ const MyPostsPage = () => {
                   key={post.id}
                   listing={extendedData}
                   basePath={basePath}
-                  statusBadge={currentTab.badge}
+                  statusBadge={STATUS_BADGE[post.status] ?? currentTab.badge}
                   renderMetadata={renderMetadataByCategory}
                   renderActions={renderActions}
                 />

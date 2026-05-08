@@ -2,7 +2,7 @@
 
 import { Clock4, DollarSign, MapPin } from "lucide-react";
 import type { JobSummary } from "@/lib/job";
-import ListingCard from "./ListingCard";
+import ListingCard, { getStatusBadge } from "./ListingCard";
 
 type Props = {
   listing: JobSummary;
@@ -46,6 +46,7 @@ const JobListingCard = ({ listing }: Props) => {
     <ListingCard
       listing={listing}
       basePath="job"
+      statusBadge={getStatusBadge(listing.status)}
       renderMetadata={renderMetadata}
       renderDescription={renderDescription}
     />

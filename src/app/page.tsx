@@ -31,6 +31,7 @@ export default async function Home({ searchParams }: HomeProps) {
   const maxPrice = params.maxPrice ? Number(params.maxPrice) : undefined;
   const keyword = typeof params.q === "string" ? params.q : undefined;
   const sort = typeof params.sort === "string" ? params.sort : undefined;
+  const openOnly = params.openOnly === "true";
 
   let rentListings = await fetchRentListings({
     minPrice,
@@ -38,6 +39,7 @@ export default async function Home({ searchParams }: HomeProps) {
     keyword,
     sort,
     limit: PAGE_SIZE,
+    openOnly,
   }).catch((error: unknown) => {
     console.error("Failed to fetch rent listings:", error);
     return null;
@@ -68,13 +70,14 @@ export default async function Home({ searchParams }: HomeProps) {
             </div>
           ) : (
             <RentListingsFeed
-              key={`${minPrice}-${maxPrice}-${keyword}-${sort}`}
+              key={`${minPrice}-${maxPrice}-${keyword}-${sort}-${openOnly}`}
               initialListings={rentListings}
               initialHasMore={rentListings.length === PAGE_SIZE}
               minPrice={minPrice}
               maxPrice={maxPrice}
               keyword={keyword}
               sort={sort}
+              openOnly={openOnly}
             />
           )}
         </main>
