@@ -76,17 +76,29 @@ export const convertBenefitsToJapanese = benefitsTranslator.arrayToJapanese;
 // ============================================================
 
 const MOVE_IN_CONDITIONS_JA_TO_EN = {
+  "内見可能": "viewing_available",
+  "即入居可": "immediate_move_in",
   "男性限定": "male_only",
   "女性限定": "female_only",
   "日本人限定": "japanese_only",
   "禁煙": "no_smoking",
+  "カップル可": "couples_ok",
+  "ペット可": "pets_ok",
+  "学生歓迎": "students_welcome",
+  "ワーホリ歓迎": "working_holiday_welcome",
 } as const;
 
 const MOVE_IN_CONDITIONS_EN_TO_JA: Record<string, string> = {
+  viewing_available: "内見可能",
+  immediate_move_in: "即入居可",
   male_only: "男性限定",
   female_only: "女性限定",
   japanese_only: "日本人限定",
   no_smoking: "禁煙",
+  couples_ok: "カップル可",
+  pets_ok: "ペット可",
+  students_welcome: "学生歓迎",
+  working_holiday_welcome: "ワーホリ歓迎",
 };
 
 const moveInConditionsTranslator = createBidirectionalTranslator(
@@ -402,3 +414,80 @@ export const convertMarketConditionToEnglish =
  */
 export const convertMarketConditionToJapanese =
   marketConditionsTranslator.toJapanese;
+
+// ============================================================
+// 各カテゴリの選択肢リスト（UI表示用）
+// ============================================================
+
+export const moveInConditionOptions = [
+  "内見可能",
+  "即入居可",
+  "男性限定",
+  "女性限定",
+  "日本人限定",
+  "禁煙",
+  "カップル可",
+  "ペット可",
+  "学生歓迎",
+  "ワーホリ歓迎",
+];
+
+export const amenityOptions = [
+  "家具付き",
+  "洗濯機・乾燥機",
+  "SkyTrain駅近く",
+  "バス停近く",
+  "WiFi込み",
+  "水道代込み",
+  "セキュリティ完備",
+  "駐車スペースあり",
+  "専用バスルーム",
+  "プール付き",
+  "ジム付き",
+  "ジャグジー付き",
+  "お米フリー",
+  "日用品フリー",
+];
+
+export const roomTypeOptions = [
+  "スタジオ",
+  "1ベッドルーム",
+  "1LDK",
+  "2LDK",
+  "一軒家",
+  "リビングルームシェア",
+  "マスタールーム",
+  "セカンドルーム",
+  "ソラリウム",
+  "デン",
+  "ベースメント",
+  "その他",
+];
+
+export const benefitOptions = [
+  "チップあり",
+  "まかないあり",
+  "割引あり",
+  "制服支給あり",
+  "柔軟なシフト",
+  "ビザ援助あり",
+  "駐車スペースあり",
+  "Zone1圏内",
+];
+
+export const workTypeOptions = [
+  "正社員",
+  "契約社員",
+  "フルタイム",
+  "パートタイム",
+  "カジュアル（不定期・シフト制）",
+  "その他（詳細説明欄に記載）",
+];
+
+export const marketConditionOptions = [
+  "新品・未使用",
+  "未使用に近い",
+  "目立った傷や汚れなし",
+  "やや傷や汚れあり",
+  "傷や汚れあり",
+];

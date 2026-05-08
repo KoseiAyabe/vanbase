@@ -19,43 +19,13 @@ import {
   convertMoveInConditionToJapanese,
   convertRoomTypeToEnglish,
   convertRoomTypeToJapanese,
+  moveInConditionOptions,
+  amenityOptions,
+  roomTypeOptions,
 } from "@/lib/translations";
 import { supabaseAuth } from "@/lib/supabase/client";
 import { uploadPostImagesOnly } from "@/lib/postImageUploads";
 
-const conditionOptions = ["男性限定", "女性限定", "日本人限定", "禁煙"];
-
-const equipmentOptions = [
-  "家具付き",
-  "洗濯機・乾燥機",
-  "SkyTrain駅近く",
-  "バス停近く",
-  "WiFi込み",
-  "水道代込み",
-  "セキュリティ完備",
-  "駐車スペースあり",
-  "専用バスルーム",
-  "プール付き",
-  "ジム付き",
-  "ジャグジー付き",
-  "お米フリー",
-  "日用品フリー",
-];
-
-const roomTypeOptions = [
-  "スタジオ",
-  "1ベッドルーム",
-  "1LDK",
-  "2LDK",
-  "一軒家",
-  "リビングルームシェア",
-  "マスタールーム",
-  "セカンドルーム",
-  "ソラリウム",
-  "デン",
-  "ベースメント",
-  "その他",
-];
 
 const RentEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
   const { slug } = use(params);
@@ -468,7 +438,7 @@ const RentEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
               <span className="text-gray-400">(任意)</span>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              {conditionOptions.map((condition) => (
+              {moveInConditionOptions.map((condition) => (
                 <label
                   key={condition}
                   className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-sm transition hover:border-[var(--accent-strong)]/60"
@@ -535,7 +505,7 @@ const RentEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
               <span className="text-gray-400">(任意)</span>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              {equipmentOptions.map((equipment) => (
+              {amenityOptions.map((equipment) => (
                 <label
                   key={equipment}
                   className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-sm transition hover:border-[var(--accent-strong)]/60"

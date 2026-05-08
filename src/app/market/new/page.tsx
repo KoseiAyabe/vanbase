@@ -7,17 +7,10 @@ import { areaOptions } from "@/lib/mock/areas";
 import {
   convertAreaToEnglish,
   convertMarketConditionToEnglish,
+  marketConditionOptions,
 } from "@/lib/translations";
 import { supabaseAuth } from "@/lib/supabase/client";
 import { uploadPostImagesOnly } from "@/lib/postImageUploads";
-
-const conditionOptions = [
-  "新品・未使用",
-  "未使用に近い",
-  "目立った傷や汚れなし",
-  "やや傷や汚れあり",
-  "傷や汚れあり",
-];
 
 const MarketNewPostPage = () => {
   const router = useRouter();
@@ -182,7 +175,7 @@ const MarketNewPostPage = () => {
               disabled={isLocked}
             >
               <option value="">選択してください</option>
-              {conditionOptions.map((opt) => (
+              {marketConditionOptions.map((opt) => (
                 <option key={opt} value={opt}>{opt}</option>
               ))}
             </select>

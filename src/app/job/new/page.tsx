@@ -8,29 +8,11 @@ import {
   convertAreaToEnglish,
   convertBenefitsToEnglish,
   convertWorkTypeToEnglish,
+  benefitOptions,
+  workTypeOptions,
 } from "@/lib/translations";
 import { supabaseAuth } from "@/lib/supabase/client";
 import { uploadPostImagesOnly } from "@/lib/postImageUploads";
-
-const benefitOptions = [
-  "チップあり",
-  "まかないあり",
-  "割引あり",
-  "制服支給あり",
-  "柔軟なシフト",
-  "ビザ援助あり",
-  "駐車スペースあり",
-  "Zone1圏内",
-];
-
-const workTypeOptions = [
-  "正社員",
-  "契約社員",
-  "フルタイム",
-  "パートタイム",
-  "カジュアル（不定期・シフト制）",
-  "その他（詳細説明欄に記載）",
-];
 
 const JobNewPostPage = () => {
   const router = useRouter();
