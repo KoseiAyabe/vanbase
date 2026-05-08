@@ -1,33 +1,112 @@
 "use client";
 
-import { Camera, Plus, X } from "lucide-react";
+import { Camera, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  rectSortingStrategy,
+  useSortable,
+  arrayMove,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import ImageCropModal from "@/components/ImageCropModal";
 
 const MAX_IMAGES = 5;
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 
-type PostImageUploaderProps = {
-  files: File[];
-  onChange: (files: File[]) => void;
+export type ExistingImageItem = {
+  type: "existing";
+  id: string;
+  url: string;
+  path: string;
+};
+export type NewImageItem = { type: "new"; id: string; file: File };
+export type ImageItem = ExistingImageItem | NewImageItem;
+
+type SortableImageProps = {
+  item: ImageItem;
+  previewUrl: string;
+  index: number;
+  onRemove: () => void;
 };
 
-const PostImageUploader = ({ files, onChange }: PostImageUploaderProps) => {
+const SortableImage = ({
+  item,
+  previewUrl,
+  index,
+  onRemove,
+}: SortableImageProps) => {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
+    useSortable({ id: item.id });
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      className={`group relative aspect-square overflow-hidden rounded-xl border border-gray-200 bg-gray-100 ${
+        isDragging ? "z-10 opacity-50 ring-2 ring-[var(--accent-strong)]" : ""
+      }`}
+    >
+      <img
+        src={previewUrl}
+        alt={`写真${index + 1}`}
+        className="h-full w-full cursor-grab object-cover active:cursor-grabbing"
+        draggable={false}
+        {...attributes}
+        {...listeners}
+      />
+      <button
+        type="button"
+        onClick={onRemove}
+        className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-gray-600 shadow-sm transition hover:bg-white"
+        aria-label="写真を削除"
+      >
+        <X className="h-4 w-4" />
+      </button>
+    </div>
+  );
+};
+
+type PostImageUploaderProps = {
+  items: ImageItem[];
+  onChange: (items: ImageItem[]) => void;
+};
+
+const PostImageUploader = ({ items, onChange }: PostImageUploaderProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [previews, setPreviews] = useState<string[]>([]);
   const [errorMessage, setErrorMessage] = useState("");
   const [cropQueue, setCropQueue] = useState<string[]>([]);
   const [currentCropSrc, setCurrentCropSrc] = useState<string | null>(null);
-  const pendingFilesRef = useRef<File[]>([]);
+  const pendingItemsRef = useRef<ImageItem[]>([]);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } }),
+  );
 
   useEffect(() => {
-    const nextPreviews = files.map((file) => URL.createObjectURL(file));
+    const objectUrls: string[] = [];
+    const nextPreviews = items.map((item) => {
+      if (item.type === "existing") return item.url;
+      const url = URL.createObjectURL(item.file);
+      objectUrls.push(url);
+      return url;
+    });
     setPreviews(nextPreviews);
-
     return () => {
-      nextPreviews.forEach((url) => URL.revokeObjectURL(url));
+      objectUrls.forEach((url) => URL.revokeObjectURL(url));
     };
-  }, [files]);
+  }, [items]);
 
   const shiftQueue = useCallback((queue: string[]) => {
     if (queue.length > 0) {
@@ -40,20 +119,14 @@ const PostImageUploader = ({ files, onChange }: PostImageUploaderProps) => {
     }
   }, []);
 
-  const handleOpenPicker = () => {
-    inputRef.current?.click();
-  };
-
   const handleFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(event.target.files ?? []);
     event.target.value = "";
-    if (selected.length === 0) {
-      return;
-    }
+    if (selected.length === 0) return;
 
     const errors: string[] = [];
     const validUrls: string[] = [];
-    let availableSlots = MAX_IMAGES - files.length;
+    let availableSlots = MAX_IMAGES - items.length;
 
     selected.forEach((file) => {
       if (!file.type.startsWith("image/")) {
@@ -73,13 +146,9 @@ const PostImageUploader = ({ files, onChange }: PostImageUploaderProps) => {
     });
 
     setErrorMessage(errors[0] ?? "");
-
     if (validUrls.length === 0) return;
 
-    // Store current files as the base for adding cropped results
-    pendingFilesRef.current = [...files];
-
-    // Start crop queue
+    pendingItemsRef.current = [...items];
     const [first, ...rest] = validUrls;
     setCurrentCropSrc(first);
     setCropQueue(rest);
@@ -87,69 +156,80 @@ const PostImageUploader = ({ files, onChange }: PostImageUploaderProps) => {
 
   const handleCropConfirm = useCallback(
     (croppedFile: File) => {
-      if (currentCropSrc) {
-        URL.revokeObjectURL(currentCropSrc);
-      }
-      const nextFiles = [...pendingFilesRef.current, croppedFile];
-      pendingFilesRef.current = nextFiles;
-      onChange(nextFiles);
+      if (currentCropSrc) URL.revokeObjectURL(currentCropSrc);
+      const nextItems: ImageItem[] = [
+        ...pendingItemsRef.current,
+        { type: "new", id: crypto.randomUUID(), file: croppedFile },
+      ];
+      pendingItemsRef.current = nextItems;
+      onChange(nextItems);
       shiftQueue(cropQueue);
     },
     [currentCropSrc, cropQueue, onChange, shiftQueue],
   );
 
   const handleCropCancel = useCallback(() => {
-    if (currentCropSrc) {
-      URL.revokeObjectURL(currentCropSrc);
-    }
+    if (currentCropSrc) URL.revokeObjectURL(currentCropSrc);
     shiftQueue(cropQueue);
   }, [currentCropSrc, cropQueue, shiftQueue]);
 
   const handleRemove = (index: number) => {
-    const nextFiles = files.filter((_, fileIndex) => fileIndex !== index);
-    onChange(nextFiles);
+    onChange(items.filter((_, i) => i !== index));
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (over && active.id !== over.id) {
+      const oldIndex = items.findIndex((item) => item.id === active.id);
+      const newIndex = items.findIndex((item) => item.id === over.id);
+      onChange(arrayMove(items, oldIndex, newIndex));
+    }
   };
 
   return (
     <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100">
       <div className="flex items-center justify-between">
         <p className="text-sm font-semibold text-gray-800">写真</p>
-        <p className="text-xs font-medium text-gray-400">最大5枚</p>
+        <p className="text-xs font-medium text-gray-400">
+          最大5枚・ドラッグで並び替え
+        </p>
       </div>
 
-      <div className="mt-4 grid grid-cols-3 gap-3">
-        {previews.map((previewUrl, index) => (
-          <div
-            key={previewUrl}
-            className="group relative aspect-square overflow-hidden rounded-xl border border-gray-200 bg-gray-100"
-          >
-            <img
-              src={previewUrl}
-              alt={`選択された写真${index + 1}`}
-              className="h-full w-full object-cover"
-            />
-            <button
-              type="button"
-              onClick={() => handleRemove(index)}
-              className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-gray-600 shadow-sm transition hover:bg-white"
-              aria-label="写真を削除"
-            >
-              <X className="h-4 w-4" />
-            </button>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+      >
+        <SortableContext
+          items={items.map((item) => item.id)}
+          strategy={rectSortingStrategy}
+        >
+          <div className="mt-4 grid grid-cols-3 gap-3">
+            {items.map((item, index) => (
+              <SortableImage
+                key={item.id}
+                item={item}
+                previewUrl={previews[index] ?? ""}
+                index={index}
+                onRemove={() => handleRemove(index)}
+              />
+            ))}
+            {Array.from({
+              length: Math.max(0, MAX_IMAGES - items.length),
+            }).map((_, index) => (
+              <button
+                key={`slot-${index}`}
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                disabled={items.length >= MAX_IMAGES}
+                className="flex aspect-square items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 text-gray-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] transition hover:border-[var(--accent-strong)]/40 hover:text-[var(--accent-strong)]/60 disabled:pointer-events-none"
+              >
+                <Camera className="h-7 w-7" />
+              </button>
+            ))}
           </div>
-        ))}
-
-        {Array.from({ length: Math.max(0, MAX_IMAGES - previews.length) }).map(
-          (_, index) => (
-            <div
-              key={index}
-              className="flex aspect-square items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 text-gray-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]"
-            >
-              <Camera className="h-7 w-7" />
-            </div>
-          ),
-        )}
-      </div>
+        </SortableContext>
+      </DndContext>
 
       <input
         ref={inputRef}
@@ -159,16 +239,6 @@ const PostImageUploader = ({ files, onChange }: PostImageUploaderProps) => {
         onChange={handleFiles}
         className="hidden"
       />
-
-      <button
-        type="button"
-        onClick={handleOpenPicker}
-        disabled={files.length >= MAX_IMAGES}
-        className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent-strong)] bg-white px-4 py-3 text-sm font-semibold text-[var(--accent-strong)] transition hover:bg-[var(--accent-soft)]/40 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        <Plus className="h-5 w-5" />
-        写真を追加
-      </button>
 
       {errorMessage && (
         <p className="mt-3 text-xs font-semibold text-red-500">
