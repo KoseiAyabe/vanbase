@@ -21,10 +21,36 @@ import {
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import type { Metadata } from "next";
 
 type RentDetailPageProps = {
   params: Promise<{ slug: string }>;
 };
+
+export async function generateMetadata({
+  params,
+}: RentDetailPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  try {
+    const detail = await fetchRentDetail(slug);
+    if (!detail) return {};
+    const description =
+      detail.description.length > 150
+        ? detail.description.slice(0, 150) + "..."
+        : detail.description;
+    return {
+      title: `${detail.title} | VanBase`,
+      description,
+      openGraph: {
+        title: detail.title,
+        description,
+        images: [detail.galleryImages[0]],
+      },
+    };
+  } catch {
+    return {};
+  }
+}
 
 export default async function RentDetailPage({ params }: RentDetailPageProps) {
   const { slug } = await params;
@@ -152,10 +178,22 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
       </header>
 
       <main className="mx-auto flex max-w-screen-sm flex-col pb-24">
-        <PostImageCarousel
-          images={rentDetail.galleryImages}
-          altText={rentDetail.title}
-        />
+        <div className="relative">
+          <PostImageCarousel
+            images={rentDetail.galleryImages}
+            altText={rentDetail.title}
+          />
+          {rentDetail.status === "closed" && (
+            <span className="absolute left-3 top-3 rounded-full bg-slate-500/80 px-4 py-1.5 text-sm font-semibold text-white">
+              募集終了
+            </span>
+          )}
+          {rentDetail.status === "open" && (
+            <span className="absolute left-3 top-3 rounded-full bg-red-500/80 px-4 py-1.5 text-sm font-semibold text-white">
+              募集中
+            </span>
+          )}
+        </div>
 
         <section className="mt-3 space-y-5 bg-white px-5 py-6 shadow-sm ring-1 ring-gray-100">
           <h1 className="text-2xl font-semibold leading-8 text-gray-900">
@@ -295,29 +333,31 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
           <ExpandableText text={rentDetail.description} maxLength={100} showToggle={true} />
         </section>
 
-        <section className="mt-3 space-y-5 bg-white px-5 py-6 shadow-sm ring-1 ring-gray-100">
-          <h3 className="text-lg font-semibold text-gray-900">お問い合わせ先</h3>
+        {rentDetail.status !== "closed" && (
+          <section className="mt-3 space-y-5 bg-white px-5 py-6 shadow-sm ring-1 ring-gray-100">
+            <h3 className="text-lg font-semibold text-gray-900">お問い合わせ先</h3>
 
-          {contactMethods.length === 0 ? (
-            <p className="text-sm text-gray-600">
-              連絡先の情報がありません。投稿者に直接お問い合わせください。
-            </p>
-          ) : (
-            <div className={`grid gap-3 ${contactGridCols}`}>
-              {contactMethods.map((method) => (
-                <a
-                  key={method.value}
-                  href={method.href}
-                  className={`flex items-center justify-center gap-2 rounded-xl border border-[var(--accent-strong)] bg-[var(--accent-strong)] px-4 py-3 ${contactTextSize} font-semibold text-white shadow-sm transition hover:brightness-95`}
-                  rel="noopener noreferrer"
-                >
-                  {method.icon}
-                  {method.label}
-                </a>
-              ))}
-            </div>
-          )}
-        </section>
+            {contactMethods.length === 0 ? (
+              <p className="text-sm text-gray-600">
+                連絡先の情報がありません。投稿者に直接お問い合わせください。
+              </p>
+            ) : (
+              <div className={`grid gap-3 ${contactGridCols}`}>
+                {contactMethods.map((method) => (
+                  <a
+                    key={method.value}
+                    href={method.href}
+                    className={`flex items-center justify-center gap-2 rounded-xl border border-[var(--accent-strong)] bg-[var(--accent-strong)] px-4 py-3 ${contactTextSize} font-semibold text-white shadow-sm transition hover:brightness-95`}
+                    rel="noopener noreferrer"
+                  >
+                    {method.icon}
+                    {method.label}
+                  </a>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
       </main>
 
       <Footer />

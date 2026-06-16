@@ -13,6 +13,7 @@ export type RentSummary = {
   id: string;
   slug: string;
   title: string;
+  status: string;
   area: string;
   priceMonthly: number;
   currency: string;
@@ -25,6 +26,7 @@ export type RentDetail = {
   id: string;
   slug: string;
   title: string;
+  status: string;
   area: string;
   priceMonthly: number;
   currency: string;
@@ -56,6 +58,7 @@ function mapToSummary(record: PostFeedRecord): RentSummary {
     id: record.id,
     slug: record.slug,
     title: record.title,
+    status: record.status ?? "open",
     area: convertAreaToJapanese(record.area),
     priceMonthly: record.money,
     currency: "CAD",
@@ -78,6 +81,7 @@ function mapToDetail(record: RentPostRecord): RentDetail {
     id: record.id,
     slug: record.slug,
     title: record.title,
+    status: record.status ?? "open",
     area: convertAreaToJapanese(record.area),
     priceMonthly: record.money,
     currency: "CAD",
@@ -112,6 +116,9 @@ export async function fetchRentListings(options?: {
   maxPrice?: number;
   keyword?: string;
   sort?: string;
+  limit?: number;
+  offset?: number;
+  openOnly?: boolean;
 }): Promise<RentSummary[]> {
   const moneyFilters: string[] = [];
   if (options?.minPrice != null) moneyFilters.push(`gte.${options.minPrice}`);
@@ -119,13 +126,16 @@ export async function fetchRentListings(options?: {
 
   const params: Record<string, string | string[]> = {
     select:
-      "id,slug,title,area,money,description,created_at,post_images(path,sort_order)",
+      "id,slug,title,status,area,money,description,created_at,post_images(path,sort_order)",
     category: "eq.rent",
     is_hidden: "eq.false",
-    status: "eq.open",
+    status: options?.openOnly ? "eq.open" : "in.(open,closed)",
     expires_at: `gte.${new Date().toISOString()}`,
     order: toPostgrestOrder(options?.sort),
   };
+
+  if (options?.limit != null) params.limit = options.limit.toString();
+  if (options?.offset != null) params.offset = options.offset.toString();
 
   if (moneyFilters.length > 0) {
     params.money = moneyFilters.length === 1 ? moneyFilters[0] : moneyFilters;
@@ -171,7 +181,7 @@ export async function fetchRentDetail(
     slug: `eq.${slug}`,
     category: "eq.rent",
     is_hidden: "eq.false",
-    status: "eq.open",
+    status: "in.(open,closed)",
     expires_at: `gte.${new Date().toISOString()}`,
     limit: "1",
   };

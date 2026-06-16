@@ -12,6 +12,7 @@ export type JobSummary = {
   id: string;
   slug: string;
   title: string;
+  status: string;
   subtitle: string;
   area: string;
   money: number;
@@ -26,6 +27,7 @@ export type JobDetail = {
   id: string;
   slug: string;
   title: string;
+  status: string;
   area: string;
   money: number;
   currency: string;
@@ -58,6 +60,7 @@ function mapToSummary(record: PostFeedRecord): JobSummary {
     id: record.id,
     slug: record.slug,
     title: record.title,
+    status: record.status ?? "open",
     subtitle: record.subtitle ?? "未設定",
     area: convertAreaToJapanese(record.area),
     money: record.money,
@@ -79,6 +82,7 @@ function mapToDetail(record: JobPostRecord): JobDetail {
     id: record.id,
     slug: record.slug,
     title: record.title,
+    status: record.status ?? "open",
     area: convertAreaToJapanese(record.area),
     money: record.money,
     currency: "CAD",
@@ -114,6 +118,9 @@ export async function fetchJobListings(options?: {
   maxPrice?: number;
   keyword?: string;
   sort?: string;
+  limit?: number;
+  offset?: number;
+  openOnly?: boolean;
 }): Promise<JobSummary[]> {
   const moneyFilters: string[] = [];
   if (options?.minPrice != null) moneyFilters.push(`gte.${options.minPrice}`);
@@ -121,13 +128,16 @@ export async function fetchJobListings(options?: {
 
   const params: Record<string, string | string[]> = {
     select:
-      "id,slug,title,area,money,description,created_at,subtitle,work_hours,post_images(path,sort_order)",
+      "id,slug,title,status,area,money,description,created_at,subtitle,work_hours,post_images(path,sort_order)",
     category: "eq.job",
     is_hidden: "eq.false",
-    status: "eq.open",
+    status: options?.openOnly ? "eq.open" : "in.(open,closed)",
     expires_at: `gte.${new Date().toISOString()}`,
     order: toPostgrestOrder(options?.sort),
   };
+
+  if (options?.limit != null) params.limit = options.limit.toString();
+  if (options?.offset != null) params.offset = options.offset.toString();
 
   if (moneyFilters.length > 0) {
     params.money = moneyFilters.length === 1 ? moneyFilters[0] : moneyFilters;
@@ -173,7 +183,7 @@ export async function fetchJobDetail(
     slug: `eq.${slug}`,
     category: "eq.job",
     is_hidden: "eq.false",
-    status: "eq.open",
+    status: "in.(open,closed)",
     expires_at: `gte.${new Date().toISOString()}`,
     limit: "1",
   };

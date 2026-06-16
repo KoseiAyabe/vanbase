@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
 const PAGE_SIZE = 10;
-const VALID_STATUSES = ["open", "draft", "deleted"];
+const VALID_STATUSES = ["public", "open", "closed", "draft", "deleted"];
 
 function getAccessToken(request: Request) {
   const header = request.headers.get("authorization");
@@ -44,10 +44,15 @@ export async function GET(request: NextRequest) {
       "id, category, slug, title, status, area, money, description, updated_at, created_at, work_hours, subtitle, post_images(path, sort_order)",
     )
     .eq("created_by", userId)
-    .eq("status", status)
     .order("updated_at", { ascending: false })
     .order("id", { ascending: false })
     .limit(PAGE_SIZE);
+
+  if (status === "public") {
+    query = query.in("status", ["open", "closed"]);
+  } else {
+    query = query.eq("status", status);
+  }
 
   if (cursorUpdatedAt && cursorId) {
     query = query.or(

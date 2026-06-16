@@ -23,11 +23,18 @@ export type StatusBadge = {
   color: string;
 };
 
+export function getStatusBadge(status: string): StatusBadge | undefined {
+  if (status === "open") return { label: "募集中", color: "bg-red-500/80" };
+  if (status === "closed") return { label: "募集終了", color: "bg-slate-500/80" };
+  return undefined;
+}
+
 interface Props<T extends ListingCardData> {
   listing: T;
   basePath: string;
   renderMetadata?: (listing: T) => ReactNode;
   renderDescription?: (listing: T) => ReactNode;
+  renderActions?: () => ReactNode;
   statusBadge?: StatusBadge;
   defaultSaved?: boolean;
   onSaveChange?: (saved: boolean) => void;
@@ -38,6 +45,7 @@ const ListingCard = <T extends ListingCardData>({
   basePath,
   renderMetadata,
   renderDescription,
+  renderActions,
   statusBadge,
   defaultSaved,
   onSaveChange,
@@ -157,6 +165,11 @@ const ListingCard = <T extends ListingCardData>({
             )}
           </div>
         </div>
+        {renderActions && (
+          <div className="border-t border-gray-100 pt-3">
+            {renderActions()}
+          </div>
+        )}
       </div>
     </article>
   );

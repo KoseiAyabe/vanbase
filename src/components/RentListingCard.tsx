@@ -3,7 +3,7 @@
 import { DollarSign, MapPin } from "lucide-react";
 import type { RentSummary } from "@/lib/rent";
 import ExpandableText from "@/components/ExpandableText";
-import ListingCard from "./ListingCard";
+import ListingCard, { getStatusBadge } from "./ListingCard";
 
 type Props = {
   listing: RentSummary;
@@ -37,6 +37,7 @@ const RentListingCard = ({ listing }: Props) => {
     <ListingCard
       listing={listing}
       basePath="rent"
+      statusBadge={getStatusBadge(listing.status)}
       renderMetadata={renderMetadata}
       renderDescription={renderDescription}
     />
