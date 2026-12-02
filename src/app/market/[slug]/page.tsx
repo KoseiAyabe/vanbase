@@ -3,8 +3,8 @@ import SavePostButton from "@/components/SavePostButton";
 import Footer from "@/components/Footer";
 import PostImageCarousel from "@/components/PostImageCarousel";
 import ShareButton from "@/components/ShareButton";
+import PostedBy from "@/components/PostedBy";
 import { fetchMarketDetail } from "@/lib/market";
-import { getPostImageUrl } from "@/lib/postImages";
 import { formatDateTime } from "@/lib/formatters";
 import {
   ArrowLeft,
@@ -17,7 +17,6 @@ import {
   Share2,
   MailWarning,
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -193,20 +192,7 @@ export default async function MarketDetailPage({
             <div className="flex items-center gap-2">
               <User className="h-4 w-4 text-gray-400" />
               <span className="w-20 text-gray-500">投稿者</span>
-              <span className="flex items-center gap-1 font-semibold text-gray-900">
-                {marketDetail.postedByAvatarUrl ? (
-                  <Image
-                    src={getPostImageUrl(marketDetail.postedByAvatarUrl)}
-                    alt=""
-                    width={24}
-                    height={24}
-                    className="h-6 w-6 rounded-full object-cover"
-                  />
-                ) : (
-                  <User className="h-4 w-4 text-gray-400" />
-                )}
-                {marketDetail.postedBy || "不明"}
-              </span>
+              <PostedBy postedBy={marketDetail.postedBy} />
             </div>
           </dl>
 

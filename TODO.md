@@ -47,7 +47,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
   - [x] Images are cropped at 3:4 but displayed at 4:3; crop at 4:3
 - [x] Centralize config and constants in `src/config/` (page size, storage bucket, post expiry days, `PostStatus` union, regexes, price stops, sort options); move the area list into `translations.ts`
 - [x] Document one rule for Supabase access; add `getUserFromRequest()` (server) and `authFetch()` (client); unify API response shapes and error messages (the forms and My Page lists switch to `authFetch()` when they are rebuilt below)
-- [ ] Share list-query building and `resolvePostedBy` across `lib/{rent,job,market}.ts`; wrap detail fetches in `cache()`; consolidate duplicated types
+- [x] Share list-query building and `resolvePostedBy` across `lib/{rent,job,market}.ts`; wrap detail fetches in `cache()`; consolidate duplicated types
 - [ ] One form component per category (`RentPostForm`, `JobPostForm`, `MarketPostForm`) shared by the new and edit pages, with tested mappers and validation in `lib/`; replace `alert()`; stop sending the fields the RPCs now set (`created_by`, `status`, `expires_at`, `is_hidden`, `category`)
 - [ ] Extract `ContactSection`, `StatusBadge` and `PostedBy` from the detail pages
 - [ ] Rebuild the My Posts and Saved lists on shared types, existing cards and `InfiniteScrollFeed`

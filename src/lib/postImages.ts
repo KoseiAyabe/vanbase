@@ -13,14 +13,10 @@ export function getPostImageUrl(imagePath: string): string {
   return `${supabaseUrl}/storage/v1/object/public/${STORAGE_BUCKET}/${imagePath}`;
 }
 
-type ListingImageSource = {
-  image_url?: string | null;
-  image_path?: string | null;
-  thumbnail_url?: string | null;
-  post_images?: PostImage[] | null;
-};
+// Lists and detail pages select only these two columns of post_images
+type PostImageRef = Pick<PostImage, "path" | "sort_order">;
 
-export function sortImages(images?: PostImage[] | null) {
+export function sortImages(images?: PostImageRef[] | null) {
   if (!images) {
     return [];
   }
@@ -33,7 +29,7 @@ export function sortImages(images?: PostImage[] | null) {
   });
 }
 
-export function getImageUrls(images?: PostImage[] | null) {
+export function getImageUrls(images?: PostImageRef[] | null) {
   const sorted = sortImages(images);
 
   if (sorted.length === 0) {
@@ -51,13 +47,7 @@ export function getImageUrls(images?: PostImage[] | null) {
   });
 }
 
-export function getListingImage(source: ListingImageSource) {
-  const directImage =
-    source.image_url ?? source.image_path ?? source.thumbnail_url;
-
-  if (directImage) {
-    return directImage;
-  }
-
-  return getImageUrls(source.post_images)[0] ?? PLACEHOLDER_IMAGE;
+/** The first photo of a post for its card, or the placeholder when it has none */
+export function getListingImage(images?: PostImageRef[] | null): string {
+  return getImageUrls(images)[0];
 }

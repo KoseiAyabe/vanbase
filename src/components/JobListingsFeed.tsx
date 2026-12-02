@@ -1,50 +1,31 @@
 "use client";
-import { useCallback } from "react";
+
 import InfiniteScrollFeed from "@/components/InfiniteScrollFeed";
 import JobListingCard from "@/components/JobListingCard";
-import { fetchJobListings } from "@/lib/job";
 import { LISTING_PAGE_SIZE } from "@/config/posts";
-import type { JobSummary } from "@/lib/job";
+import { fetchJobListings, type JobSummary } from "@/lib/job";
+import type { ListingOptions } from "@/lib/posts";
 
 type Props = {
   initialListings: JobSummary[];
-  initialHasMore: boolean;
-  minPrice?: number;
-  maxPrice?: number;
-  keyword?: string;
-  sort?: string;
-  openOnly?: boolean;
+  filters: ListingOptions;
 };
 
-export default function JobListingsFeed({
-  initialListings,
-  initialHasMore,
-  minPrice,
-  maxPrice,
-  keyword,
-  sort,
-  openOnly,
-}: Props) {
-  const loadMore = useCallback(
-    async (offset: number) => {
-      const items = await fetchJobListings({
-        minPrice,
-        maxPrice,
-        keyword,
-        sort,
-        limit: LISTING_PAGE_SIZE,
-        offset,
-        openOnly,
-      });
-      return { items, hasMore: items.length === LISTING_PAGE_SIZE };
-    },
-    [minPrice, maxPrice, keyword, sort, openOnly],
-  );
+// The first page comes from the server; later pages load in the browser as the user scrolls
+export default function JobListingsFeed({ initialListings, filters }: Props) {
+  const loadMore = async (offset: number) => {
+    const items = await fetchJobListings({
+      ...filters,
+      limit: LISTING_PAGE_SIZE,
+      offset,
+    });
+    return { items, hasMore: items.length === LISTING_PAGE_SIZE };
+  };
 
   return (
     <InfiniteScrollFeed
       initialItems={initialListings}
-      initialHasMore={initialHasMore}
+      initialHasMore={initialListings.length === LISTING_PAGE_SIZE}
       loadMore={loadMore}
       renderItem={(listing) => (
         <JobListingCard key={listing.id} listing={listing} />

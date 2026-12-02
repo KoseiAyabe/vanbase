@@ -65,11 +65,7 @@ const STATUS_BADGE: Record<string, StatusBadge> = {
 };
 
 function toListingCardData(post: PostRecord): ListingCardData {
-  const imageUrl = getListingImage({
-    post_images: post.post_images as Parameters<
-      typeof getListingImage
-    >[0]["post_images"],
-  });
+  const imageUrl = getListingImage(post.post_images);
 
   return {
     title: post.title,

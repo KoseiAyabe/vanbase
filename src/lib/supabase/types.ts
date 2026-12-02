@@ -1,9 +1,13 @@
+import type { PostCategory, PostStatus } from "@/config/posts";
+
+// Rows as PostgREST returns them (see supabase/migrations for the tables)
+
 export type Post = {
   id: string;
-  category: string;
+  category: PostCategory;
   slug: string;
   title: string;
-  status: string;
+  status: PostStatus;
   area: string;
   money: number;
   description: string;
@@ -67,23 +71,19 @@ export type MarketDetails = {
 
 export type PostFeedRecord = {
   id: string;
-  category: string;
+  category: PostCategory;
   slug: string;
   title: string;
   area: string;
   money: number;
   description: string;
   created_at: string;
-  status?: string;
+  status: PostStatus;
   is_hidden?: boolean;
   expires_at?: string;
-  image_url?: string | null;
-  image_path?: string | null;
-  thumbnail_url?: string | null;
   subtitle?: string | null;
   work_hours?: string | null;
-  condition?: string | null;
-  post_images?: PostImage[] | null;
+  post_images?: Pick<PostImage, "path" | "sort_order">[] | null;
 };
 
 export type RentPostRecord = Post & {

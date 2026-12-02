@@ -43,11 +43,7 @@ type ExtendedCardData = ListingCardData & {
 };
 
 function toExtendedCardData(post: PostRecord): ExtendedCardData {
-  const imageUrl = getListingImage({
-    post_images: post.post_images as Parameters<
-      typeof getListingImage
-    >[0]["post_images"],
-  });
+  const imageUrl = getListingImage(post.post_images);
 
   return {
     id: post.id,
