@@ -1,11 +1,12 @@
 import Header from "@/components/Header";
 import PrimaryTabs from "@/components/PrimaryTabs";
 import SearchBar from "@/components/SearchBar";
-import FilterChipsJob from "@/components/FilterChipsJob";
-import FilterSidebarJob from "@/components/FilterSidebarJob";
+import FilterChips from "@/components/FilterChips";
+import FilterSidebar from "@/components/FilterSidebar";
 import Footer from "@/components/Footer";
 import FloatingActionButton from "@/components/FloatingActionButton";
-import JobListingsFeed, { PAGE_SIZE } from "@/components/JobListingsFeed";
+import JobListingsFeed from "@/components/JobListingsFeed";
+import { LISTING_PAGE_SIZE } from "@/config/posts";
 import { fetchJobListings } from "@/lib/job";
 import type { Metadata } from "next";
 
@@ -38,7 +39,7 @@ const JobPage = async ({ searchParams }: JobPageProps) => {
     maxPrice,
     keyword,
     sort,
-    limit: PAGE_SIZE,
+    limit: LISTING_PAGE_SIZE,
     openOnly,
   }).catch((error: unknown) => {
     console.error("Failed to fetch job listings:", error);
@@ -55,10 +56,10 @@ const JobPage = async ({ searchParams }: JobPageProps) => {
         <aside className="lg:sticky lg:top-[104px] lg:self-start">
           <SearchBar />
           <div className="lg:hidden">
-            <FilterChipsJob />
+            <FilterChips category="job" />
           </div>
           <div className="hidden lg:block">
-            <FilterSidebarJob />
+            <FilterSidebar category="job" />
           </div>
         </aside>
 
@@ -71,7 +72,7 @@ const JobPage = async ({ searchParams }: JobPageProps) => {
             <JobListingsFeed
               key={`${minPrice}-${maxPrice}-${keyword}-${sort}-${openOnly}`}
               initialListings={jobListings}
-              initialHasMore={jobListings.length === PAGE_SIZE}
+              initialHasMore={jobListings.length === LISTING_PAGE_SIZE}
               minPrice={minPrice}
               maxPrice={maxPrice}
               keyword={keyword}

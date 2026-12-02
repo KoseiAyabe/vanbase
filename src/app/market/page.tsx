@@ -1,11 +1,12 @@
 import Header from "@/components/Header";
 import PrimaryTabs from "@/components/PrimaryTabs";
 import SearchBar from "@/components/SearchBar";
-import FilterChipsMarket from "@/components/FilterChipsMarket";
-import FilterSidebarMarket from "@/components/FilterSidebarMarket";
+import FilterChips from "@/components/FilterChips";
+import FilterSidebar from "@/components/FilterSidebar";
 import Footer from "@/components/Footer";
 import FloatingActionButton from "@/components/FloatingActionButton";
-import MarketListingsFeed, { PAGE_SIZE } from "@/components/MarketListingsFeed";
+import MarketListingsFeed from "@/components/MarketListingsFeed";
+import { LISTING_PAGE_SIZE } from "@/config/posts";
 import { fetchMarketListings } from "@/lib/market";
 import type { Metadata } from "next";
 
@@ -38,7 +39,7 @@ const MarketPage = async ({ searchParams }: MarketPageProps) => {
     maxPrice,
     keyword,
     sort,
-    limit: PAGE_SIZE,
+    limit: LISTING_PAGE_SIZE,
     openOnly,
   }).catch((error: unknown) => {
     console.error("Failed to fetch market listings:", error);
@@ -55,10 +56,10 @@ const MarketPage = async ({ searchParams }: MarketPageProps) => {
         <aside className="lg:sticky lg:top-[104px] lg:self-start">
           <SearchBar />
           <div className="lg:hidden">
-            <FilterChipsMarket />
+            <FilterChips category="market" />
           </div>
           <div className="hidden lg:block">
-            <FilterSidebarMarket />
+            <FilterSidebar category="market" />
           </div>
         </aside>
 
@@ -71,7 +72,7 @@ const MarketPage = async ({ searchParams }: MarketPageProps) => {
             <MarketListingsFeed
               key={`${minPrice}-${maxPrice}-${keyword}-${sort}-${openOnly}`}
               initialListings={marketListings}
-              initialHasMore={marketListings.length === PAGE_SIZE}
+              initialHasMore={marketListings.length === LISTING_PAGE_SIZE}
               minPrice={minPrice}
               maxPrice={maxPrice}
               keyword={keyword}

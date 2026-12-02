@@ -8,11 +8,10 @@ import { supabaseAuth } from "@/lib/supabase/client";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { getSafeRedirectPath } from "@/lib/auth/redirect";
 import {
+  EMAIL_PATTERN,
   OTP_EXPIRES_MINUTES,
   OTP_RESEND_COOLDOWN_SECONDS,
 } from "@/config/auth";
-
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const formatRemaining = (seconds: number) => {
   if (seconds <= 0) return "0秒";
@@ -119,7 +118,7 @@ const LoginPage = () => {
     setError(null);
     setNotice(null);
 
-    if (!emailRegex.test(email)) {
+    if (!EMAIL_PATTERN.test(email)) {
       setError("正しいメールアドレスを入力してください。");
       return;
     }
@@ -176,7 +175,7 @@ const LoginPage = () => {
     setError(null);
     setNotice(null);
 
-    if (!emailRegex.test(email)) {
+    if (!EMAIL_PATTERN.test(email)) {
       setError("正しいメールアドレスを入力してください。");
       return;
     }

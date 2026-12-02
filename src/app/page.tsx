@@ -1,11 +1,12 @@
 import Header from "@/components/Header";
 import PrimaryTabs from "@/components/PrimaryTabs";
 import SearchBar from "@/components/SearchBar";
-import FilterChipsRent from "@/components/FilterChipsRent";
-import FilterSidebarRent from "@/components/FilterSidebarRent";
+import FilterChips from "@/components/FilterChips";
+import FilterSidebar from "@/components/FilterSidebar";
 import Footer from "@/components/Footer";
 import FloatingActionButton from "@/components/FloatingActionButton";
-import RentListingsFeed, { PAGE_SIZE } from "@/components/RentListingsFeed";
+import RentListingsFeed from "@/components/RentListingsFeed";
+import { LISTING_PAGE_SIZE } from "@/config/posts";
 import { fetchRentListings } from "@/lib/rent";
 import type { Metadata } from "next";
 
@@ -38,7 +39,7 @@ export default async function Home({ searchParams }: HomeProps) {
     maxPrice,
     keyword,
     sort,
-    limit: PAGE_SIZE,
+    limit: LISTING_PAGE_SIZE,
     openOnly,
   }).catch((error: unknown) => {
     console.error("Failed to fetch rent listings:", error);
@@ -56,10 +57,10 @@ export default async function Home({ searchParams }: HomeProps) {
         <aside className="lg:sticky lg:top-[104px] lg:self-start">
           <SearchBar />
           <div className="lg:hidden">
-            <FilterChipsRent />
+            <FilterChips category="rent" />
           </div>
           <div className="hidden lg:block">
-            <FilterSidebarRent />
+            <FilterSidebar category="rent" />
           </div>
         </aside>
 
@@ -72,7 +73,7 @@ export default async function Home({ searchParams }: HomeProps) {
             <RentListingsFeed
               key={`${minPrice}-${maxPrice}-${keyword}-${sort}-${openOnly}`}
               initialListings={rentListings}
-              initialHasMore={rentListings.length === PAGE_SIZE}
+              initialHasMore={rentListings.length === LISTING_PAGE_SIZE}
               minPrice={minPrice}
               maxPrice={maxPrice}
               keyword={keyword}

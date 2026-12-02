@@ -38,7 +38,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 
 - [x] Add Vitest and characterization tests for pure functions (`translations`, `formatters`, `username`)
 - [ ] Fix architecture-level bugs
-  - [ ] `PAGE_SIZE` is imported from a client module into server pages, which breaks pagination
+  - [x] `PAGE_SIZE` is imported from a client module into server pages, which breaks pagination
   - [x] Status changes in My Posts use a stale tab value (fixed in Step 1)
   - [ ] Profile updates and sign-in are not reflected in the header (make `AuthContext` the single source of truth)
   - [ ] Saved state is fetched once per card; batch it per page with `/api/saved-posts/check`

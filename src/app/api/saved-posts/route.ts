@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { MY_LIST_PAGE_SIZE } from "@/config/posts";
 import { supabaseAdmin } from "@/lib/supabase/server";
-
-const PAGE_SIZE = 10;
 
 function getAccessToken(request: Request) {
   const header = request.headers.get("authorization");
@@ -35,7 +34,7 @@ export async function GET(request: NextRequest) {
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .order("post_id", { ascending: false })
-    .limit(PAGE_SIZE);
+    .limit(MY_LIST_PAGE_SIZE);
 
   if (cursorCreatedAt && cursorId) {
     savedQuery = savedQuery.or(
@@ -77,7 +76,7 @@ export async function GET(request: NextRequest) {
     .map((r) => postMap.get(r.post_id)!);
 
   const nextCursor =
-    savedRows.length === PAGE_SIZE
+    savedRows.length === MY_LIST_PAGE_SIZE
       ? {
           created_at: savedRows[savedRows.length - 1].created_at,
           id: savedRows[savedRows.length - 1].post_id,

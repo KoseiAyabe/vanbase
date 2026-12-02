@@ -12,6 +12,7 @@ import { useAuthGuard } from "@/lib/auth/useAuthGuard";
 import { uploadAvatar } from "@/lib/avatarUpload";
 import { getAvatarUrl } from "@/lib/avatarImage";
 import ImageCropModal from "@/components/ImageCropModal";
+import { AVATAR_IMAGE_TYPES } from "@/config/storage";
 
 const SettingsPage = () => {
   const router = useRouter();
@@ -182,7 +183,7 @@ const SettingsPage = () => {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
+                accept={AVATAR_IMAGE_TYPES.join(",")}
                 className="hidden"
                 onChange={handleFileSelect}
               />

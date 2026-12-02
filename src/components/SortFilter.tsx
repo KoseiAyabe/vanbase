@@ -3,20 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown, Check } from "lucide-react";
-
-export type SortOption = {
-  value: string;
-  label: string;
-};
-
-const SORT_OPTIONS: SortOption[] = [
-  { value: "newest", label: "新しい順" },
-  { value: "oldest", label: "古い順" },
-  { value: "price_asc", label: "金額の安い順" },
-  { value: "price_desc", label: "金額の高い順" },
-];
-
-const DEFAULT_SORT = "newest";
+import { DEFAULT_SORT, SORT_OPTIONS } from "@/config/filters";
 
 type Props = {
   variant?: "chip" | "radio";

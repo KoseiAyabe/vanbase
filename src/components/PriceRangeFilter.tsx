@@ -1,34 +1,26 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown } from "lucide-react";
+import type { PriceFilterConfig } from "@/config/filters";
 
 type Props = {
-  label: string;
-  stops: number[];
-  defaultMinIdx: number;
-  defaultMaxIdx: number;
-  prefix?: string;
-  formatStop?: (value: number, index: number, total: number) => string;
-  openEndedMin?: boolean;
-  openEndedMax?: boolean;
+  filter: PriceFilterConfig;
   variant?: "chip" | "inline";
   className?: string;
 };
 
-const PriceRangeFilter = ({
-  label,
-  stops,
-  defaultMinIdx,
-  defaultMaxIdx,
-  prefix = "$",
-  formatStop,
-  openEndedMin = false,
-  openEndedMax = false,
-  variant = "chip",
-  className,
-}: Props) => {
+const PriceRangeFilter = ({ filter, variant = "chip", className }: Props) => {
+  const {
+    label,
+    stops,
+    formatStop,
+    openEndedMin = false,
+    openEndedMax = false,
+  } = filter;
+  const defaultMinIdx = stops.indexOf(filter.defaultMin);
+  const defaultMaxIdx = stops.indexOf(filter.defaultMax);
   const router = useRouter();
   const searchParams = useSearchParams();
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -37,15 +29,11 @@ const PriceRangeFilter = ({
 
   const lastIdx = stops.length - 1;
 
-  const urlToIdx = useCallback(
-    (param: string | null, fallbackIdx: number) => {
-      if (param == null) return fallbackIdx;
-      const num = Number(param);
-      const found = stops.indexOf(num);
-      return found >= 0 ? found : fallbackIdx;
-    },
-    [stops],
-  );
+  const urlToIdx = (param: string | null, fallbackIdx: number) => {
+    if (param == null) return fallbackIdx;
+    const found = stops.indexOf(Number(param));
+    return found >= 0 ? found : fallbackIdx;
+  };
 
   const currentMinParam = searchParams?.get("minPrice") ?? null;
   const currentMaxParam = searchParams?.get("maxPrice") ?? null;
@@ -71,13 +59,10 @@ const PriceRangeFilter = ({
     setMaxIdx(resolvedMaxIdx);
   }
 
-  const fmt = useCallback(
-    (idx: number) => {
-      if (formatStop) return formatStop(stops[idx], idx, stops.length);
-      return `${prefix}${stops[idx].toLocaleString()}`;
-    },
-    [stops, prefix, formatStop],
-  );
+  const fmt = (idx: number) => {
+    if (formatStop) return formatStop(stops[idx], idx, stops.length);
+    return `$${stops[idx].toLocaleString()}`;
+  };
 
   const chipLabel = isFiltered
     ? `${label}: ${fmt(resolvedMinIdx)}〜${fmt(resolvedMaxIdx)}`
@@ -85,7 +70,7 @@ const PriceRangeFilter = ({
 
   const toPct = (idx: number) => (idx / lastIdx) * 100;
 
-  const apply = useCallback(() => {
+  const apply = () => {
     const params = new URLSearchParams(searchParams?.toString() ?? "");
 
     if (openEndedMin && minIdx === 0) {
@@ -102,24 +87,15 @@ const PriceRangeFilter = ({
 
     router.push(`?${params.toString()}`);
     setOpen(false);
-  }, [
-    minIdx,
-    maxIdx,
-    stops,
-    lastIdx,
-    openEndedMin,
-    openEndedMax,
-    searchParams,
-    router,
-  ]);
+  };
 
-  const reset = useCallback(() => {
+  const reset = () => {
     const params = new URLSearchParams(searchParams?.toString() ?? "");
     params.delete("minPrice");
     params.delete("maxPrice");
     router.push(`?${params.toString()}`);
     setOpen(false);
-  }, [searchParams, router]);
+  };
 
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {

@@ -5,8 +5,7 @@ import {
   getOtpLockState,
   recordOtpFailure,
 } from "@/lib/auth/otpLock";
-
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { EMAIL_PATTERN } from "@/config/auth";
 
 export async function POST(request: Request) {
   try {
@@ -14,7 +13,7 @@ export async function POST(request: Request) {
     const email = typeof body.email === "string" ? body.email.trim() : "";
     const token = typeof body.token === "string" ? body.token.trim() : "";
 
-    if (!emailRegex.test(email)) {
+    if (!EMAIL_PATTERN.test(email)) {
       return NextResponse.json(
         { message: "正しいメールアドレスを入力してください。" },
         { status: 400 },

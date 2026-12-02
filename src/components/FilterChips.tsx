@@ -1,27 +1,18 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import PriceRangeFilter from "./PriceRangeFilter";
-import SortFilter from "./SortFilter";
+import PriceRangeFilter from "@/components/PriceRangeFilter";
+import SortFilter from "@/components/SortFilter";
+import { PRICE_FILTERS } from "@/config/filters";
+import type { PostCategory } from "@/config/posts";
 
-// $0〜$200 ($10刻み), $250〜$500 ($50刻み)
-export const MARKET_STOPS = [
-  ...Array.from({ length: 21 }, (_, i) => i * 10), // 0,10,...,200
-  ...Array.from({ length: 6 }, (_, i) => 250 + i * 50), // 250,300,...,500
-];
-
-export const MARKET_DEFAULT_MIN_IDX = MARKET_STOPS.indexOf(0);
-export const MARKET_DEFAULT_MAX_IDX = MARKET_STOPS.indexOf(20);
-
-const FilterChipsMarket = () => {
+// Filter chips above the list on mobile
+const FilterChips = ({ category }: { category: PostCategory }) => {
   return (
     <div className="bg-white">
       <div className="mx-auto flex max-w-screen-sm gap-2 px-4 pb-4">
         <PriceRangeFilter
-          label="価格"
-          stops={MARKET_STOPS}
-          defaultMinIdx={MARKET_DEFAULT_MIN_IDX}
-          defaultMaxIdx={MARKET_DEFAULT_MAX_IDX}
+          filter={PRICE_FILTERS[category]}
           className="min-w-0 flex-1"
         />
         <button
@@ -37,4 +28,4 @@ const FilterChipsMarket = () => {
   );
 };
 
-export default FilterChipsMarket;
+export default FilterChips;

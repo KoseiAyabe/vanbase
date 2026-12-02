@@ -1,9 +1,8 @@
+import { STORAGE_BUCKET } from "@/config/storage";
 import type { PostImage } from "./supabase/types";
 
 export const PLACEHOLDER_IMAGE =
   "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1200&q=80";
-
-const POST_IMAGE_BUCKET = "vanbase-beta";
 
 export function getPostImageUrl(imagePath: string): string {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -11,7 +10,7 @@ export function getPostImageUrl(imagePath: string): string {
     throw new Error("NEXT_PUBLIC_SUPABASE_URL is not set");
   }
 
-  return `${supabaseUrl}/storage/v1/object/public/${POST_IMAGE_BUCKET}/${imagePath}`;
+  return `${supabaseUrl}/storage/v1/object/public/${STORAGE_BUCKET}/${imagePath}`;
 }
 
 type ListingImageSource = {

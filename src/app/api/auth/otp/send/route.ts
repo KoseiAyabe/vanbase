@@ -1,16 +1,14 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { getOtpLockState } from "@/lib/auth/otpLock";
-import { OTP_EXPIRES_MINUTES } from "@/config/auth";
-
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { EMAIL_PATTERN, OTP_EXPIRES_MINUTES } from "@/config/auth";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
     const email = typeof body.email === "string" ? body.email.trim() : "";
 
-    if (!emailRegex.test(email)) {
+    if (!EMAIL_PATTERN.test(email)) {
       return NextResponse.json(
         { message: "正しいメールアドレスを入力してください。" },
         { status: 400 },

@@ -1,8 +1,8 @@
 "use client";
 
+import { STORAGE_BUCKET } from "@/config/storage";
 import { supabaseAuth } from "@/lib/supabase/client";
 
-const POST_IMAGE_BUCKET = "vanbase-beta";
 const MAX_RETRY_ATTEMPTS = 3;
 const INITIAL_RETRY_DELAY = 1000; // 1秒
 
@@ -78,7 +78,7 @@ async function buildUploads(postId: string, files: File[]) {
 
     const { data } = await retryWithBackoff(async () => {
       const uploadResult = await supabaseAuth.storage
-        .from(POST_IMAGE_BUCKET)
+        .from(STORAGE_BUCKET)
         .upload(filePath, file, {
           contentType: file.type,
           upsert: false,

@@ -20,9 +20,11 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import ImageCropModal from "@/components/ImageCropModal";
-
-const MAX_IMAGES = 5;
-const MAX_FILE_SIZE = 2 * 1024 * 1024;
+import {
+  MAX_IMAGE_FILE_SIZE,
+  MAX_IMAGE_FILE_SIZE_MB,
+  MAX_POST_IMAGES,
+} from "@/config/storage";
 
 export type ExistingImageItem = {
   type: "existing";
@@ -139,19 +141,21 @@ const PostImageUploader = ({ items, onChange }: PostImageUploaderProps) => {
 
     const errors: string[] = [];
     const validUrls: string[] = [];
-    let availableSlots = MAX_IMAGES - items.length;
+    let availableSlots = MAX_POST_IMAGES - items.length;
 
     selected.forEach((file) => {
       if (!file.type.startsWith("image/")) {
         errors.push("画像ファイルのみ追加できます。");
         return;
       }
-      if (file.size > MAX_FILE_SIZE) {
-        errors.push("1枚あたり2MB以内の画像を選択してください。");
+      if (file.size > MAX_IMAGE_FILE_SIZE) {
+        errors.push(
+          `1枚あたり${MAX_IMAGE_FILE_SIZE_MB}MB以内の画像を選択してください。`,
+        );
         return;
       }
       if (availableSlots <= 0) {
-        errors.push("画像は最大5枚まで選択できます。");
+        errors.push(`画像は最大${MAX_POST_IMAGES}枚まで選択できます。`);
         return;
       }
       availableSlots--;
@@ -204,7 +208,7 @@ const PostImageUploader = ({ items, onChange }: PostImageUploaderProps) => {
       <div className="flex items-center justify-between">
         <p className="text-sm font-semibold text-gray-800">写真</p>
         <p className="text-xs font-medium text-gray-400">
-          最大5枚・ドラッグで並び替え
+          最大{MAX_POST_IMAGES}枚・ドラッグで並び替え
         </p>
       </div>
 
@@ -228,13 +232,13 @@ const PostImageUploader = ({ items, onChange }: PostImageUploaderProps) => {
               />
             ))}
             {Array.from({
-              length: Math.max(0, MAX_IMAGES - items.length),
+              length: Math.max(0, MAX_POST_IMAGES - items.length),
             }).map((_, index) => (
               <button
                 key={`slot-${index}`}
                 type="button"
                 onClick={() => inputRef.current?.click()}
-                disabled={items.length >= MAX_IMAGES}
+                disabled={items.length >= MAX_POST_IMAGES}
                 className="flex aspect-square items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 text-gray-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] transition hover:border-[var(--accent-strong)]/40 hover:text-[var(--accent-strong)]/60 disabled:pointer-events-none"
               >
                 <Camera className="h-7 w-7" />
@@ -260,7 +264,10 @@ const PostImageUploader = ({ items, onChange }: PostImageUploaderProps) => {
       )}
 
       <div className="mt-4 space-y-1 text-xs text-gray-500">
-        <p>最大5枚まで・1枚2MB以内・合計10MB以内</p>
+        <p>
+          最大{MAX_POST_IMAGES}枚まで・1枚{MAX_IMAGE_FILE_SIZE_MB}MB以内・合計
+          {MAX_POST_IMAGES * MAX_IMAGE_FILE_SIZE_MB}MB以内
+        </p>
         <p>アップロード時に自動圧縮されます</p>
         <p>位置情報（Exif）は自動削除されます</p>
       </div>

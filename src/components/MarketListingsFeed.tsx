@@ -3,9 +3,8 @@ import { useCallback } from "react";
 import InfiniteScrollFeed from "@/components/InfiniteScrollFeed";
 import MarketListingCard from "@/components/MarketListingCard";
 import { fetchMarketListings } from "@/lib/market";
+import { LISTING_PAGE_SIZE } from "@/config/posts";
 import type { MarketSummary } from "@/lib/market";
-
-export const PAGE_SIZE = 20;
 
 type Props = {
   initialListings: MarketSummary[];
@@ -33,11 +32,11 @@ export default function MarketListingsFeed({
         maxPrice,
         keyword,
         sort,
-        limit: PAGE_SIZE,
+        limit: LISTING_PAGE_SIZE,
         offset,
         openOnly,
       });
-      return { items, hasMore: items.length === PAGE_SIZE };
+      return { items, hasMore: items.length === LISTING_PAGE_SIZE };
     },
     [minPrice, maxPrice, keyword, sort, openOnly],
   );

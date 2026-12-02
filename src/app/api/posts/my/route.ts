@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  MY_LIST_PAGE_SIZE,
+  POST_STATUSES,
+  PUBLIC_POST_STATUSES,
+} from "@/config/posts";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
-const PAGE_SIZE = 10;
-const VALID_STATUSES = ["public", "open", "closed", "draft", "deleted"];
+// "public" is the My Posts tab that shows open and closed posts together
+const STATUS_FILTERS: readonly string[] = ["public", ...POST_STATUSES];
 
 function getAccessToken(request: Request) {
   const header = request.headers.get("authorization");
@@ -28,7 +33,7 @@ export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
 
   const status = searchParams.get("status") ?? "open";
-  if (!VALID_STATUSES.includes(status)) {
+  if (!STATUS_FILTERS.includes(status)) {
     return NextResponse.json(
       { message: "Invalid status parameter" },
       { status: 400 },
@@ -46,10 +51,10 @@ export async function GET(request: NextRequest) {
     .eq("created_by", userId)
     .order("updated_at", { ascending: false })
     .order("id", { ascending: false })
-    .limit(PAGE_SIZE);
+    .limit(MY_LIST_PAGE_SIZE);
 
   if (status === "public") {
-    query = query.in("status", ["open", "closed"]);
+    query = query.in("status", PUBLIC_POST_STATUSES);
   } else {
     query = query.eq("status", status);
   }
@@ -67,7 +72,7 @@ export async function GET(request: NextRequest) {
   }
 
   const nextCursor =
-    posts && posts.length === PAGE_SIZE
+    posts && posts.length === MY_LIST_PAGE_SIZE
       ? {
           updated_at: posts[posts.length - 1].updated_at,
           id: posts[posts.length - 1].id,

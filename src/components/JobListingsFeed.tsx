@@ -3,9 +3,8 @@ import { useCallback } from "react";
 import InfiniteScrollFeed from "@/components/InfiniteScrollFeed";
 import JobListingCard from "@/components/JobListingCard";
 import { fetchJobListings } from "@/lib/job";
+import { LISTING_PAGE_SIZE } from "@/config/posts";
 import type { JobSummary } from "@/lib/job";
-
-export const PAGE_SIZE = 20;
 
 type Props = {
   initialListings: JobSummary[];
@@ -33,11 +32,11 @@ export default function JobListingsFeed({
         maxPrice,
         keyword,
         sort,
-        limit: PAGE_SIZE,
+        limit: LISTING_PAGE_SIZE,
         offset,
         openOnly,
       });
-      return { items, hasMore: items.length === PAGE_SIZE };
+      return { items, hasMore: items.length === LISTING_PAGE_SIZE };
     },
     [minPrice, maxPrice, keyword, sort, openOnly],
   );

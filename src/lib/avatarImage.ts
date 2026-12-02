@@ -1,10 +1,9 @@
+import { STORAGE_BUCKET } from "@/config/storage";
 import { supabaseStorage } from "@/lib/supabase/client";
-
-const BUCKET = "vanbase-beta";
 
 export function getAvatarUrl(avatarPath: string): string {
   const { data } = supabaseStorage.storage
-    .from(BUCKET)
+    .from(STORAGE_BUCKET)
     .getPublicUrl(avatarPath);
 
   return `${data.publicUrl}?t=${Date.now()}`;
