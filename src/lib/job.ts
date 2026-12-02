@@ -6,7 +6,12 @@ import {
   convertAreaToJapanese,
   convertWorkTypeToJapanese,
 } from "./translations";
-import { formatDateTime, ensureStringArray, toPostgrestOrder } from "./formatters";
+import {
+  formatDateTime,
+  ensureStringArray,
+  toPostgrestOrder,
+  toPostgrestKeywordFilter,
+} from "./formatters";
 
 export type JobSummary = {
   id: string;
@@ -144,8 +149,7 @@ export async function fetchJobListings(options?: {
   }
 
   if (options?.keyword) {
-    const escaped = options.keyword.replace(/[%_]/g, "\\$&");
-    params.or = `(title.ilike.*${escaped}*,description.ilike.*${escaped}*)`;
+    params.or = toPostgrestKeywordFilter(options.keyword);
   }
 
   const records = await supabaseFetch<PostFeedRecord[]>("posts_feed", params);

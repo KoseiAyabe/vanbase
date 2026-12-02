@@ -1,7 +1,12 @@
 import { supabaseFetch } from "./supabase/client";
 import type { MarketPostRecord, PostFeedRecord } from "./supabase/types";
 import { getImageUrls, getListingImage } from "./postImages";
-import { formatDateTime, formatCurrency, toPostgrestOrder } from "./formatters";
+import {
+  formatDateTime,
+  formatCurrency,
+  toPostgrestOrder,
+  toPostgrestKeywordFilter,
+} from "./formatters";
 import {
   convertAreaToJapanese,
   convertMarketConditionToJapanese,
@@ -129,8 +134,7 @@ export async function fetchMarketListings(options?: {
   }
 
   if (options?.keyword) {
-    const escaped = options.keyword.replace(/[%_]/g, "\\$&");
-    params.or = `(title.ilike.*${escaped}*,description.ilike.*${escaped}*)`;
+    params.or = toPostgrestKeywordFilter(options.keyword);
   }
 
   const records = await supabaseFetch<PostFeedRecord[]>("posts_feed", params);

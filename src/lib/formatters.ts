@@ -47,3 +47,13 @@ export function toPostgrestOrder(sort?: string): string {
       return "created_at.desc";
   }
 }
+
+/**
+ * Build a PostgREST `or` filter that matches the keyword in title or description (case-insensitive).
+ * LIKE wildcards (\ % _) are escaped, and the value is quoted so characters such as , ( ) . " stay literal.
+ */
+export function toPostgrestKeywordFilter(keyword: string): string {
+  const likeEscaped = keyword.replace(/[\\%_]/g, "\\$&");
+  const quoted = likeEscaped.replace(/[\\"]/g, "\\$&");
+  return `(title.ilike."*${quoted}*",description.ilike."*${quoted}*")`;
+}

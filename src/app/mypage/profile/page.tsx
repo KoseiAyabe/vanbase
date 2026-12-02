@@ -7,6 +7,7 @@ import PrimaryTabs from "@/components/PrimaryTabs";
 import { supabaseAuth } from "@/lib/supabase/client";
 import { normalizeUsername } from "@/lib/auth/username";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { getSafeRedirectPath } from "@/lib/auth/redirect";
 import type { ProfileData } from "@/lib/auth/useAuthGuard";
 
 const ProfilePage = () => {
@@ -25,7 +26,7 @@ const ProfilePage = () => {
     return query ? `${pathname}?${query}` : pathname;
   }, [pathname, searchParams]);
 
-  const nextDestination = searchParams?.get("next") || "/mypage";
+  const nextDestination = getSafeRedirectPath(searchParams?.get("next"));
 
   useEffect(() => {
     let isMounted = true;

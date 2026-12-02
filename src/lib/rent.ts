@@ -7,7 +7,12 @@ import {
   convertAmenitiesToJapanese,
   convertRoomTypeToJapanese,
 } from "./translations";
-import { formatDateTime, ensureStringArray, toPostgrestOrder } from "./formatters";
+import {
+  formatDateTime,
+  ensureStringArray,
+  toPostgrestOrder,
+  toPostgrestKeywordFilter,
+} from "./formatters";
 
 export type RentSummary = {
   id: string;
@@ -142,8 +147,7 @@ export async function fetchRentListings(options?: {
   }
 
   if (options?.keyword) {
-    const escaped = options.keyword.replace(/[%_]/g, "\\$&");
-    params.or = `(title.ilike.*${escaped}*,description.ilike.*${escaped}*)`;
+    params.or = toPostgrestKeywordFilter(options.keyword);
   }
 
   const records = await supabaseFetch<PostFeedRecord[]>("posts_feed", params);
