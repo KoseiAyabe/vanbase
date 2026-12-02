@@ -4,6 +4,7 @@ import ExpandableText from "@/components/ExpandableText";
 import PostImageCarousel from "@/components/PostImageCarousel";
 import ShareButton from "@/components/ShareButton";
 import PostedBy from "@/components/PostedBy";
+import PostSavedNotice from "@/components/PostSavedNotice";
 import { fetchRentDetail } from "@/lib/rent";
 import {
   formatCalendarDate,
@@ -24,7 +25,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
 
 type RentDetailPageProps = {
@@ -151,6 +152,10 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
           </button>
         </div>
       </header>
+
+      <Suspense>
+        <PostSavedNotice />
+      </Suspense>
 
       <main className="mx-auto flex max-w-screen-sm flex-col pb-24">
         <div className="relative">

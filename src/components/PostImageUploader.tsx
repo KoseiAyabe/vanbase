@@ -20,21 +20,13 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import ImageCropModal from "@/components/ImageCropModal";
+import type { ImageItem } from "@/lib/postForm";
 import {
   MAX_IMAGE_FILE_SIZE,
   MAX_IMAGE_FILE_SIZE_MB,
   MAX_POST_IMAGES,
   POST_IMAGE_ASPECT_RATIO,
 } from "@/config/storage";
-
-export type ExistingImageItem = {
-  type: "existing";
-  id: string;
-  url: string;
-  path: string;
-};
-export type NewImageItem = { type: "new"; id: string; file: File };
-export type ImageItem = ExistingImageItem | NewImageItem;
 
 type SortableImageProps = {
   item: ImageItem;

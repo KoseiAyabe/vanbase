@@ -48,7 +48,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [x] Centralize config and constants in `src/config/` (page size, storage bucket, post expiry days, `PostStatus` union, regexes, price stops, sort options); move the area list into `translations.ts`
 - [x] Document one rule for Supabase access; add `getUserFromRequest()` (server) and `authFetch()` (client); unify API response shapes and error messages (the forms and My Page lists switch to `authFetch()` when they are rebuilt below)
 - [x] Share list-query building and `resolvePostedBy` across `lib/{rent,job,market}.ts`; wrap detail fetches in `cache()`; consolidate duplicated types
-- [ ] One form component per category (`RentPostForm`, `JobPostForm`, `MarketPostForm`) shared by the new and edit pages, with tested mappers and validation in `lib/`; replace `alert()`; stop sending the fields the RPCs now set (`created_by`, `status`, `expires_at`, `is_hidden`, `category`)
+- [x] One form component per category (`RentPostForm`, `JobPostForm`, `MarketPostForm`) shared by the new and edit pages, with tested mappers and validation in `lib/`; replace `alert()`; stop sending the fields the RPCs now set (`created_by`, `status`, `expires_at`, `is_hidden`, `category`)
 - [ ] Extract `ContactSection`, `StatusBadge` and `PostedBy` from the detail pages
 - [ ] Rebuild the My Posts and Saved lists on shared types, existing cards and `InfiniteScrollFeed`
 - [ ] Apply conventions: UPPER_SNAKE_CASE constants, `@/` imports, Tailwind theme tokens instead of raw CSS variables and hex colors, English code comments, allow pinch-zoom, remove the no-op `revalidate`, redirect `/rent` to `/`
@@ -95,8 +95,8 @@ Numbers like `(#37)` refer to items in the original improvement list.
 
 Checks that need a browser or a real account. They are collected here and done together in one pass before release.
 
-- [ ] Create a post with photos in each category (rent, job, market) (Step 3 changed the post creation RPCs)
-- [ ] Edit a post, reordering and removing photos (Step 3 changed the RPC privileges)
+- [ ] Create a post with photos in each category (rent, job, market); the detail page then says 投稿が完了しました (Step 3 changed the RPCs, Step 4 merged the new and edit forms)
+- [ ] Edit a post, reordering and removing photos, and change the rent contract period; the edit form shows the saved values (Step 3 RPC privileges, Step 4 forms)
 - [ ] Change the avatar twice in a row (Step 3 added the avatar update policy)
 - [ ] Save and unsave a post; change the username (Step 3 removed the direct write policies; both go through the API)
 - [ ] Close, unpublish and delete a post in My Posts; it moves to the right tab (Step 1 fix)

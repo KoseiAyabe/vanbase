@@ -110,6 +110,7 @@ async function buildUploads(postId: string, files: File[]) {
   return uploads;
 }
 
-export async function uploadPostImagesOnly(postId: string, files: File[]) {
+/** Uploads the photos to posts/<post id>/ and returns their rows for the post_images table */
+export async function uploadPostImages(postId: string, files: File[]) {
   return buildUploads(postId, files);
 }

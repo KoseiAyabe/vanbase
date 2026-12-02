@@ -16,7 +16,7 @@ export function getPostImageUrl(imagePath: string): string {
 // Lists and detail pages select only these two columns of post_images
 type PostImageRef = Pick<PostImage, "path" | "sort_order">;
 
-export function sortImages(images?: PostImageRef[] | null) {
+export function sortImages<T extends PostImageRef>(images?: T[] | null): T[] {
   if (!images) {
     return [];
   }
