@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { LISTING_PAGE_SIZE } from "@/config/posts";
 import { supabaseAdmin } from "@/lib/supabase/server";
+
+// Cards that mount together are checked in one request; this leaves room for several pages
+const MAX_POST_IDS = LISTING_PAGE_SIZE * 5;
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function getAccessToken(request: Request) {
   const header = request.headers.get("authorization");
@@ -21,12 +27,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ savedPostIds: [] });
   }
 
-  const body = await request.json();
-  const postIds: string[] = body.postIds;
+  const body = await request.json().catch(() => null);
+  const postIds: unknown = body?.postIds;
 
-  if (!Array.isArray(postIds)) {
+  // One request covers the cards of one page or one infinite scroll batch
+  if (
+    !Array.isArray(postIds) ||
+    postIds.length > MAX_POST_IDS ||
+    !postIds.every((id) => typeof id === "string" && UUID_PATTERN.test(id))
+  ) {
     return NextResponse.json(
-      { message: "postIds must be an array" },
+      { message: `postIds must be up to ${MAX_POST_IDS} post IDs` },
       { status: 400 },
     );
   }

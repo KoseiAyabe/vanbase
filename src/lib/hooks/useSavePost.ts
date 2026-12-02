@@ -1,9 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { supabaseAuth } from "@/lib/supabase/client";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { isPostSaved, setPostSaved } from "@/lib/savedPosts";
 
+/**
+ * Saved state of one post, with an optimistic toggle.
+ * Pass initialSaved when the caller already knows the post is saved (the Saved list).
+ */
 export function useSavePost(postId?: string, initialSaved = false) {
   const [isSaved, setIsSaved] = useState(initialSaved);
   const router = useRouter();
@@ -12,66 +16,27 @@ export function useSavePost(postId?: string, initialSaved = false) {
     if (!postId || initialSaved) return;
 
     let cancelled = false;
-
-    (async () => {
-      const { data: sessionData } = await supabaseAuth.auth.getSession();
-      if (!sessionData.session || cancelled) return;
-
-      try {
-        const res = await fetch(`/api/saved-posts/${postId}`, {
-          headers: {
-            Authorization: `Bearer ${sessionData.session.access_token}`,
-          },
-        });
-        if (!res.ok || cancelled) return;
-        const json = await res.json();
-        if (!cancelled) setIsSaved(json.saved);
-      } catch {
-        // ignore
-      }
-    })();
+    isPostSaved(postId).then((saved) => {
+      if (!cancelled) setIsSaved(saved);
+    });
 
     return () => {
       cancelled = true;
     };
   }, [postId, initialSaved]);
 
-  const toggle = useCallback(async () => {
+  const toggle = async () => {
     if (!postId) return;
 
-    const { data: sessionData } = await supabaseAuth.auth.getSession();
-    if (!sessionData.session) {
-      router.push("/login");
-      return;
-    }
+    const next = !isSaved;
+    setIsSaved(next);
 
-    const prev = isSaved;
-    setIsSaved(!prev);
+    const result = await setPostSaved(postId, next);
+    if (result === "ok") return;
 
-    try {
-      const res = prev
-        ? await fetch(`/api/saved-posts/${postId}`, {
-            method: "DELETE",
-            headers: {
-              Authorization: `Bearer ${sessionData.session.access_token}`,
-            },
-          })
-        : await fetch("/api/saved-posts", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${sessionData.session.access_token}`,
-            },
-            body: JSON.stringify({ postId }),
-          });
-
-      if (!res.ok) {
-        setIsSaved(prev);
-      }
-    } catch {
-      setIsSaved(prev);
-    }
-  }, [postId, isSaved, router]);
+    setIsSaved(!next);
+    if (result === "signed_out") router.push("/login");
+  };
 
   return { isSaved, toggle };
 }

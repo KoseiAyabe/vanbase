@@ -9,33 +9,6 @@ function getAccessToken(request: Request) {
   return token;
 }
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ postId: string }> },
-) {
-  const accessToken = getAccessToken(request);
-  if (!accessToken) {
-    return NextResponse.json({ saved: false });
-  }
-
-  const { data: authData, error: authError } =
-    await supabaseAdmin.auth.getUser(accessToken);
-  if (authError || !authData.user) {
-    return NextResponse.json({ saved: false });
-  }
-
-  const { postId } = await params;
-
-  const { data } = await supabaseAdmin
-    .from("saved_posts")
-    .select("post_id")
-    .eq("user_id", authData.user.id)
-    .eq("post_id", postId)
-    .maybeSingle();
-
-  return NextResponse.json({ saved: !!data });
-}
-
 export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ postId: string }> },

@@ -41,7 +41,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
   - [x] `PAGE_SIZE` is imported from a client module into server pages, which breaks pagination
   - [x] Status changes in My Posts use a stale tab value (fixed in Step 1)
   - [ ] Profile updates and sign-in are not reflected in the header (make `AuthContext` the single source of truth)
-  - [ ] Saved state is fetched once per card; batch it per page with `/api/saved-posts/check`
+  - [x] Saved state is fetched once per card; batch it per page with `/api/saved-posts/check`
   - [x] Dates render in different time zones on server and client; use `America/Vancouver`
   - [x] The job detail page rounds hourly wages; keep decimals as on the cards
   - [x] Images are cropped at 3:4 but displayed at 4:3; crop at 4:3
