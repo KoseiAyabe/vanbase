@@ -24,8 +24,8 @@ Numbers like `(#37)` refer to items in the original improvement list.
 
 ### Step 2. Formatting
 
-- [ ] Add a Prettier config (with the Tailwind plugin) and `format` / `format:check` scripts
-- [ ] Format the whole codebase in a single formatting-only commit, listed in `.git-blame-ignore-revs`
+- [x] Add a Prettier config (with the Tailwind plugin) and `format` / `format:check` scripts
+- [x] Format the whole codebase in a single formatting-only commit, listed in `.git-blame-ignore-revs`
 
 ### Step 3. Database in the repository
 
