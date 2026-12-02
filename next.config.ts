@@ -6,6 +6,8 @@ const supabaseHostname = process.env.NEXT_PUBLIC_SUPABASE_URL
   : null;
 
 const nextConfig: NextConfig = {
+  // Agent instructions are maintained in AGENTS.md; stop `next dev` from adding its own block
+  agentRules: false,
   images: {
     remotePatterns: [
       // Placeholder image for posts without photos (PLACEHOLDER_IMAGE in lib/postImages.ts)

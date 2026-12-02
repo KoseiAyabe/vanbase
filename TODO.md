@@ -70,7 +70,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [ ] `README.md` (English) and `README.ja.md`: overview, screenshots, tech stack, architecture, Supabase access rule, design notes, setup, data attribution
 - [ ] Update `Vanbase-architecture.mermaid` (email OTP only)
 - [ ] Add an MIT `LICENSE`
-- [ ] Update `CLAUDE.md` (Next.js 16, testing policy, Supabase access rule)
+- [ ] Update `AGENTS.md` (Next.js 16, testing policy, Supabase access rule)
 - [ ] GitHub Actions: lint, format check, type check, tests, build
 
 ### Step 8. Release
