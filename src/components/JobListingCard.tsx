@@ -1,6 +1,7 @@
 "use client";
 
 import { Clock4, DollarSign, MapPin } from "lucide-react";
+import { formatWageAmount } from "@/lib/formatters";
 import type { JobSummary } from "@/lib/job";
 import ListingCard, { getStatusBadge } from "./ListingCard";
 
@@ -21,9 +22,7 @@ const JobListingCard = ({ listing }: Props) => {
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-1.5 text-lg">
             <DollarSign className="h-5 w-5 text-gray-400" />
-            <span>
-              {typeof job.money === "number" ? job.money.toFixed(1) : job.money}
-            </span>
+            <span>{formatWageAmount(job.money)}</span>
           </div>
         </div>
       </div>

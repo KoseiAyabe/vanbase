@@ -16,11 +16,12 @@ import {
   workTypeOptions,
 } from "@/lib/translations";
 import { supabaseAuth } from "@/lib/supabase/client";
+import { getTodayDateString } from "@/lib/formatters";
 import { uploadPostImagesOnly } from "@/lib/postImageUploads";
 
 const JobNewPostPage = () => {
   const router = useRouter();
-  const today = new Date().toISOString().split("T")[0];
+  const today = getTodayDateString();
 
   const [title, setTitle] = useState("");
   const [storeName, setStoreName] = useState("");

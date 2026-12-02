@@ -21,12 +21,13 @@ import {
   workTypeOptions,
 } from "@/lib/translations";
 import { supabaseAuth } from "@/lib/supabase/client";
+import { getTodayDateString } from "@/lib/formatters";
 import { uploadPostImagesOnly } from "@/lib/postImageUploads";
 
 const JobEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
   const { slug } = use(params);
   const router = useRouter();
-  const today = new Date().toISOString().split("T")[0];
+  const today = getTodayDateString();
 
   const [isLoadingData, setIsLoadingData] = useState(true);
   const [loadError, setLoadError] = useState("");

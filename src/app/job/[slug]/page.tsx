@@ -6,6 +6,11 @@ import ShareButton from "@/components/ShareButton";
 import { fetchJobDetail } from "@/lib/job";
 import { getPostImageUrl } from "@/lib/postImages";
 import {
+  formatCalendarDate,
+  formatDateTime,
+  formatWage,
+} from "@/lib/formatters";
+import {
   ArrowLeft,
   CalendarClock,
   Mail,
@@ -67,29 +72,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
     notFound();
   }
 
-  const formatCurrency = (value: number) =>
-    new Intl.NumberFormat("en-CA", {
-      style: "currency",
-      currency: jobDetail.currency,
-      maximumFractionDigits: 0,
-    }).format(value);
-
-  const formatDateTime = (dateString: string) => {
-    const date = new Date(dateString);
-    const year = date.getFullYear();
-    const month = date.getMonth() + 1;
-    const day = date.getDate();
-    let hours = date.getHours();
-    const minutes = date.getMinutes();
-    const ampm = hours >= 12 ? "pm" : "am";
-    hours = hours % 12;
-    hours = hours ? hours : 12;
-    const minutesStr = minutes < 10 ? `0${minutes}` : minutes.toString();
-
-    return `${year}/${month}/${day} ${hours}:${minutesStr} ${ampm}`;
-  };
-
-  const hourlyRateLabel = formatCurrency(jobDetail.money);
+  const hourlyRateLabel = formatWage(jobDetail.money);
   const formattedPostedAt = formatDateTime(jobDetail.postedAt);
 
   const inquirySubject = `「${jobDetail.title}」についてのお問い合わせ`;
@@ -281,7 +264,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
             <div className="flex flex-col gap-1">
               <span className="text-gray-500">仕事開始予定日</span>
               <span className="font-semibold">
-                {jobDetail.jobDetails.startTiming}
+                {formatCalendarDate(jobDetail.jobDetails.startTiming)}
               </span>
             </div>
             {jobDetail.jobDetails.requirements.length > 0 && (

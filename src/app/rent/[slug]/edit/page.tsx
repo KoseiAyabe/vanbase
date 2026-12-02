@@ -24,12 +24,13 @@ import {
   roomTypeOptions,
 } from "@/lib/translations";
 import { supabaseAuth } from "@/lib/supabase/client";
+import { getTodayDateString } from "@/lib/formatters";
 import { uploadPostImagesOnly } from "@/lib/postImageUploads";
 
 const RentEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
   const { slug } = use(params);
   const router = useRouter();
-  const today = new Date().toISOString().split("T")[0];
+  const today = getTodayDateString();
 
   const [isLoadingData, setIsLoadingData] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -108,7 +109,7 @@ const RentEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
       setAccess(d.access ?? "");
       setDeposit(d.deposit != null ? String(d.deposit) : "0");
       if (d.available_from) {
-        setEarliestMoveInDate(d.available_from.split("T")[0]);
+        setEarliestMoveInDate(d.available_from.slice(0, 10));
       }
 
       const conditions = (d.move_in_conditions ?? []) as string[];

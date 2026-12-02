@@ -6,6 +6,11 @@ import ShareButton from "@/components/ShareButton";
 import { fetchRentDetail } from "@/lib/rent";
 import { getPostImageUrl } from "@/lib/postImages";
 import {
+  formatCalendarDate,
+  formatCurrency,
+  formatDateTime,
+} from "@/lib/formatters";
+import {
   ArrowLeft,
   CalendarClock,
   Mail,
@@ -66,36 +71,6 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
   if (!rentDetail) {
     notFound();
   }
-  const formatCurrency = (value: number) =>
-    new Intl.NumberFormat("en-CA", {
-      style: "currency",
-      currency: rentDetail.currency,
-      maximumFractionDigits: 0,
-    }).format(value);
-
-  const formatDateTime = (dateString: string) => {
-    const date = new Date(dateString);
-    const year = date.getFullYear();
-    const month = date.getMonth() + 1; // 0-indexedなので+1
-    const day = date.getDate();
-    let hours = date.getHours();
-    const minutes = date.getMinutes();
-    const ampm = hours >= 12 ? "pm" : "am";
-    hours = hours % 12;
-    hours = hours ? hours : 12; // 0時は12時として表示
-    const minutesStr = minutes < 10 ? `0${minutes}` : minutes.toString();
-
-    return `${year}/${month}/${day} ${hours}:${minutesStr} ${ampm}`;
-  };
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const year = date.getFullYear();
-    const month = date.getMonth() + 1; // 0-indexedなので+1
-    const day = date.getDate();
-
-    return `${year}/${month}/${day}`;
-  };
 
   const priceLabel = formatCurrency(rentDetail.priceMonthly);
   const depositLabel =
@@ -293,7 +268,7 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
               <span className="font-semibold">
                 {rentDetail.rentDetails.earliestMoveIn === "要確認"
                   ? "要確認"
-                  : formatDate(rentDetail.rentDetails.earliestMoveIn)}
+                  : formatCalendarDate(rentDetail.rentDetails.earliestMoveIn)}
               </span>
             </div>
             <div className="flex flex-col gap-2">

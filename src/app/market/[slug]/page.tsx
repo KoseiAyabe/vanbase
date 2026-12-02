@@ -5,6 +5,7 @@ import PostImageCarousel from "@/components/PostImageCarousel";
 import ShareButton from "@/components/ShareButton";
 import { fetchMarketDetail } from "@/lib/market";
 import { getPostImageUrl } from "@/lib/postImages";
+import { formatDateTime } from "@/lib/formatters";
 import {
   ArrowLeft,
   CalendarClock,
@@ -67,21 +68,6 @@ export default async function MarketDetailPage({
   if (!marketDetail) {
     notFound();
   }
-
-  const formatDateTime = (dateString: string) => {
-    const date = new Date(dateString);
-    const year = date.getFullYear();
-    const month = date.getMonth() + 1;
-    const day = date.getDate();
-    let hours = date.getHours();
-    const minutes = date.getMinutes();
-    const ampm = hours >= 12 ? "pm" : "am";
-    hours = hours % 12;
-    hours = hours ? hours : 12;
-    const minutesStr = minutes < 10 ? `0${minutes}` : minutes.toString();
-
-    return `${year}/${month}/${day} ${hours}:${minutesStr} ${ampm}`;
-  };
 
   const formattedPostedAt = formatDateTime(marketDetail.postedAt);
 

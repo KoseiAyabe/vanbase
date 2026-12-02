@@ -42,8 +42,8 @@ Numbers like `(#37)` refer to items in the original improvement list.
   - [x] Status changes in My Posts use a stale tab value (fixed in Step 1)
   - [ ] Profile updates and sign-in are not reflected in the header (make `AuthContext` the single source of truth)
   - [ ] Saved state is fetched once per card; batch it per page with `/api/saved-posts/check`
-  - [ ] Dates render in different time zones on server and client; use `America/Vancouver`
-  - [ ] The job detail page rounds hourly wages; keep decimals as on the cards
+  - [x] Dates render in different time zones on server and client; use `America/Vancouver`
+  - [x] The job detail page rounds hourly wages; keep decimals as on the cards
   - [ ] Images are cropped at 3:4 but displayed at 4:3; crop at 4:3
 - [x] Centralize config and constants in `src/config/` (page size, storage bucket, post expiry days, `PostStatus` union, regexes, price stops, sort options); move the area list into `translations.ts`
 - [ ] Document one rule for Supabase access; add `getUserFromRequest()` (server) and `authFetch()` (client); unify API response shapes and error messages
