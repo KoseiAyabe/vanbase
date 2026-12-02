@@ -3,7 +3,8 @@
 import { Clock4, DollarSign, MapPin } from "lucide-react";
 import { formatWageAmount } from "@/lib/formatters";
 import type { JobSummary } from "@/lib/job";
-import ListingCard, { getStatusBadge } from "./ListingCard";
+import ListingCard from "@/components/ListingCard";
+import { getStatusBadge } from "@/lib/postStatus";
 
 type Props = {
   listing: JobSummary;

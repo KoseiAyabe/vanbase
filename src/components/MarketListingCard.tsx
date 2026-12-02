@@ -2,7 +2,8 @@
 
 import { DollarSign, MapPin } from "lucide-react";
 import type { MarketSummary } from "@/lib/market";
-import ListingCard, { getStatusBadge } from "./ListingCard";
+import ListingCard from "@/components/ListingCard";
+import { getStatusBadge } from "@/lib/postStatus";
 
 type Props = {
   listing: MarketSummary;

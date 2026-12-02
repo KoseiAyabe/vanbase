@@ -6,10 +6,8 @@ import Link from "next/link";
 import { MapPin, DollarSign, Clock4 } from "lucide-react";
 import { useAuthGuard } from "@/lib/auth/useAuthGuard";
 import { supabase } from "@/lib/supabase/client";
-import ListingCard, {
-  type ListingCardData,
-  type StatusBadge,
-} from "@/components/ListingCard";
+import ListingCard, { type ListingCardData } from "@/components/ListingCard";
+import type { StatusBadge } from "@/lib/postStatus";
 import { getListingImage } from "@/lib/postImages";
 import { convertAreaToJapanese } from "@/lib/translations";
 import { formatDateTime } from "@/lib/formatters";

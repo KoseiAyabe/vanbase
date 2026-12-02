@@ -49,7 +49,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [x] Document one rule for Supabase access; add `getUserFromRequest()` (server) and `authFetch()` (client); unify API response shapes and error messages (the forms and My Page lists switch to `authFetch()` when they are rebuilt below)
 - [x] Share list-query building and `resolvePostedBy` across `lib/{rent,job,market}.ts`; wrap detail fetches in `cache()`; consolidate duplicated types
 - [x] One form component per category (`RentPostForm`, `JobPostForm`, `MarketPostForm`) shared by the new and edit pages, with tested mappers and validation in `lib/`; replace `alert()`; stop sending the fields the RPCs now set (`created_by`, `status`, `expires_at`, `is_hidden`, `category`)
-- [ ] Extract `ContactSection`, `StatusBadge` and `PostedBy` from the detail pages
+- [x] Extract `ContactSection`, `StatusBadge` and `PostedBy` from the detail pages
 - [ ] Rebuild the My Posts and Saved lists on shared types, existing cards and `InfiniteScrollFeed`
 - [ ] Apply conventions: UPPER_SNAKE_CASE constants, `@/` imports, Tailwind theme tokens instead of raw CSS variables and hex colors, English code comments, allow pinch-zoom, remove the no-op `revalidate`, redirect `/rent` to `/`
 

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Bookmark, MapPin, Share2 } from "lucide-react";
 import { ReactNode, useState } from "react";
 import { useSavePost } from "@/lib/hooks/useSavePost";
+import type { StatusBadge } from "@/lib/postStatus";
 
 export interface ListingCardData {
   id?: string;
@@ -15,18 +16,6 @@ export interface ListingCardData {
   imageUrl: string;
   slug: string;
   subtitle?: string;
-}
-
-export type StatusBadge = {
-  label: string;
-  color: string;
-};
-
-export function getStatusBadge(status: string): StatusBadge | undefined {
-  if (status === "open") return { label: "募集中", color: "bg-red-500/80" };
-  if (status === "closed")
-    return { label: "募集終了", color: "bg-slate-500/80" };
-  return undefined;
 }
 
 interface Props<T extends ListingCardData> {

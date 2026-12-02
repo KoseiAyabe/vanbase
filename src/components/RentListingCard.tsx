@@ -3,7 +3,8 @@
 import { DollarSign, MapPin } from "lucide-react";
 import type { RentSummary } from "@/lib/rent";
 import ExpandableText from "@/components/ExpandableText";
-import ListingCard, { getStatusBadge } from "./ListingCard";
+import ListingCard from "@/components/ListingCard";
+import { getStatusBadge } from "@/lib/postStatus";
 
 type Props = {
   listing: RentSummary;
