@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { supabaseAuth } from "@/lib/supabase/client";
+import { supabase } from "@/lib/supabase/client";
 import { useAuthGuard } from "@/lib/auth/useAuthGuard";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { getAvatarUrl } from "@/lib/avatarImage";
@@ -56,7 +56,7 @@ const MyPage = () => {
   const username = profile?.username ?? null;
 
   const handleLogout = async () => {
-    await supabaseAuth.auth.signOut();
+    await supabase.auth.signOut();
     router.push("/login");
   };
 

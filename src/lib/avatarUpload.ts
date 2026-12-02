@@ -4,7 +4,7 @@ import {
   MAX_IMAGE_FILE_SIZE_MB,
   STORAGE_BUCKET,
 } from "@/config/storage";
-import { supabaseStorage } from "@/lib/supabase/client";
+import { supabase } from "@/lib/supabase/client";
 
 function extFromMime(mime: string): string {
   if (mime === "image/jpeg") return "jpg";
@@ -28,7 +28,7 @@ export async function uploadAvatar(
   const ext = extFromMime(file.type);
   const path = `avatars/${userId}.${ext}`;
 
-  const { error } = await supabaseStorage.storage
+  const { error } = await supabase.storage
     .from(STORAGE_BUCKET)
     .upload(path, file, { upsert: true, contentType: file.type });
 

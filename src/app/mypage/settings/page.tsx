@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { ArrowLeft, Camera, CircleUserRound } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { supabaseAuth } from "@/lib/supabase/client";
+import { authFetch } from "@/lib/auth/authFetch";
 import { normalizeUsername } from "@/lib/auth/username";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useAuthGuard } from "@/lib/auth/useAuthGuard";
@@ -15,9 +14,8 @@ import ImageCropModal from "@/components/ImageCropModal";
 import { AVATAR_IMAGE_TYPES } from "@/config/storage";
 
 const SettingsPage = () => {
-  const router = useRouter();
   const { isChecking } = useAuthGuard({ requireProfile: false });
-  const { profile, refreshProfile } = useAuth();
+  const { user, profile, refreshProfile } = useAuth();
   // null until edited, so the field follows the profile once it has loaded
   const [usernameInput, setUsername] = useState<string | null>(null);
   const username = usernameInput ?? profile?.username ?? "";
@@ -81,15 +79,12 @@ const SettingsPage = () => {
 
     setIsSaving(true);
     try {
-      const { data } = await supabaseAuth.auth.getSession();
-      if (!data.session) {
-        router.replace("/login?notice=login_required");
-        return;
-      }
+      // Signed out: useAuthGuard sends the user to the login page
+      if (!user) return;
 
       let avatarPath: string | undefined;
       if (selectedFile) {
-        avatarPath = await uploadAvatar(selectedFile, data.session.user.id);
+        avatarPath = await uploadAvatar(selectedFile, user.id);
       }
 
       const payload: Record<string, string> = { username: value };
@@ -97,14 +92,12 @@ const SettingsPage = () => {
         payload.avatar_url = avatarPath;
       }
 
-      const response = await fetch("/api/profile/upsert", {
+      const response = await authFetch("/api/profile/upsert", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${data.session.access_token}`,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      if (!response) return;
 
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {

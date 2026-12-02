@@ -1,37 +1,19 @@
 import { NextResponse } from "next/server";
+import { getUserFromRequest, serverError, unauthorized } from "@/lib/apiRoute";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
-function getAccessToken(request: Request) {
-  const header = request.headers.get("authorization");
-  if (!header) return null;
-  const [type, token] = header.split(" ");
-  if (type !== "Bearer" || !token) return null;
-  return token;
-}
-
+// The signed-in user's profile; { profile: null } before the first profile is saved
 export async function GET(request: Request) {
-  const accessToken = getAccessToken(request);
-  if (!accessToken) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
+  const user = await getUserFromRequest(request);
+  if (!user) return unauthorized();
 
-  const { data, error } = await supabaseAdmin.auth.getUser(accessToken);
-  if (error || !data.user) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
-
-  const { data: profile, error: profileError } = await supabaseAdmin
+  const { data: profile, error } = await supabaseAdmin
     .from("profiles")
     .select("id, username, avatar_url, created_at, updated_at")
-    .eq("id", data.user.id)
+    .eq("id", user.id)
     .maybeSingle();
 
-  if (profileError) {
-    return NextResponse.json(
-      { message: profileError.message },
-      { status: 500 },
-    );
-  }
+  if (error) return serverError("Failed to load the profile", error);
 
   return NextResponse.json({ profile });
 }

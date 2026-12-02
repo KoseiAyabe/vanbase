@@ -1,32 +1,27 @@
 import { NextResponse } from "next/server";
-import { supabaseAdmin, createSupabaseAdmin } from "@/lib/supabase/server";
+import { EMAIL_PATTERN } from "@/config/auth";
+import { jsonError, readJsonBody, serverError } from "@/lib/apiRoute";
 import {
   clearOtpLock,
   getOtpLockState,
   recordOtpFailure,
 } from "@/lib/auth/otpLock";
-import { EMAIL_PATTERN } from "@/config/auth";
+import { createSupabaseAdmin, supabaseAdmin } from "@/lib/supabase/server";
 
+// Checks the one-time code and returns a session; repeated failures lock the address
 export async function POST(request: Request) {
+  const body = await readJsonBody(request);
+  const email = typeof body.email === "string" ? body.email.trim() : "";
+  const token = typeof body.token === "string" ? body.token.trim() : "";
+
+  if (!EMAIL_PATTERN.test(email)) {
+    return jsonError("正しいメールアドレスを入力してください。", 400);
+  }
+  if (!/^\d{8}$/.test(token)) {
+    return jsonError("8桁の認証コードを入力してください。", 400);
+  }
+
   try {
-    const body = await request.json().catch(() => ({}));
-    const email = typeof body.email === "string" ? body.email.trim() : "";
-    const token = typeof body.token === "string" ? body.token.trim() : "";
-
-    if (!EMAIL_PATTERN.test(email)) {
-      return NextResponse.json(
-        { message: "正しいメールアドレスを入力してください。" },
-        { status: 400 },
-      );
-    }
-
-    if (!/^\d{8}$/.test(token)) {
-      return NextResponse.json(
-        { message: "8桁の認証コードを入力してください。" },
-        { status: 400 },
-      );
-    }
-
     const lockState = await getOtpLockState(email);
     if (lockState.isLocked && lockState.lockedUntil) {
       return NextResponse.json(
@@ -38,8 +33,8 @@ export async function POST(request: Request) {
       );
     }
 
-    // verifyOtp はクライアントの内部セッションをユーザーに書き換えるため、
-    // シングルトンの supabaseAdmin を汚染しないよう使い捨てクライアントを使う
+    // verifyOtp switches the client's own session to the user, so a throwaway client
+    // is used to keep the shared supabaseAdmin acting as the service role
     const authClient = createSupabaseAdmin();
     const { data, error } = await authClient.auth.verifyOtp({
       email,
@@ -59,51 +54,35 @@ export async function POST(request: Request) {
           { status: 423 },
         );
       }
-
-      return NextResponse.json({ message: error.message }, { status: 400 });
+      return jsonError(
+        "認証コードが正しくないか、有効期限が切れています。",
+        400,
+      );
     }
 
     await clearOtpLock(email);
 
-    if (!data.session) {
-      return NextResponse.json(
-        { message: "セッションの取得に失敗しました。" },
-        { status: 400 },
+    const userId = data.user?.id ?? data.session?.user.id;
+    if (!data.session || !userId) {
+      return serverError(
+        "Failed to verify the one-time code",
+        new Error("verifyOtp returned no session"),
       );
     }
 
-    const userId = data.user?.id ?? data.session?.user?.id;
-    if (!userId) {
-      return NextResponse.json(
-        { message: "ユーザー情報の取得に失敗しました。" },
-        { status: 500 },
+    // Every account has a profile row; the username is chosen on the profile setup page
+    const { error: profileError } = await supabaseAdmin
+      .from("profiles")
+      .upsert(
+        { id: userId, updated_at: new Date().toISOString() },
+        { onConflict: "id" },
       );
-    }
-
-    const { error: profileError } = await supabaseAdmin.from("profiles").upsert(
-      {
-        id: userId,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "id" },
-    );
-
     if (profileError) {
-      return NextResponse.json(
-        { message: "プロフィールの作成に失敗しました。" },
-        { status: 500 },
-      );
+      return serverError("Failed to create the profile", profileError);
     }
 
     return NextResponse.json({ session: data.session });
   } catch (error) {
-    console.error("OTP Verify Error:", error);
-    return NextResponse.json(
-      {
-        message: "サーバーエラーが発生しました。",
-        error: error instanceof Error ? error.message : JSON.stringify(error),
-      },
-      { status: 500 },
-    );
+    return serverError("Failed to verify the one-time code", error);
   }
 }

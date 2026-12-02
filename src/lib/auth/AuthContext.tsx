@@ -10,7 +10,7 @@ import {
 } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { authFetch } from "@/lib/auth/authFetch";
-import { supabaseAuth } from "@/lib/supabase/client";
+import { supabase } from "@/lib/supabase/client";
 
 export type ProfileData = {
   id: string;
@@ -123,7 +123,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     // INITIAL_SESSION fires right after subscribing, so this also covers the first load
-    const { data: listener } = supabaseAuth.auth.onAuthStateChange(
+    const { data: listener } = supabase.auth.onAuthStateChange(
       (event, session) => {
         if (event === "SIGNED_OUT" || !session) {
           signOut();

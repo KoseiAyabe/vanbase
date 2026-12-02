@@ -1,103 +1,80 @@
 import { NextRequest, NextResponse } from "next/server";
 import { POST_STATUSES } from "@/config/posts";
+import {
+  getUserFromRequest,
+  isUuid,
+  jsonError,
+  readJsonBody,
+  serverError,
+  unauthorized,
+} from "@/lib/apiRoute";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
-const VALID_STATUSES: readonly string[] = POST_STATUSES;
-const UUID_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+type Params = { params: Promise<{ postId: string }> };
 
-function getAccessToken(request: Request) {
-  const header = request.headers.get("authorization");
-  if (!header) return null;
-  const [type, token] = header.split(" ");
-  if (type !== "Bearer" || !token) return null;
-  return token;
+const VALID_STATUSES: readonly unknown[] = POST_STATUSES;
+
+// Responses for a post that is missing or belongs to someone else
+function notFound() {
+  return jsonError("投稿が見つかりません。", 404);
+}
+function forbidden() {
+  return jsonError("この投稿を変更する権限がありません。", 403);
 }
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ postId: string }> },
-) {
-  const accessToken = getAccessToken(request);
-  if (!accessToken) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
-
-  const { data: authData, error: authError } =
-    await supabaseAdmin.auth.getUser(accessToken);
-  if (authError || !authData.user) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
+// A post of the signed-in user with all its details, for the edit pages.
+// postId may be the id or the slug.
+export async function GET(request: NextRequest, { params }: Params) {
+  const user = await getUserFromRequest(request);
+  if (!user) return unauthorized();
 
   const { postId } = await params;
-  const isUuid = UUID_REGEX.test(postId);
 
-  const { data: post, error: fetchError } = await supabaseAdmin
+  const { data: post, error } = await supabaseAdmin
     .from("posts")
     .select(
       "*, post_images(*), rent_details(*), job_details(*), market_details(*)",
     )
-    .eq(isUuid ? "id" : "slug", postId)
-    .single();
+    .eq(isUuid(postId) ? "id" : "slug", postId)
+    .maybeSingle();
 
-  if (fetchError || !post) {
-    return NextResponse.json({ message: "Not found" }, { status: 404 });
-  }
-
-  if (post.created_by !== authData.user.id) {
-    return NextResponse.json({ message: "Forbidden" }, { status: 403 });
-  }
+  if (error) return serverError("Failed to load the post", error);
+  if (!post) return notFound();
+  if (post.created_by !== user.id) return forbidden();
 
   return NextResponse.json(post);
 }
 
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: Promise<{ postId: string }> },
-) {
-  const accessToken = getAccessToken(request);
-  if (!accessToken) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
-
-  const { data: authData, error: authError } =
-    await supabaseAdmin.auth.getUser(accessToken);
-  if (authError || !authData.user) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
+// Changes the status of the signed-in user's post (close, unpublish, delete, reopen)
+export async function PATCH(request: NextRequest, { params }: Params) {
+  const user = await getUserFromRequest(request);
+  if (!user) return unauthorized();
 
   const { postId } = await params;
-  const body = await request.json();
-  const { status } = body;
+  if (!isUuid(postId)) return notFound();
 
-  if (!status || !VALID_STATUSES.includes(status)) {
-    return NextResponse.json({ message: "Invalid status" }, { status: 400 });
+  const { status } = await readJsonBody(request);
+  if (!VALID_STATUSES.includes(status)) {
+    return jsonError("ステータスの指定が正しくありません。", 400);
   }
-
-  const userId = authData.user.id;
 
   const { data: post, error: fetchError } = await supabaseAdmin
     .from("posts")
-    .select("id, created_by")
+    .select("created_by")
     .eq("id", postId)
-    .single();
+    .maybeSingle();
 
-  if (fetchError || !post) {
-    return NextResponse.json({ message: "Not found" }, { status: 404 });
-  }
+  if (fetchError) return serverError("Failed to load the post", fetchError);
+  if (!post) return notFound();
+  if (post.created_by !== user.id) return forbidden();
 
-  if (post.created_by !== userId) {
-    return NextResponse.json({ message: "Forbidden" }, { status: 403 });
-  }
-
-  const { error: updateError } = await supabaseAdmin
+  const { error } = await supabaseAdmin
     .from("posts")
     .update({ status })
-    .eq("id", postId);
+    .eq("id", postId)
+    .eq("created_by", user.id);
 
-  if (updateError) {
-    return NextResponse.json({ message: updateError.message }, { status: 500 });
-  }
+  if (error) return serverError("Failed to change the post status", error);
 
-  return NextResponse.json({ success: true });
+  return NextResponse.json({ status });
 }

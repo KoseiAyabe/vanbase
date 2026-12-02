@@ -1,7 +1,7 @@
 "use client";
 
 import { STORAGE_BUCKET } from "@/config/storage";
-import { supabaseAuth } from "@/lib/supabase/client";
+import { supabase } from "@/lib/supabase/client";
 
 const MAX_RETRY_ATTEMPTS = 3;
 const INITIAL_RETRY_DELAY = 1000; // 1秒
@@ -63,7 +63,7 @@ async function buildUploads(postId: string, files: File[]) {
   // セッション情報の確認
   const {
     data: { session },
-  } = await supabaseAuth.auth.getSession();
+  } = await supabase.auth.getSession();
   if (!session) {
     throw new Error(
       "ログインセッションが見つかりません。再度ログインしてください。",
@@ -77,7 +77,7 @@ async function buildUploads(postId: string, files: File[]) {
     const filePath = `posts/${postId}/${crypto.randomUUID()}.${extension}`;
 
     const { data } = await retryWithBackoff(async () => {
-      const uploadResult = await supabaseAuth.storage
+      const uploadResult = await supabase.storage
         .from(STORAGE_BUCKET)
         .upload(filePath, file, {
           contentType: file.type,

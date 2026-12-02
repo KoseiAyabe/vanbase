@@ -37,7 +37,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 ### Step 4. Architecture and conventions
 
 - [x] Add Vitest and characterization tests for pure functions (`translations`, `formatters`, `username`)
-- [ ] Fix architecture-level bugs
+- [x] Fix architecture-level bugs
   - [x] `PAGE_SIZE` is imported from a client module into server pages, which breaks pagination
   - [x] Status changes in My Posts use a stale tab value (fixed in Step 1)
   - [x] Profile updates and sign-in are not reflected in the header (make `AuthContext` the single source of truth)
@@ -46,7 +46,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
   - [x] The job detail page rounds hourly wages; keep decimals as on the cards
   - [x] Images are cropped at 3:4 but displayed at 4:3; crop at 4:3
 - [x] Centralize config and constants in `src/config/` (page size, storage bucket, post expiry days, `PostStatus` union, regexes, price stops, sort options); move the area list into `translations.ts`
-- [ ] Document one rule for Supabase access; add `getUserFromRequest()` (server) and `authFetch()` (client); unify API response shapes and error messages
+- [x] Document one rule for Supabase access; add `getUserFromRequest()` (server) and `authFetch()` (client); unify API response shapes and error messages (the forms and My Page lists switch to `authFetch()` when they are rebuilt below)
 - [ ] Share list-query building and `resolvePostedBy` across `lib/{rent,job,market}.ts`; wrap detail fetches in `cache()`; consolidate duplicated types
 - [ ] One form component per category (`RentPostForm`, `JobPostForm`, `MarketPostForm`) shared by the new and edit pages, with tested mappers and validation in `lib/`; replace `alert()`; stop sending the fields the RPCs now set (`created_by`, `status`, `expires_at`, `is_hidden`, `category`)
 - [ ] Extract `ContactSection`, `StatusBadge` and `PostedBy` from the detail pages

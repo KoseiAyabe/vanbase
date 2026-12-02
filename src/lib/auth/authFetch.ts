@@ -1,8 +1,8 @@
-import { supabaseAuth } from "@/lib/supabase/client";
+import { supabase } from "@/lib/supabase/client";
 
 /** Access token of the signed-in user, or null when nobody is signed in */
 export async function getAccessToken(): Promise<string | null> {
-  const { data } = await supabaseAuth.auth.getSession();
+  const { data } = await supabase.auth.getSession();
   return data.session?.access_token ?? null;
 }
 

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import PrimaryTabs from "@/components/PrimaryTabs";
-import { supabaseAuth } from "@/lib/supabase/client";
+import { supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { getSafeRedirectPath } from "@/lib/auth/redirect";
 import {
@@ -64,7 +64,7 @@ const LoginPage = () => {
 
   useEffect(() => {
     let isMounted = true;
-    supabaseAuth.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(({ data }) => {
       if (isMounted && data.session) {
         redirectAfterLogin();
       }
@@ -207,7 +207,7 @@ const LoginPage = () => {
       }
 
       const { access_token, refresh_token } = payload.session;
-      await supabaseAuth.auth.setSession({
+      await supabase.auth.setSession({
         access_token,
         refresh_token,
       });

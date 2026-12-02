@@ -1,4 +1,19 @@
+/**
+ * How VanBase talks to Supabase: one way for each kind of work.
+ *
+ * 1. Public reads (lists, detail pages): lib/{rent,job,market}.ts call supabaseFetch(),
+ *    which queries PostgREST with the anon key. RLS returns only public posts.
+ * 2. Creating and editing posts: the browser calls the create_* and update_* RPCs through
+ *    `supabase` with the user's session. The functions check auth.uid().
+ * 3. Anything about the signed-in user (profile, saved posts, own posts, status changes,
+ *    sign-in codes): the Route Handlers in app/api. They find the user with
+ *    getUserFromRequest() and use supabaseAdmin (lib/supabase/server.ts) with queries
+ *    limited to that user. The browser calls them with authFetch().
+ * 4. Photos: the browser uploads to Storage through `supabase`. Storage policies limit
+ *    the paths and the file types.
+ */
 import { createClient } from "@supabase/supabase-js";
+
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -11,17 +26,13 @@ if (!supabaseUrl || !supabaseAnonKey) {
 const supabaseRestUrl = `${supabaseUrl}/rest/v1`;
 const SUPABASE_ANON_KEY: string = supabaseAnonKey;
 
-// 1つのクライアントインスタンスを作成し、全ての操作で共有
-const supabaseClient = createClient(supabaseUrl, SUPABASE_ANON_KEY, {
+// The browser client: keeps the user's session and is used for auth, RPCs and Storage
+export const supabase = createClient(supabaseUrl, SUPABASE_ANON_KEY, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
   },
 });
-
-// 後方互換性のため、同じクライアントを2つの名前でエクスポート
-export const supabaseAuth = supabaseClient;
-export const supabaseStorage = supabaseClient;
 
 type QueryParams = Record<string, string | string[] | undefined>;
 

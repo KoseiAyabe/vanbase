@@ -15,7 +15,7 @@ import {
   benefitOptions,
   workTypeOptions,
 } from "@/lib/translations";
-import { supabaseAuth } from "@/lib/supabase/client";
+import { supabase } from "@/lib/supabase/client";
 import { getTodayDateString } from "@/lib/formatters";
 import { uploadPostImagesOnly } from "@/lib/postImageUploads";
 
@@ -59,7 +59,7 @@ const JobNewPostPage = () => {
 
     const {
       data: { session },
-    } = await supabaseAuth.auth.getSession();
+    } = await supabase.auth.getSession();
     const userId = session?.user?.id ?? "";
 
     const newFiles = orderedItems
@@ -67,7 +67,7 @@ const JobNewPostPage = () => {
       .map((item) => item.file);
     const imageUploads = await uploadPostImagesOnly(postId, newFiles);
 
-    const { data: createdPost, error: rpcError } = await supabaseAuth.rpc(
+    const { data: createdPost, error: rpcError } = await supabase.rpc(
       "create_job_post",
       {
         p_post: {

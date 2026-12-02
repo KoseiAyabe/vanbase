@@ -20,7 +20,7 @@ import {
   benefitOptions,
   workTypeOptions,
 } from "@/lib/translations";
-import { supabaseAuth } from "@/lib/supabase/client";
+import { supabase } from "@/lib/supabase/client";
 import { getTodayDateString } from "@/lib/formatters";
 import { uploadPostImagesOnly } from "@/lib/postImageUploads";
 
@@ -60,7 +60,7 @@ const JobEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
     const load = async () => {
       const {
         data: { session },
-      } = await supabaseAuth.auth.getSession();
+      } = await supabase.auth.getSession();
       if (!session) {
         setLoadError("ログインしてください。");
         setIsLoadingData(false);
@@ -165,7 +165,7 @@ const JobEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
       return { ...upload, sort_order: sortOrder };
     });
 
-    const { data: updatedPost, error: rpcError } = await supabaseAuth.rpc(
+    const { data: updatedPost, error: rpcError } = await supabase.rpc(
       "update_job_post",
       {
         p_post_id: postId,

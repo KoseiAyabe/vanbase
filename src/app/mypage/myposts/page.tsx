@@ -5,7 +5,7 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { MapPin, DollarSign, Clock4 } from "lucide-react";
 import { useAuthGuard } from "@/lib/auth/useAuthGuard";
-import { supabaseAuth } from "@/lib/supabase/client";
+import { supabase } from "@/lib/supabase/client";
 import ListingCard, {
   type ListingCardData,
   type StatusBadge,
@@ -177,7 +177,7 @@ const MyPostsPage = () => {
       if (changingRef.current.has(postId)) return;
       changingRef.current.add(postId);
       try {
-        const { data: sessionData } = await supabaseAuth.auth.getSession();
+        const { data: sessionData } = await supabase.auth.getSession();
         if (!sessionData.session) return;
         const res = await fetch(`/api/posts/${postId}`, {
           method: "PATCH",
@@ -214,7 +214,7 @@ const MyPostsPage = () => {
     setIsLoading(true);
 
     try {
-      const { data: sessionData } = await supabaseAuth.auth.getSession();
+      const { data: sessionData } = await supabase.auth.getSession();
       if (!sessionData.session) return;
 
       const params = new URLSearchParams({ status, limit: "10" });
