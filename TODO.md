@@ -44,7 +44,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
   - [ ] Saved state is fetched once per card; batch it per page with `/api/saved-posts/check`
   - [x] Dates render in different time zones on server and client; use `America/Vancouver`
   - [x] The job detail page rounds hourly wages; keep decimals as on the cards
-  - [ ] Images are cropped at 3:4 but displayed at 4:3; crop at 4:3
+  - [x] Images are cropped at 3:4 but displayed at 4:3; crop at 4:3
 - [x] Centralize config and constants in `src/config/` (page size, storage bucket, post expiry days, `PostStatus` union, regexes, price stops, sort options); move the area list into `translations.ts`
 - [ ] Document one rule for Supabase access; add `getUserFromRequest()` (server) and `authFetch()` (client); unify API response shapes and error messages
 - [ ] Share list-query building and `resolvePostedBy` across `lib/{rent,job,market}.ts`; wrap detail fetches in `cache()`; consolidate duplicated types

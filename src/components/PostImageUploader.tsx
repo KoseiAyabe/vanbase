@@ -24,6 +24,7 @@ import {
   MAX_IMAGE_FILE_SIZE,
   MAX_IMAGE_FILE_SIZE_MB,
   MAX_POST_IMAGES,
+  POST_IMAGE_ASPECT_RATIO,
 } from "@/config/storage";
 
 export type ExistingImageItem = {
@@ -275,7 +276,7 @@ const PostImageUploader = ({ items, onChange }: PostImageUploaderProps) => {
       {currentCropSrc && (
         <ImageCropModal
           imageSrc={currentCropSrc}
-          aspect={3 / 4}
+          aspect={POST_IMAGE_ASPECT_RATIO}
           onConfirm={handleCropConfirm}
           onCancel={handleCropCancel}
         />
