@@ -7,8 +7,8 @@ import PostFormShell, {
   type SubmitPayload,
   type NewImageItem,
 } from "@/components/PostFormShell";
-import { areaOptions } from "@/lib/mock/areas";
 import {
+  areaOptions,
   convertAreaToEnglish,
   convertMarketConditionToEnglish,
   marketConditionOptions,

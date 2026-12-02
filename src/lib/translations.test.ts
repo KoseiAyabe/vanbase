@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { areaOptions } from "@/lib/mock/areas";
 import {
+  areaOptions,
   amenityOptions,
   benefitOptions,
   convertAmenitiesToEnglish,
