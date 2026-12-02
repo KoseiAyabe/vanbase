@@ -1,0 +1,115 @@
+# VanBase TODO
+
+Roadmap to a public, portfolio-ready release, followed by the post-release backlog.
+Numbers like `(#37)` refer to items in the original improvement list.
+
+## Before public release
+
+### Step 0. Preparation
+- [x] Move the unfinished map-based area filter and draft experiments to the `wip/area-map` branch
+- [x] Create this TODO list
+
+### Step 1. Safety and build
+- [ ] Upgrade `next` to a patched 16.x and align `eslint-config-next`; resolve `npm audit` findings
+- [ ] Stop logging auth responses to the console; clean up remaining `console.*` calls
+- [ ] Validate the `next` redirect parameter on login and profile setup (same-origin paths only)
+- [ ] Show a proper error when OTP verification returns an unexpected response
+- [ ] Get `npm run lint` to zero errors and warnings
+- [ ] Remove unused code and assets (unused mock data, `authServer.ts`, unused exports, commented-out JSX, Next.js template SVGs, unused logo sample, empty folders)
+- [ ] Restrict `images.remotePatterns` to the project's own Supabase host
+- [ ] Quote search keywords correctly in PostgREST filters
+- [ ] Ignore `.claude/settings.local.json`; allow `.env.example`
+
+### Step 2. Formatting
+- [ ] Add a Prettier config (with the Tailwind plugin) and `format` / `format:check` scripts
+- [ ] Format the whole codebase in a single formatting-only commit, listed in `.git-blame-ignore-revs`
+
+### Step 3. Database in the repository
+- [ ] Export the current schema (tables, view, RPC functions, RLS and storage policies) into `supabase/migrations/`
+- [ ] Verify RLS: drafts and deleted posts are not publicly readable; RPCs use `auth.uid()` for ownership; storage paths are owner-scoped with MIME and size limits
+- [ ] Add migrations for any policy fixes
+- [ ] Add `supabase/seed.sql` (dummy data) and `.env.example`
+
+### Step 4. Architecture and conventions
+- [ ] Add Vitest and characterization tests for pure functions (`translations`, `formatters`, `username`)
+- [ ] Fix architecture-level bugs
+  - [ ] `PAGE_SIZE` is imported from a client module into server pages, which breaks pagination
+  - [ ] Status changes in My Posts use a stale tab value
+  - [ ] Profile updates and sign-in are not reflected in the header (make `AuthContext` the single source of truth)
+  - [ ] Saved state is fetched once per card; batch it per page with `/api/saved-posts/check`
+  - [ ] Dates render in different time zones on server and client; use `America/Vancouver`
+  - [ ] The job detail page rounds hourly wages; keep decimals as on the cards
+  - [ ] Images are cropped at 3:4 but displayed at 4:3; crop at 4:3
+- [ ] Centralize config and constants in `src/config/` (page size, storage bucket, post expiry days, `PostStatus` union, regexes, price stops, sort options); move the area list into `translations.ts`
+- [ ] Document one rule for Supabase access; add `getUserFromRequest()` (server) and `authFetch()` (client); unify API response shapes and error messages
+- [ ] Share list-query building and `resolvePostedBy` across `lib/{rent,job,market}.ts`; wrap detail fetches in `cache()`; consolidate duplicated types
+- [ ] One form component per category (`RentPostForm`, `JobPostForm`, `MarketPostForm`) shared by the new and edit pages, with tested mappers and validation in `lib/`; replace `alert()`
+- [ ] Extract `ContactSection`, `StatusBadge` and `PostedBy` from the detail pages
+- [ ] Rebuild the My Posts and Saved lists on shared types, existing cards and `InfiniteScrollFeed`
+- [ ] Apply conventions: UPPER_SNAKE_CASE constants, `@/` imports, Tailwind theme tokens instead of raw CSS variables and hex colors, English code comments, allow pinch-zoom, remove the no-op `revalidate`, redirect `/rent` to `/`
+
+### Step 5. Finish the visible features
+- [ ] Area filter as a checklist of the 11 areas, on mobile chips and the desktop sidebar (#17, #61)
+- [ ] "Open only" filter on mobile
+- [ ] Category-specific closed labels: rent "成約済み", job "募集終了", market "SOLD" (#22, #30, #35); keep closed posts in the saved list
+- [ ] My Page: real post and saved counts (#37); translated work types; consistent price display (rent and market without decimals, job wage with decimals)
+- [ ] Show the extra notes on job and market detail pages; show the total result count (#3)
+- [ ] Derive the post expiry text from config
+- [ ] Remove controls that do nothing yet (report button and reports page, draft button)
+
+### Step 6. Demo readiness
+- [ ] Replace listings in the demo database with original dummy data
+- [ ] Show a "portfolio demo" notice
+- [ ] Short real versions of the terms, privacy policy and community guidelines (#81, #82, #83)
+- [ ] Footer with policy links, GitHub link and copyright; remove placeholder social icons (#60)
+- [ ] Favicon from the logo, a 1200×630 OG image, and titles for the remaining pages (#1, #7)
+- [ ] `loading.tsx` and `error.tsx` (#10, #11)
+- [ ] `robots.ts` with noindex for the demo
+
+### Step 7. Documentation
+- [ ] `README.md` (English) and `README.ja.md`: overview, screenshots, tech stack, architecture, Supabase access rule, design notes, setup, data attribution
+- [ ] Update `Vanbase-architecture.mermaid` (email OTP only)
+- [ ] Add an MIT `LICENSE`
+- [ ] Update `CLAUDE.md` (Next.js 16, testing policy, Supabase access rule)
+- [ ] GitHub Actions: lint, format check, type check, tests, build
+
+### Step 8. Release
+- [ ] Merge `dev` into `main`
+- [ ] Create the public repository and connect the Vercel deployment
+- [ ] Set the repository description, topics and website
+
+## Backlog (after release)
+- Map-based area filter (`wip/area-map` branch)
+- Saving drafts from the post forms, symmetric across categories
+- Contact section layout experiment (`wip/area-map` branch)
+- Report flow (#72), contact form (#80), help / FAQ (#79)
+- Advanced filters (room type, conditions); contact message templates
+- Blog categories, tags and search (#41, #42); post preview (#76); JSON-LD and sitemap (#67, #68)
+- Stronger OTP abuse protection (per-IP limits, server-side resend cooldown, email normalization)
+- Stop sending server-owned fields (`created_by`, `status`, `expires_at`) from the client
+- Consider a Server Action for loading more list items
+- Generated Supabase types
+- Logo (#44), color system (#45), i18n (#85), analytics (#86)
+- Deferred from the original list: post expiry and bump (#5), poster profile page (#14), map view (#15), urgent badge (#29), header shadow (#47), mobile navigation (#48), verification badges (#69), NG-word filter (#70), in-app messaging (#84)
+
+## Done
+- Per-page titles and OGP tags; dynamic metadata on detail pages (#1, #7, #66; partly, see Step 6)
+- Infinite scroll with a loaded-items count (#2, #3; see Step 4 and Step 5)
+- Edit, close, unpublish and delete own posts (#4, #40)
+- 404 page (#9)
+- Price range filter, keyword search and sort
+- Room types, move-in conditions, amenities (#18, #19)
+- Work types, benefits, workplace access field (#24, #27, #28); requirements as free text (#26)
+- Item condition dropdown (#32)
+- Profile editing with avatar cropping (#38); saved posts list (#39)
+- VanBase branding in the header (#43)
+- Fixed image aspect ratio on cards (#49)
+- Detail page section layout (#58)
+- Desktop layout with a filter sidebar (#61; area filter pending)
+- Floating action button with a category menu (#65)
+- Client-side form validation (#75)
+- Multi-image uploader with drag-and-drop ordering and cropping (#77)
+- Blog with MDX articles
+
+## Won't do (for now)
+Notifications (#6), PWA (#8), viewing history (#12), related posts (#13), extra amenity checkboxes (#20), utilities breakdown (#21), job categories (#23), market categories (#31), handoff options (#33), negotiable flag (#34), free items (#36), tab styling (#46), multi-column grid (#50), card hover effects (#51), relative dates (#54), lightbox (#55), carousel dots (#56), save/share button styling (#57), tag styling (#59), rate limiting for posts (#71), onboarding (#78)
