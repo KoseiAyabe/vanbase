@@ -29,17 +29,17 @@ Numbers like `(#37)` refer to items in the original improvement list.
 
 ### Step 3. Database in the repository
 
-- [ ] Export the current schema (tables, view, RPC functions, RLS and storage policies) into `supabase/migrations/`
-- [ ] Verify RLS: drafts and deleted posts are not publicly readable; RPCs use `auth.uid()` for ownership; storage paths are owner-scoped with MIME and size limits
-- [ ] Add migrations for any policy fixes
-- [ ] Add `supabase/seed.sql` (dummy data) and `.env.example`
+- [x] Export the current schema (tables, view, RPC functions, RLS and storage policies) into `supabase/migrations/`
+- [x] Verify RLS and RPC privileges with the anon key: drafts and deleted posts are not publicly readable; the RPCs check `auth.uid()`; storage accepts only images (type and size limits) under `posts/` or the user's own avatar
+- [x] Add migrations for the fixes (post creation RPCs set the owner on the server, no direct client writes, storage limits, cleanup) and apply them to the live database
+- [x] Add `supabase/seed.sql` (dummy data, not run yet; see Manual checks) and `.env.example`
 
 ### Step 4. Architecture and conventions
 
 - [ ] Add Vitest and characterization tests for pure functions (`translations`, `formatters`, `username`)
 - [ ] Fix architecture-level bugs
   - [ ] `PAGE_SIZE` is imported from a client module into server pages, which breaks pagination
-  - [ ] Status changes in My Posts use a stale tab value
+  - [x] Status changes in My Posts use a stale tab value (fixed in Step 1)
   - [ ] Profile updates and sign-in are not reflected in the header (make `AuthContext` the single source of truth)
   - [ ] Saved state is fetched once per card; batch it per page with `/api/saved-posts/check`
   - [ ] Dates render in different time zones on server and client; use `America/Vancouver`
@@ -48,7 +48,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [ ] Centralize config and constants in `src/config/` (page size, storage bucket, post expiry days, `PostStatus` union, regexes, price stops, sort options); move the area list into `translations.ts`
 - [ ] Document one rule for Supabase access; add `getUserFromRequest()` (server) and `authFetch()` (client); unify API response shapes and error messages
 - [ ] Share list-query building and `resolvePostedBy` across `lib/{rent,job,market}.ts`; wrap detail fetches in `cache()`; consolidate duplicated types
-- [ ] One form component per category (`RentPostForm`, `JobPostForm`, `MarketPostForm`) shared by the new and edit pages, with tested mappers and validation in `lib/`; replace `alert()`
+- [ ] One form component per category (`RentPostForm`, `JobPostForm`, `MarketPostForm`) shared by the new and edit pages, with tested mappers and validation in `lib/`; replace `alert()`; stop sending the fields the RPCs now set (`created_by`, `status`, `expires_at`, `is_hidden`, `category`)
 - [ ] Extract `ContactSection`, `StatusBadge` and `PostedBy` from the detail pages
 - [ ] Rebuild the My Posts and Saved lists on shared types, existing cards and `InfiniteScrollFeed`
 - [ ] Apply conventions: UPPER_SNAKE_CASE constants, `@/` imports, Tailwind theme tokens instead of raw CSS variables and hex colors, English code comments, allow pinch-zoom, remove the no-op `revalidate`, redirect `/rent` to `/`
@@ -61,6 +61,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [ ] My Page: real post and saved counts (#37); translated work types; consistent price display (rent and market without decimals, job wage with decimals)
 - [ ] Show the extra notes on job and market detail pages; show the total result count (#3)
 - [ ] Derive the post expiry text from config
+- [ ] Check the image size after cropping (and shrink large photos) instead of rejecting originals over 2 MB, so phone photos can be uploaded
 - [ ] Remove controls that do nothing yet (report button and reports page, draft button)
 
 ### Step 6. Demo readiness
@@ -79,6 +80,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [ ] Update `Vanbase-architecture.mermaid` (email OTP only)
 - [ ] Add an MIT `LICENSE`
 - [ ] Update `AGENTS.md` (Next.js 16, testing policy, Supabase access rule)
+- [ ] Add `supabase/config.toml` (from `supabase init`) so a local setup runs the migrations and `seed.sql`
 - [ ] GitHub Actions: lint, format check, type check, tests, build
 
 ### Step 8. Release
@@ -86,6 +88,18 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [ ] Merge `dev` into `main`
 - [ ] Create the public repository and connect the Vercel deployment
 - [ ] Set the repository description, topics and website
+
+## Manual checks
+
+Checks that need a browser or a real account. They are collected here and done together in one pass before release.
+
+- [ ] Create a post with photos in each category (rent, job, market) (Step 3 changed the post creation RPCs)
+- [ ] Edit a post, reordering and removing photos (Step 3 changed the RPC privileges)
+- [ ] Change the avatar twice in a row (Step 3 added the avatar update policy)
+- [ ] Save and unsave a post; change the username (Step 3 removed the direct write policies; both go through the API)
+- [ ] Close, unpublish and delete a post in My Posts; it moves to the right tab (Step 1 fix)
+- [ ] Infinite scroll loads the next 20 posts (needs more than 20 posts: Step 6 dummy data, and the `PAGE_SIZE` fix in Step 4)
+- [ ] Local setup from the README: `supabase start` and `supabase db reset` run the migrations and `seed.sql` without errors
 
 ## Backlog (after release)
 
@@ -96,7 +110,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - Advanced filters (room type, conditions); contact message templates
 - Blog categories, tags and search (#41, #42); post preview (#76); JSON-LD and sitemap (#67, #68)
 - Stronger OTP abuse protection (per-IP limits, server-side resend cooldown, email normalization)
-- Stop sending server-owned fields (`created_by`, `status`, `expires_at`) from the client
+- Owner-scoped storage paths for post images (`posts/<user id>/<post id>/…`); remove the photos of deleted posts from storage
 - Consider a Server Action for loading more list items
 - Generated Supabase types
 - Logo (#44), color system (#45), i18n (#85), analytics (#86)
