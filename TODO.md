@@ -40,7 +40,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [ ] Fix architecture-level bugs
   - [x] `PAGE_SIZE` is imported from a client module into server pages, which breaks pagination
   - [x] Status changes in My Posts use a stale tab value (fixed in Step 1)
-  - [ ] Profile updates and sign-in are not reflected in the header (make `AuthContext` the single source of truth)
+  - [x] Profile updates and sign-in are not reflected in the header (make `AuthContext` the single source of truth)
   - [x] Saved state is fetched once per card; batch it per page with `/api/saved-posts/check`
   - [x] Dates render in different time zones on server and client; use `America/Vancouver`
   - [x] The job detail page rounds hourly wages; keep decimals as on the cards
@@ -100,7 +100,11 @@ Checks that need a browser or a real account. They are collected here and done t
 - [ ] Change the avatar twice in a row (Step 3 added the avatar update policy)
 - [ ] Save and unsave a post; change the username (Step 3 removed the direct write policies; both go through the API)
 - [ ] Close, unpublish and delete a post in My Posts; it moves to the right tab (Step 1 fix)
-- [ ] Infinite scroll loads the next 20 posts (needs more than 20 posts: Step 6 dummy data, and the `PAGE_SIZE` fix in Step 4)
+- [x] Infinite scroll loads the next 20 posts (checked in headless Chrome with the dummy data after the `PAGE_SIZE` fix)
+- [ ] Sign in: the header shows the avatar without a reload; a new account sets a username first and then returns to the page it came from (Step 4 moved this to AuthContext)
+- [ ] Change the username and avatar in Settings: the header and My Page update right away (Step 4, B3)
+- [ ] Edit a rent post: the move-in date is filled in (Step 4 date fix)
+- [ ] Add a photo to a post: the crop frame is landscape 4:3 (Step 4, B8)
 - [ ] Local setup from the README: `supabase start` and `supabase db reset` run the migrations and `seed.sql` without errors
 
 ## Backlog (after release)

@@ -52,11 +52,10 @@ const listItemClass =
 const MyPage = () => {
   const router = useRouter();
   const { isChecking } = useAuthGuard({ requireProfile: false });
-  const { email, profile, clear } = useAuth();
+  const { user, profile } = useAuth();
   const username = profile?.username ?? null;
 
   const handleLogout = async () => {
-    clear();
     await supabaseAuth.auth.signOut();
     router.push("/login");
   };
@@ -107,7 +106,7 @@ const MyPage = () => {
           <div className="mx-auto flex h-32 w-32 items-center justify-center overflow-hidden rounded-full bg-gray-200">
             {profile?.avatar_url ? (
               <Image
-                src={getAvatarUrl(profile.avatar_url)}
+                src={getAvatarUrl(profile.avatar_url, profile.updated_at)}
                 alt="アバター"
                 width={128}
                 height={128}
@@ -121,7 +120,9 @@ const MyPage = () => {
           <p className="mt-6 text-[24px] font-semibold tracking-[-0.015em] text-gray-900">
             {username || "ユーザー名未設定"}
           </p>
-          {email && <p className="mt-1 text-sm text-gray-500">{email}</p>}
+          {user?.email && (
+            <p className="mt-1 text-sm text-gray-500">{user.email}</p>
+          )}
           <div className="mt-4 flex justify-center gap-10 text-[17px] font-medium text-gray-600">
             <p>投稿数：0件</p>
             <p>保存：0件</p>

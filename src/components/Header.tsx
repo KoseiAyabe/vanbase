@@ -7,10 +7,10 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { getAvatarUrl } from "@/lib/avatarImage";
 
 const Header = () => {
-  const { email, profile } = useAuth();
-  const isAuthenticated = Boolean(email);
+  const { user, profile } = useAuth();
+  const isAuthenticated = Boolean(user);
   const avatarUrl = profile?.avatar_url
-    ? getAvatarUrl(profile.avatar_url)
+    ? getAvatarUrl(profile.avatar_url, profile.updated_at)
     : null;
 
   return (

@@ -17,8 +17,10 @@ import { AVATAR_IMAGE_TYPES } from "@/config/storage";
 const SettingsPage = () => {
   const router = useRouter();
   const { isChecking } = useAuthGuard({ requireProfile: false });
-  const { profile, fetchProfile } = useAuth();
-  const [username, setUsername] = useState(profile?.username ?? "");
+  const { profile, refreshProfile } = useAuth();
+  // null until edited, so the field follows the profile once it has loaded
+  const [usernameInput, setUsername] = useState<string | null>(null);
+  const username = usernameInput ?? profile?.username ?? "";
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -30,7 +32,7 @@ const SettingsPage = () => {
 
   // Build current avatar URL from profile
   const currentAvatarUrl = profile?.avatar_url
-    ? getAvatarUrl(profile.avatar_url)
+    ? getAvatarUrl(profile.avatar_url, profile.updated_at)
     : null;
 
   // Cleanup blob URL on unmount or when preview changes
@@ -110,7 +112,7 @@ const SettingsPage = () => {
         return;
       }
 
-      await fetchProfile();
+      await refreshProfile();
       setSelectedFile(null);
       if (previewUrl) {
         URL.revokeObjectURL(previewUrl);

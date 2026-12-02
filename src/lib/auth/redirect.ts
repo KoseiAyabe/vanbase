@@ -14,3 +14,28 @@ export function getSafeRedirectPath(value: string | null | undefined): string {
     return DEFAULT_REDIRECT_PATH;
   }
 }
+
+type GuardState = {
+  isLoading: boolean;
+  signedIn: boolean;
+  hasUsername: boolean;
+  requireProfile: boolean;
+};
+
+/**
+ * Where a page behind useAuthGuard should send the user, or null to let them stay.
+ * Both destinations bring the user back to currentPath afterwards.
+ */
+export function getGuardRedirect(
+  state: GuardState,
+  currentPath: string,
+): string | null {
+  if (state.isLoading) return null;
+
+  const next = encodeURIComponent(currentPath);
+  if (!state.signedIn) return `/login?next=${next}&notice=login_required`;
+  if (state.requireProfile && !state.hasUsername) {
+    return `/mypage/profile?next=${next}`;
+  }
+  return null;
+}

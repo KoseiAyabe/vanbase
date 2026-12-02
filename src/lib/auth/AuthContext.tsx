@@ -9,126 +9,143 @@ import {
   useState,
 } from "react";
 import type { Session } from "@supabase/supabase-js";
+import { authFetch } from "@/lib/auth/authFetch";
 import { supabaseAuth } from "@/lib/supabase/client";
-import type { ProfileData } from "@/lib/auth/useAuthGuard";
+
+export type ProfileData = {
+  id: string;
+  username: string | null;
+  avatar_url: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AuthUser = {
+  id: string;
+  email: string | null;
+};
 
 type AuthState = {
-  email: string | null;
+  // Signed-in user from the Supabase session, or null when signed out
+  user: AuthUser | null;
+  // Profile row of the user; null when signed out or before the first profile is saved
   profile: ProfileData | null;
+  // True until the session (and, when signed in, the profile) has been loaded once
   isLoading: boolean;
-  setProfile: (profile: ProfileData | null) => void;
-  fetchProfile: () => Promise<void>;
-  clear: () => void;
+  // Loads the profile from the server; call it after the profile changes
+  refreshProfile: () => Promise<ProfileData | null>;
 };
 
 const AuthContext = createContext<AuthState>({
-  email: null,
+  user: null,
   profile: null,
   isLoading: true,
-  setProfile: () => {},
-  fetchProfile: async () => {},
-  clear: () => {},
+  refreshProfile: async () => null,
 });
 
-const SESSION_PROFILE_KEY = "vanbase_profile";
+// The profile of the last signed-in user is kept for the tab, so the header can show
+// the avatar right away on a full page load while the fresh profile is fetched
+const PROFILE_CACHE_KEY = "vanbase_profile";
 
-function loadCachedProfile(): ProfileData | null {
-  if (typeof window === "undefined") return null;
+function readCachedProfile(userId: string): ProfileData | null {
   try {
-    const raw = sessionStorage.getItem(SESSION_PROFILE_KEY);
-    return raw ? (JSON.parse(raw) as ProfileData) : null;
+    const raw = sessionStorage.getItem(PROFILE_CACHE_KEY);
+    const cached = raw ? (JSON.parse(raw) as ProfileData) : null;
+    return cached?.id === userId ? cached : null;
   } catch {
     return null;
   }
 }
 
-function saveCachedProfile(profile: ProfileData | null) {
-  if (typeof window === "undefined") return;
+function writeCachedProfile(profile: ProfileData | null) {
   try {
     if (profile) {
-      sessionStorage.setItem(SESSION_PROFILE_KEY, JSON.stringify(profile));
+      sessionStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(profile));
     } else {
-      sessionStorage.removeItem(SESSION_PROFILE_KEY);
+      sessionStorage.removeItem(PROFILE_CACHE_KEY);
     }
   } catch {
-    // sessionStorage may be unavailable
+    // sessionStorage can be unavailable (private mode, blocked storage)
   }
 }
 
+/** Fetch the profile of the signed-in user; throws when the request fails */
+async function fetchMyProfile(): Promise<ProfileData | null> {
+  const res = await authFetch("/api/profile/me");
+  if (!res) return null;
+  if (!res.ok) throw new Error(`Failed to load the profile (${res.status})`);
+  const payload: { profile: ProfileData | null } = await res.json();
+  return payload.profile;
+}
+
+function toAuthUser(session: Session | null): AuthUser | null {
+  return session
+    ? { id: session.user.id, email: session.user.email ?? null }
+    : null;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [email, setEmail] = useState<string | null>(null);
-  const [profile, setProfileState] = useState<ProfileData | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [profile, setProfile] = useState<ProfileData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const setProfile = useCallback((p: ProfileData | null) => {
-    setProfileState(p);
-    saveCachedProfile(p);
+  const refreshProfile = useCallback(async () => {
+    const fresh = await fetchMyProfile();
+    setProfile(fresh);
+    writeCachedProfile(fresh);
+    return fresh;
   }, []);
 
-  const loadProfile = useCallback(
-    async (session: Session | null) => {
-      if (!session) {
-        setEmail(null);
-        setProfile(null);
-        setIsLoading(false);
-        return;
-      }
-
-      setEmail(session.user?.email ?? null);
-
-      // Use cached profile if available to avoid an API call
-      const cached = loadCachedProfile();
-      if (cached) {
-        setProfileState(cached);
-        setIsLoading(false);
-        return;
-      }
-
-      const res = await fetch("/api/profile/me", {
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      });
-      if (res.ok) {
-        const payload = await res.json();
-        setProfile(payload?.profile ?? null);
-      }
-      setIsLoading(false);
-    },
-    [setProfile],
-  );
-
-  const fetchProfile = useCallback(async () => {
-    const { data } = await supabaseAuth.auth.getSession();
-    await loadProfile(data.session);
-  }, [loadProfile]);
-
-  const clear = useCallback(() => {
-    setEmail(null);
-    setProfile(null);
-  }, [setProfile]);
-
   useEffect(() => {
+    const signIn = async (session: Session) => {
+      setUser(toAuthUser(session));
+
+      const cached = readCachedProfile(session.user.id);
+      if (cached) {
+        setProfile(cached);
+        setIsLoading(false);
+      }
+
+      try {
+        await refreshProfile();
+      } catch {
+        // Keep the cached profile; pages that need it fetch it again
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    const signOut = () => {
+      setUser(null);
+      setProfile(null);
+      writeCachedProfile(null);
+      setIsLoading(false);
+    };
+
     // INITIAL_SESSION fires right after subscribing, so this also covers the first load
     const { data: listener } = supabaseAuth.auth.onAuthStateChange(
       (event, session) => {
-        if (event === "SIGNED_OUT") {
-          clear();
+        if (event === "SIGNED_OUT" || !session) {
+          signOut();
           return;
         }
         if (event === "INITIAL_SESSION" || event === "SIGNED_IN") {
           // Deferred: supabase-js advises against awaiting work inside this callback
-          setTimeout(() => void loadProfile(session), 0);
+          setTimeout(() => void signIn(session), 0);
+          return;
         }
+        if (event === "USER_UPDATED") setUser(toAuthUser(session));
       },
     );
 
     return () => {
       listener.subscription.unsubscribe();
     };
-  }, [loadProfile, clear]);
+  }, [refreshProfile]);
 
   const value = useMemo(
-    () => ({ email, profile, isLoading, setProfile, fetchProfile, clear }),
-    [email, profile, isLoading, setProfile, fetchProfile, clear],
+    () => ({ user, profile, isLoading, refreshProfile }),
+    [user, profile, isLoading, refreshProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

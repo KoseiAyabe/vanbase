@@ -26,7 +26,7 @@ const formatRemaining = (seconds: number) => {
 const LoginPage = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { setProfile } = useAuth();
+  const { refreshProfile } = useAuth();
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [step, setStep] = useState<"email" | "otp">("email");
@@ -45,46 +45,28 @@ const LoginPage = () => {
 
   const nextDestination = getSafeRedirectPath(searchParams?.get("next"));
 
-  const redirectAfterLogin = useCallback(
-    async (accessToken: string) => {
-      const response = await fetch("/api/profile/me", {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
+  // New users pick a username first, then continue to the page they came from
+  const redirectAfterLogin = useCallback(async () => {
+    let profile;
+    try {
+      profile = await refreshProfile();
+    } catch {
+      setError("ログイン情報の取得に失敗しました。");
+      return;
+    }
 
-      if (!response.ok) {
-        if (response.status === 401) {
-          setError("ログイン情報の取得に失敗しました。");
-          return;
-        }
-        router.replace(
-          `/mypage/profile?next=${encodeURIComponent(nextDestination)}`,
-        );
-        return;
-      }
-
-      const payload = await response.json();
-      const profile = payload?.profile ?? null;
-
-      if (!profile?.username) {
-        router.replace(
-          `/mypage/profile?next=${encodeURIComponent(nextDestination)}`,
-        );
-        return;
-      }
-
-      setProfile(profile);
-      router.replace(nextDestination);
-    },
-    [nextDestination, router, setProfile],
-  );
+    router.replace(
+      profile?.username
+        ? nextDestination
+        : `/mypage/profile?next=${encodeURIComponent(nextDestination)}`,
+    );
+  }, [nextDestination, refreshProfile, router]);
 
   useEffect(() => {
     let isMounted = true;
     supabaseAuth.auth.getSession().then(({ data }) => {
       if (isMounted && data.session) {
-        redirectAfterLogin(data.session.access_token);
+        redirectAfterLogin();
       }
     });
 
@@ -230,7 +212,7 @@ const LoginPage = () => {
         refresh_token,
       });
 
-      await redirectAfterLogin(access_token);
+      await redirectAfterLogin();
     } catch {
       setError("ネットワークエラーが発生しました。");
     } finally {
