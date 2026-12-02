@@ -102,7 +102,16 @@ const PriceRangeFilter = ({
 
     router.push(`?${params.toString()}`);
     setOpen(false);
-  }, [minIdx, maxIdx, stops, lastIdx, openEndedMin, openEndedMax, searchParams, router]);
+  }, [
+    minIdx,
+    maxIdx,
+    stops,
+    lastIdx,
+    openEndedMin,
+    openEndedMax,
+    searchParams,
+    router,
+  ]);
 
   const reset = useCallback(() => {
     const params = new URLSearchParams(searchParams?.toString() ?? "");
@@ -114,7 +123,10 @@ const PriceRangeFilter = ({
 
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node)
+      ) {
         setOpen(false);
       }
     };
@@ -132,7 +144,10 @@ const PriceRangeFilter = ({
 
     const resolve = (ev: PointerEvent) => {
       const rect = track.getBoundingClientRect();
-      const ratio = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
+      const ratio = Math.min(
+        1,
+        Math.max(0, (ev.clientX - rect.left) / rect.width),
+      );
       return Math.round(ratio * lastIdx);
     };
 
@@ -173,7 +188,7 @@ const PriceRangeFilter = ({
           <span>{fmt(maxIdx)}</span>
         </div>
         <div ref={trackRef} className="relative h-6 touch-none select-none">
-          <div className="absolute left-0 right-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-gray-200" />
+          <div className="absolute top-1/2 right-0 left-0 h-1.5 -translate-y-1/2 rounded-full bg-gray-200" />
           <div
             className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[var(--accent-strong)]"
             style={{ left: `${minPct}%`, right: `${100 - maxPct}%` }}
@@ -230,11 +245,13 @@ const PriceRangeFilter = ({
         }`}
       >
         <span className="truncate">{chipLabel}</span>
-        <ChevronDown className={`h-4 w-4 shrink-0 transition ${open ? "rotate-180" : ""}`} />
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 transition ${open ? "rotate-180" : ""}`}
+        />
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full z-50 mt-2 w-80 rounded-xl border border-gray-200 bg-white p-4 shadow-lg">
+        <div className="absolute top-full left-0 z-50 mt-2 w-80 rounded-xl border border-gray-200 bg-white p-4 shadow-lg">
           <div className="space-y-4">
             <div className="flex items-center justify-between text-sm font-semibold text-gray-900">
               <span>{fmt(minIdx)}</span>
@@ -242,7 +259,7 @@ const PriceRangeFilter = ({
               <span>{fmt(maxIdx)}</span>
             </div>
             <div ref={trackRef} className="relative h-6 touch-none select-none">
-              <div className="absolute left-0 right-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-gray-200" />
+              <div className="absolute top-1/2 right-0 left-0 h-1.5 -translate-y-1/2 rounded-full bg-gray-200" />
               <div
                 className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[var(--accent-strong)]"
                 style={{ left: `${minPct}%`, right: `${100 - maxPct}%` }}

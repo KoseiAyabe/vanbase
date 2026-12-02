@@ -24,7 +24,8 @@ export type StatusBadge = {
 
 export function getStatusBadge(status: string): StatusBadge | undefined {
   if (status === "open") return { label: "募集中", color: "bg-red-500/80" };
-  if (status === "closed") return { label: "募集終了", color: "bg-slate-500/80" };
+  if (status === "closed")
+    return { label: "募集終了", color: "bg-slate-500/80" };
   return undefined;
 }
 
@@ -50,7 +51,8 @@ const ListingCard = <T extends ListingCardData>({
   onSaveChange,
 }: Props<T>) => {
   const [copied, setCopied] = useState(false);
-  const { title, area, description, imageUrl, slug, postedAt, subtitle } = listing;
+  const { title, area, description, imageUrl, slug, postedAt, subtitle } =
+    listing;
   const { isSaved, toggle: toggleSave } = useSavePost(listing.id, defaultSaved);
 
   const handleShare = async () => {
@@ -93,7 +95,7 @@ const ListingCard = <T extends ListingCardData>({
           />
           {statusBadge && (
             <span
-              className={`absolute left-3 top-3 rounded-full px-4.5 py-1.5 text-sm font-semibold text-white ${statusBadge.color}`}
+              className={`absolute top-3 left-3 rounded-full px-4.5 py-1.5 text-sm font-semibold text-white ${statusBadge.color}`}
             >
               {statusBadge.label}
             </span>
@@ -102,10 +104,12 @@ const ListingCard = <T extends ListingCardData>({
       </Link>
       <div className="flex flex-col gap-3 px-5 py-5">
         <Link href={`/${basePath}/${slug}`} className="block">
-          <h2 className="text-lg font-semibold leading-6 text-gray-900">
+          <h2 className="text-lg leading-6 font-semibold text-gray-900">
             {title}
           </h2>
-          {subtitle && <p className="text-sm font-medium text-gray-500">{subtitle}</p>}
+          {subtitle && (
+            <p className="text-sm font-medium text-gray-500">{subtitle}</p>
+          )}
         </Link>
 
         {renderMetadata ? (
@@ -124,7 +128,7 @@ const ListingCard = <T extends ListingCardData>({
         {renderDescription ? (
           renderDescription(listing)
         ) : (
-          <p className="text-sm leading-6 text-gray-700 line-clamp-2">
+          <p className="line-clamp-2 text-sm leading-6 text-gray-700">
             {description}
           </p>
         )}
@@ -136,11 +140,11 @@ const ListingCard = <T extends ListingCardData>({
               type="button"
               onClick={handleShare}
               aria-label="共有する"
-              className="relative flex h-9 w-9 items-center justify-center rounded-full transition hover:text-[var(--accent-strong)] text-gray-400"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition hover:text-[var(--accent-strong)]"
             >
               <Share2 className="h-5 w-5" />
               {copied && (
-                <div className="absolute bottom-full mb-2 whitespace-nowrap rounded-lg bg-gray-900 px-3 py-2 text-xs font-semibold text-white">
+                <div className="absolute bottom-full mb-2 rounded-lg bg-gray-900 px-3 py-2 text-xs font-semibold whitespace-nowrap text-white">
                   URLをコピーしました
                 </div>
               )}
@@ -159,15 +163,16 @@ const ListingCard = <T extends ListingCardData>({
                   isSaved ? "text-[var(--accent-strong)]" : "text-gray-400"
                 }`}
               >
-                <Bookmark className="h-5 w-5" fill={isSaved ? "currentColor" : "none"} />
+                <Bookmark
+                  className="h-5 w-5"
+                  fill={isSaved ? "currentColor" : "none"}
+                />
               </button>
             )}
           </div>
         </div>
         {renderActions && (
-          <div className="border-t border-gray-100 pt-3">
-            {renderActions()}
-          </div>
+          <div className="border-t border-gray-100 pt-3">{renderActions()}</div>
         )}
       </div>
     </article>

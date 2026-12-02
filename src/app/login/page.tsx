@@ -162,7 +162,9 @@ const LoginPage = () => {
       setStep("otp");
       setCooldownUntil(sentAt + OTP_RESEND_COOLDOWN_SECONDS * 1000);
       setNow(sentAt);
-      setNotice(`認証コードを送信しました（有効期限${OTP_EXPIRES_MINUTES}分）。`);
+      setNotice(
+        `認証コードを送信しました（有効期限${OTP_EXPIRES_MINUTES}分）。`,
+      );
     } catch {
       setError("ネットワークエラーが発生しました。");
     } finally {
@@ -317,9 +319,7 @@ const LoginPage = () => {
           {notice ? (
             <p className="mt-4 text-sm text-green-600">{notice}</p>
           ) : null}
-          {error ? (
-            <p className="mt-4 text-sm text-red-600">{error}</p>
-          ) : null}
+          {error ? <p className="mt-4 text-sm text-red-600">{error}</p> : null}
           {lockRemaining > 0 ? (
             <p className="mt-2 text-xs text-red-500">
               ロック中です。{formatRemaining(lockRemaining)}

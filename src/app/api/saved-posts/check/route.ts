@@ -25,7 +25,10 @@ export async function POST(request: NextRequest) {
   const postIds: string[] = body.postIds;
 
   if (!Array.isArray(postIds)) {
-    return NextResponse.json({ message: "postIds must be an array" }, { status: 400 });
+    return NextResponse.json(
+      { message: "postIds must be an array" },
+      { status: 400 },
+    );
   }
 
   const { data, error } = await supabaseAdmin

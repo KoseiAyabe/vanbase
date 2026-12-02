@@ -19,7 +19,9 @@ const GuidelinesPage = () => {
             <ArrowLeft className="h-5 w-5" />
             <span className="text-sm font-medium">戻る</span>
           </button>
-          <p className="text-base font-semibold text-gray-900">コミュニティガイドライン</p>
+          <p className="text-base font-semibold text-gray-900">
+            コミュニティガイドライン
+          </p>
           <div className="w-16" />
         </div>
       </header>

@@ -19,7 +19,11 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-noto-sans-jp), system-ui, -apple-system, sans-serif;
+  font-family:
+    var(--font-noto-sans-jp),
+    system-ui,
+    -apple-system,
+    sans-serif;
 }
 
 .line-clamp-2 {

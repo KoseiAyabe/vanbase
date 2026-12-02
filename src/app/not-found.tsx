@@ -8,7 +8,7 @@ export default function NotFound() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#f5f6f8] px-6 text-gray-900">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-sm ring-1 ring-black/5 text-center">
+      <div className="w-full max-w-sm rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-black/5">
         <p className="text-6xl font-bold text-[var(--accent-strong)]">404</p>
         <p className="mt-3 text-lg font-semibold text-gray-800">
           ページが見つかりません

@@ -33,7 +33,7 @@ async function retryWithBackoff<T>(
       return await fn();
     } catch (error) {
       lastError = error as Error;
-      
+
       if (attempt < maxAttempts - 1) {
         const delay = initialDelay * Math.pow(2, attempt);
         await sleep(delay);
@@ -61,9 +61,13 @@ async function buildUploads(postId: string, files: File[]) {
   }
 
   // セッション情報の確認
-  const { data: { session } } = await supabaseAuth.auth.getSession();
+  const {
+    data: { session },
+  } = await supabaseAuth.auth.getSession();
   if (!session) {
-    throw new Error("ログインセッションが見つかりません。再度ログインしてください。");
+    throw new Error(
+      "ログインセッションが見つかりません。再度ログインしてください。",
+    );
   }
 
   const uploads: UploadResult[] = [];

@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
 const VALID_STATUSES = ["open", "closed", "draft", "deleted"];
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function getAccessToken(request: Request) {
   const header = request.headers.get("authorization");
@@ -32,7 +33,9 @@ export async function GET(
 
   const { data: post, error: fetchError } = await supabaseAdmin
     .from("posts")
-    .select("*, post_images(*), rent_details(*), job_details(*), market_details(*)")
+    .select(
+      "*, post_images(*), rent_details(*), job_details(*), market_details(*)",
+    )
     .eq(isUuid ? "id" : "slug", postId)
     .single();
 

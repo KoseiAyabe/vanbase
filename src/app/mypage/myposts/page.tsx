@@ -6,7 +6,10 @@ import Link from "next/link";
 import { MapPin, DollarSign, Clock4 } from "lucide-react";
 import { useAuthGuard } from "@/lib/auth/useAuthGuard";
 import { supabaseAuth } from "@/lib/supabase/client";
-import ListingCard, { type ListingCardData, type StatusBadge } from "@/components/ListingCard";
+import ListingCard, {
+  type ListingCardData,
+  type StatusBadge,
+} from "@/components/ListingCard";
 import { getListingImage } from "@/lib/postImages";
 import { convertAreaToJapanese } from "@/lib/translations";
 import { formatDateTime } from "@/lib/formatters";
@@ -37,9 +40,21 @@ type Tab = {
 };
 
 const TABS: Tab[] = [
-  { key: "public", label: "公開中", badge: { label: "公開中", color: "bg-green-600/80" } },
-  { key: "draft", label: "下書き", badge: { label: "下書き", color: "bg-yellow-500/80" } },
-  { key: "deleted", label: "削除済み", badge: { label: "削除済み", color: "bg-red-600/80" } },
+  {
+    key: "public",
+    label: "公開中",
+    badge: { label: "公開中", color: "bg-green-600/80" },
+  },
+  {
+    key: "draft",
+    label: "下書き",
+    badge: { label: "下書き", color: "bg-yellow-500/80" },
+  },
+  {
+    key: "deleted",
+    label: "削除済み",
+    badge: { label: "削除済み", color: "bg-red-600/80" },
+  },
 ];
 
 const STATUS_BADGE: Record<string, StatusBadge> = {
@@ -51,7 +66,9 @@ const STATUS_BADGE: Record<string, StatusBadge> = {
 
 function toListingCardData(post: PostRecord): ListingCardData {
   const imageUrl = getListingImage({
-    post_images: post.post_images as Parameters<typeof getListingImage>[0]["post_images"],
+    post_images: post.post_images as Parameters<
+      typeof getListingImage
+    >[0]["post_images"],
   });
 
   return {
@@ -91,11 +108,15 @@ function renderMetadataByCategory(listing: ExtendedCardData): ReactNode {
           </div>
           <div className="flex items-center gap-1.5 text-lg">
             <DollarSign className="h-5 w-5 text-gray-400" />
-            <span>{typeof listing.money === "number" ? listing.money.toFixed(1) : listing.money}</span>
+            <span>
+              {typeof listing.money === "number"
+                ? listing.money.toFixed(1)
+                : listing.money}
+            </span>
           </div>
         </div>
         {listing.workHours && (
-          <div className="flex items-center gap-1.5 text-[13px] font-medium text-gray-700 text-lg">
+          <div className="flex items-center gap-1.5 text-lg text-[13px] font-medium text-gray-700">
             <Clock4 className="h-5 w-5 text-gray-400" />
             <span>{listing.workHours}</span>
           </div>
@@ -151,79 +172,81 @@ const MyPostsPage = () => {
   const isFetchingRef = useRef(false);
   const changingRef = useRef<Set<string>>(new Set());
 
-  const changeStatus = useCallback(async (postId: string, newStatus: string) => {
-    if (changingRef.current.has(postId)) return;
-    changingRef.current.add(postId);
-    try {
-      const { data: sessionData } = await supabaseAuth.auth.getSession();
-      if (!sessionData.session) return;
-      const res = await fetch(`/api/posts/${postId}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionData.session.access_token}`,
-        },
-        body: JSON.stringify({ status: newStatus }),
-      });
-      if (res.ok) {
-        const staysInTab =
-          activeTab === "public" &&
-          (newStatus === "open" || newStatus === "closed");
-        if (staysInTab) {
-          setPosts((prev) =>
-            prev.map((p) => (p.id === postId ? { ...p, status: newStatus } : p)),
-          );
-        } else {
-          setPosts((prev) => prev.filter((p) => p.id !== postId));
-        }
-      }
-    } finally {
-      changingRef.current.delete(postId);
-    }
-  }, [activeTab]);
-
-  const fetchPosts = useCallback(
-    async (status: string, cursor?: Cursor) => {
-      if (isFetchingRef.current) return;
-      isFetchingRef.current = true;
-      setIsLoading(true);
-
+  const changeStatus = useCallback(
+    async (postId: string, newStatus: string) => {
+      if (changingRef.current.has(postId)) return;
+      changingRef.current.add(postId);
       try {
         const { data: sessionData } = await supabaseAuth.auth.getSession();
         if (!sessionData.session) return;
-
-        const params = new URLSearchParams({ status, limit: "10" });
-        if (cursor) {
-          params.set("cursor_updated_at", cursor.updated_at);
-          params.set("cursor_id", cursor.id);
-        }
-
-        const res = await fetch(`/api/posts/my?${params.toString()}`, {
+        const res = await fetch(`/api/posts/${postId}`, {
+          method: "PATCH",
           headers: {
+            "Content-Type": "application/json",
             Authorization: `Bearer ${sessionData.session.access_token}`,
           },
+          body: JSON.stringify({ status: newStatus }),
         });
-
-        if (!res.ok) return;
-
-        const json = await res.json();
-        const newPosts: PostRecord[] = json.posts;
-        const newCursor: Cursor = json.nextCursor;
-
-        if (cursor) {
-          setPosts((prev) => [...prev, ...newPosts]);
-        } else {
-          setPosts(newPosts);
+        if (res.ok) {
+          const staysInTab =
+            activeTab === "public" &&
+            (newStatus === "open" || newStatus === "closed");
+          if (staysInTab) {
+            setPosts((prev) =>
+              prev.map((p) =>
+                p.id === postId ? { ...p, status: newStatus } : p,
+              ),
+            );
+          } else {
+            setPosts((prev) => prev.filter((p) => p.id !== postId));
+          }
         }
-        setNextCursor(newCursor);
-        setHasMore(newCursor !== null);
       } finally {
-        setIsLoading(false);
-        isFetchingRef.current = false;
+        changingRef.current.delete(postId);
       }
     },
-    [],
+    [activeTab],
   );
+
+  const fetchPosts = useCallback(async (status: string, cursor?: Cursor) => {
+    if (isFetchingRef.current) return;
+    isFetchingRef.current = true;
+    setIsLoading(true);
+
+    try {
+      const { data: sessionData } = await supabaseAuth.auth.getSession();
+      if (!sessionData.session) return;
+
+      const params = new URLSearchParams({ status, limit: "10" });
+      if (cursor) {
+        params.set("cursor_updated_at", cursor.updated_at);
+        params.set("cursor_id", cursor.id);
+      }
+
+      const res = await fetch(`/api/posts/my?${params.toString()}`, {
+        headers: {
+          Authorization: `Bearer ${sessionData.session.access_token}`,
+        },
+      });
+
+      if (!res.ok) return;
+
+      const json = await res.json();
+      const newPosts: PostRecord[] = json.posts;
+      const newCursor: Cursor = json.nextCursor;
+
+      if (cursor) {
+        setPosts((prev) => [...prev, ...newPosts]);
+      } else {
+        setPosts(newPosts);
+      }
+      setNextCursor(newCursor);
+      setHasMore(newCursor !== null);
+    } finally {
+      setIsLoading(false);
+      isFetchingRef.current = false;
+    }
+  }, []);
 
   const handleTabChange = (tabKey: string) => {
     if (tabKey === activeTab) return;
@@ -321,9 +344,11 @@ const MyPostsPage = () => {
           <div className="flex flex-col gap-0">
             {posts.map((post) => {
               const extendedData = toExtendedCardData(post);
-              const basePath = CATEGORY_BASE_PATH[post.category] ?? post.category;
+              const basePath =
+                CATEGORY_BASE_PATH[post.category] ?? post.category;
 
-              const btnBase = "flex-1 rounded-lg py-2 text-xs font-semibold text-center transition";
+              const btnBase =
+                "flex-1 rounded-lg py-2 text-xs font-semibold text-center transition";
               const blueBtn = `${btnBase} bg-blue-500 text-white hover:bg-blue-50 hover:text-blue-600`;
               const greenBtn = `${btnBase} bg-green-600/80 text-white hover:bg-green-50 hover:text-green-700`;
               const yellowBtn = `${btnBase} bg-yellow-500/80 text-white hover:bg-yellow-50 hover:text-yellow-700`;
@@ -331,7 +356,10 @@ const MyPostsPage = () => {
 
               const renderActions = () => (
                 <div className="flex gap-2">
-                  <Link href={`/${basePath}/${post.slug}/edit`} className={blueBtn}>
+                  <Link
+                    href={`/${basePath}/${post.slug}/edit`}
+                    className={blueBtn}
+                  >
                     編集
                   </Link>
                   {activeTab === "public" && post.status === "open" && (
@@ -339,7 +367,8 @@ const MyPostsPage = () => {
                       <button
                         type="button"
                         onClick={() => {
-                          if (window.confirm("この投稿を成約済みにしますか？")) changeStatus(post.id, "closed");
+                          if (window.confirm("この投稿を成約済みにしますか？"))
+                            changeStatus(post.id, "closed");
                         }}
                         className={`${btnBase} bg-slate-500/80 text-white hover:bg-slate-50 hover:text-slate-600`}
                       >
@@ -348,7 +377,8 @@ const MyPostsPage = () => {
                       <button
                         type="button"
                         onClick={() => {
-                          if (window.confirm("この投稿を下書きに戻しますか？")) changeStatus(post.id, "draft");
+                          if (window.confirm("この投稿を下書きに戻しますか？"))
+                            changeStatus(post.id, "draft");
                         }}
                         className={yellowBtn}
                       >
@@ -357,7 +387,8 @@ const MyPostsPage = () => {
                       <button
                         type="button"
                         onClick={() => {
-                          if (window.confirm("この投稿を削除しますか？")) changeStatus(post.id, "deleted");
+                          if (window.confirm("この投稿を削除しますか？"))
+                            changeStatus(post.id, "deleted");
                         }}
                         className={redBtn}
                       >
@@ -367,13 +398,18 @@ const MyPostsPage = () => {
                   )}
                   {activeTab === "public" && post.status === "closed" && (
                     <>
-                      <button type="button" onClick={() => changeStatus(post.id, "open")} className={greenBtn}>
+                      <button
+                        type="button"
+                        onClick={() => changeStatus(post.id, "open")}
+                        className={greenBtn}
+                      >
                         募集再開
                       </button>
                       <button
                         type="button"
                         onClick={() => {
-                          if (window.confirm("この投稿を削除しますか？")) changeStatus(post.id, "deleted");
+                          if (window.confirm("この投稿を削除しますか？"))
+                            changeStatus(post.id, "deleted");
                         }}
                         className={redBtn}
                       >
@@ -383,13 +419,18 @@ const MyPostsPage = () => {
                   )}
                   {activeTab === "draft" && (
                     <>
-                      <button type="button" onClick={() => changeStatus(post.id, "open")} className={greenBtn}>
+                      <button
+                        type="button"
+                        onClick={() => changeStatus(post.id, "open")}
+                        className={greenBtn}
+                      >
                         公開
                       </button>
                       <button
                         type="button"
                         onClick={() => {
-                          if (window.confirm("この投稿を削除しますか？")) changeStatus(post.id, "deleted");
+                          if (window.confirm("この投稿を削除しますか？"))
+                            changeStatus(post.id, "deleted");
                         }}
                         className={redBtn}
                       >
@@ -399,13 +440,18 @@ const MyPostsPage = () => {
                   )}
                   {activeTab === "deleted" && (
                     <>
-                      <button type="button" onClick={() => changeStatus(post.id, "open")} className={greenBtn}>
+                      <button
+                        type="button"
+                        onClick={() => changeStatus(post.id, "open")}
+                        className={greenBtn}
+                      >
                         公開
                       </button>
                       <button
                         type="button"
                         onClick={() => {
-                          if (window.confirm("この投稿を下書きに戻しますか？")) changeStatus(post.id, "draft");
+                          if (window.confirm("この投稿を下書きに戻しますか？"))
+                            changeStatus(post.id, "draft");
                         }}
                         className={yellowBtn}
                       >

@@ -44,7 +44,9 @@ type ExtendedCardData = ListingCardData & {
 
 function toExtendedCardData(post: PostRecord): ExtendedCardData {
   const imageUrl = getListingImage({
-    post_images: post.post_images as Parameters<typeof getListingImage>[0]["post_images"],
+    post_images: post.post_images as Parameters<
+      typeof getListingImage
+    >[0]["post_images"],
   });
 
   return {
@@ -73,11 +75,15 @@ function renderMetadataByCategory(listing: ExtendedCardData): ReactNode {
           </div>
           <div className="flex items-center gap-1.5 text-lg">
             <DollarSign className="h-5 w-5 text-gray-400" />
-            <span>{typeof listing.money === "number" ? listing.money.toFixed(1) : listing.money}</span>
+            <span>
+              {typeof listing.money === "number"
+                ? listing.money.toFixed(1)
+                : listing.money}
+            </span>
           </div>
         </div>
         {listing.workHours && (
-          <div className="flex items-center gap-1.5 text-[13px] font-medium text-gray-700 text-lg">
+          <div className="flex items-center gap-1.5 text-lg text-[13px] font-medium text-gray-700">
             <Clock4 className="h-5 w-5 text-gray-400" />
             <span>{listing.workHours}</span>
           </div>
@@ -235,7 +241,8 @@ const SavedPostsPage = () => {
           <div className="flex flex-col gap-0">
             {posts.map((post) => {
               const extendedData = toExtendedCardData(post);
-              const basePath = CATEGORY_BASE_PATH[post.category] ?? post.category;
+              const basePath =
+                CATEGORY_BASE_PATH[post.category] ?? post.category;
 
               return (
                 <ListingCard

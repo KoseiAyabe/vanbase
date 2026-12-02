@@ -47,7 +47,10 @@ const SortFilter = ({ variant = "chip", className }: Props) => {
 
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node)
+      ) {
         setOpen(false);
       }
     };
@@ -59,7 +62,10 @@ const SortFilter = ({ variant = "chip", className }: Props) => {
     return (
       <div className="space-y-2">
         {SORT_OPTIONS.map((option) => (
-          <label key={option.value} className="flex cursor-pointer items-center gap-3">
+          <label
+            key={option.value}
+            className="flex cursor-pointer items-center gap-3"
+          >
             <input
               type="radio"
               name="sort"
@@ -94,12 +100,16 @@ const SortFilter = ({ variant = "chip", className }: Props) => {
             : "bg-[var(--accent-soft)] text-[var(--accent-strong)] ring-1 ring-[var(--accent-strong)]/10 hover:bg-[var(--accent-soft)]/80"
         }`}
       >
-        <span className="truncate">{isFiltered ? currentLabel : "並び替え"}</span>
-        <ChevronDown className={`h-4 w-4 shrink-0 transition ${open ? "rotate-180" : ""}`} />
+        <span className="truncate">
+          {isFiltered ? currentLabel : "並び替え"}
+        </span>
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 transition ${open ? "rotate-180" : ""}`}
+        />
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+        <div className="absolute top-full right-0 z-50 mt-2 w-44 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
           {SORT_OPTIONS.map((option) => (
             <button
               key={option.value}

@@ -27,10 +27,7 @@ export async function POST(request: Request) {
     normalizeUsername(rawUsername);
 
   if (validationError) {
-    return NextResponse.json(
-      { message: validationError },
-      { status: 400 },
-    );
+    return NextResponse.json({ message: validationError }, { status: 400 });
   }
 
   const upsertPayload: Record<string, string> = {
@@ -48,10 +45,7 @@ export async function POST(request: Request) {
     .upsert(upsertPayload, { onConflict: "id" });
 
   if (upsertError) {
-    return NextResponse.json(
-      { message: upsertError.message },
-      { status: 500 },
-    );
+    return NextResponse.json({ message: upsertError.message }, { status: 500 });
   }
 
   return NextResponse.json({ success: true });

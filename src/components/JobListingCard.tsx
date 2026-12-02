@@ -21,7 +21,9 @@ const JobListingCard = ({ listing }: Props) => {
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-1.5 text-lg">
             <DollarSign className="h-5 w-5 text-gray-400" />
-            <span>{typeof job.money === "number" ? job.money.toFixed(1) : job.money}</span>
+            <span>
+              {typeof job.money === "number" ? job.money.toFixed(1) : job.money}
+            </span>
           </div>
         </div>
       </div>
@@ -36,7 +38,7 @@ const JobListingCard = ({ listing }: Props) => {
 
   const renderDescription = (job: JobSummary) => (
     <div className="flex flex-col gap-2">
-      <p className="text-sm leading-6 text-gray-700 whitespace-pre-line line-clamp-4">
+      <p className="line-clamp-4 text-sm leading-6 whitespace-pre-line text-gray-700">
         {job.description}
       </p>
     </div>

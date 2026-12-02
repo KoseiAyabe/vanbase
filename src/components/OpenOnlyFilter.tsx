@@ -27,7 +27,9 @@ const OpenOnlyFilter = () => {
       />
       <span
         className={`text-sm ${
-          checked ? "font-semibold text-[var(--accent-strong)]" : "text-gray-700"
+          checked
+            ? "font-semibold text-[var(--accent-strong)]"
+            : "text-gray-700"
         }`}
       >
         募集中のみ表示

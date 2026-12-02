@@ -16,9 +16,7 @@ export default function ExpandableText({
   const [isExpanded, setIsExpanded] = useState(false);
   const shouldTruncate = text.length > maxLength;
   const displayText =
-    isExpanded || !shouldTruncate
-      ? text
-      : text.slice(0, maxLength) + "...";
+    isExpanded || !shouldTruncate ? text : text.slice(0, maxLength) + "...";
 
   const renderTextWithLineBreaks = (str: string) => {
     return str.split("\n").map((line, index, array) => (
@@ -31,7 +29,9 @@ export default function ExpandableText({
 
   return (
     <div className="space-y-2">
-      <p className="leading-7 text-gray-800">{renderTextWithLineBreaks(displayText)}</p>
+      <p className="leading-7 text-gray-800">
+        {renderTextWithLineBreaks(displayText)}
+      </p>
       {shouldTruncate && showToggle && (
         <button
           type="button"
@@ -44,4 +44,3 @@ export default function ExpandableText({
     </div>
   );
 }
-

@@ -36,17 +36,17 @@ export async function POST(request: Request) {
     });
 
     if (error) {
-      return NextResponse.json(
-        { message: error.message },
-        { status: 400 },
-      );
+      return NextResponse.json({ message: error.message }, { status: 400 });
     }
 
-    return NextResponse.json({ ok: true, expiresInMinutes: OTP_EXPIRES_MINUTES });
+    return NextResponse.json({
+      ok: true,
+      expiresInMinutes: OTP_EXPIRES_MINUTES,
+    });
   } catch (error) {
     console.error("OTP Send Error:", error);
     return NextResponse.json(
-      { 
+      {
         message: "サーバーエラーが発生しました。",
         error: error instanceof Error ? error.message : String(error),
       },

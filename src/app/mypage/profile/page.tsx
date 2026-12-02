@@ -167,9 +167,7 @@ const ProfilePage = () => {
           {notice ? (
             <p className="mt-4 text-sm text-green-600">{notice}</p>
           ) : null}
-          {error ? (
-            <p className="mt-4 text-sm text-red-600">{error}</p>
-          ) : null}
+          {error ? <p className="mt-4 text-sm text-red-600">{error}</p> : null}
         </div>
       </main>
     </div>

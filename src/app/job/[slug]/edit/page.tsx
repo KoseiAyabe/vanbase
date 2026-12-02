@@ -31,7 +31,9 @@ const JobEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
   const [isLoadingData, setIsLoadingData] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [postId, setPostId] = useState("");
-  const [existingImages, setExistingImages] = useState<{ id: string; path: string }[]>([]);
+  const [existingImages, setExistingImages] = useState<
+    { id: string; path: string }[]
+  >([]);
 
   const [title, setTitle] = useState("");
   const [storeName, setStoreName] = useState("");
@@ -83,7 +85,13 @@ const JobEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
 
       setPostId(post.id);
       setExistingImages(
-        ((post.post_images ?? []) as { id: string; path: string; sort_order: number | null }[])
+        (
+          (post.post_images ?? []) as {
+            id: string;
+            path: string;
+            sort_order: number | null;
+          }[]
+        )
           .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
           .map(({ id, path }) => ({ id, path })),
       );
@@ -143,7 +151,14 @@ const JobEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
     let newIdx = 0;
     const allImages = orderedItems.map((item, sortOrder) => {
       if (item.type === "existing") {
-        return { path: (item as ExistingImageItem).path, sort_order: sortOrder, mime: null, bytes: null, width: null, height: null };
+        return {
+          path: (item as ExistingImageItem).path,
+          sort_order: sortOrder,
+          mime: null,
+          bytes: null,
+          width: null,
+          height: null,
+        };
       }
       const upload = rawNewUploads[newIdx++];
       return { ...upload, sort_order: sortOrder };
@@ -266,7 +281,7 @@ const JobEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
             <select
               value={area}
               onChange={(e) => setArea(e.target.value)}
-              className={`w-full rounded-xl border bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60 ${
+              className={`w-full rounded-xl border bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:ring-2 focus:ring-[var(--accent-strong)]/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
                 hasError("area") ? "border-red-400" : "border-gray-200"
               }`}
               disabled={isLocked}
@@ -308,7 +323,7 @@ const JobEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
             <input
               value={access}
               onChange={(e) => setAccess(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:ring-2 focus:ring-[var(--accent-strong)]/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
               placeholder="例：バス停・Skytrainの駅など"
               disabled={isLocked}
             />
@@ -325,7 +340,7 @@ const JobEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
                 inputMode="numeric"
                 value={wage}
                 onChange={(e) => setWage(e.target.value)}
-                className={`w-full rounded-xl border bg-white px-4 py-3 pr-16 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60 ${
+                className={`w-full rounded-xl border bg-white px-4 py-3 pr-16 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:ring-2 focus:ring-[var(--accent-strong)]/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
                   hasError("wage") ? "border-red-400" : "border-gray-200"
                 }`}
                 placeholder="17.85"
@@ -348,7 +363,7 @@ const JobEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
             <select
               value={workType}
               onChange={(e) => setWorkType(e.target.value)}
-              className={`w-full rounded-xl border bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60 ${
+              className={`w-full rounded-xl border bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:ring-2 focus:ring-[var(--accent-strong)]/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
                 hasError("workType") ? "border-red-400" : "border-gray-200"
               }`}
               disabled={isLocked}
@@ -392,7 +407,7 @@ const JobEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
               rows={3}
               value={requirements}
               onChange={(e) => setRequirements(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:ring-2 focus:ring-[var(--accent-strong)]/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
               placeholder="例：英語レベル、ビザの期間、経験有無など"
               disabled={isLocked}
             />
@@ -408,7 +423,7 @@ const JobEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
               value={startTiming}
               onChange={(e) => setStartTiming(e.target.value)}
               min={today}
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:ring-2 focus:ring-[var(--accent-strong)]/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
               disabled={isLocked}
             />
           </div>
@@ -452,7 +467,7 @@ const JobEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
               rows={3}
               value={extraNote}
               onChange={(e) => setExtraNote(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:ring-2 focus:ring-[var(--accent-strong)]/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
               placeholder="追加の情報があれば記入してください"
               disabled={isLocked}
             />

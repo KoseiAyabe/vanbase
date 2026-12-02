@@ -2,7 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import PostFormShell, { type FieldProps, type SubmitPayload, type NewImageItem } from "@/components/PostFormShell";
+import PostFormShell, {
+  type FieldProps,
+  type SubmitPayload,
+  type NewImageItem,
+} from "@/components/PostFormShell";
 import { areaOptions } from "@/lib/mock/areas";
 import {
   convertAreaToEnglish,
@@ -30,8 +34,10 @@ const MarketNewPostPage = () => {
       errs.price = "金額を正しく入力してください。";
     if (!area) errs.area = "エリアを選択してください。";
     if (!condition) errs.condition = "商品の状態を選択してください。";
-    if (!handoffMethod.trim()) errs.handoffMethod = "受け渡し方法を入力してください。";
-    if (!description.trim()) errs.description = "商品の説明を入力してください。";
+    if (!handoffMethod.trim())
+      errs.handoffMethod = "受け渡し方法を入力してください。";
+    if (!description.trim())
+      errs.description = "商品の説明を入力してください。";
     return errs;
   };
 
@@ -42,7 +48,9 @@ const MarketNewPostPage = () => {
     const postId = crypto.randomUUID();
     const slug = `market-${Date.now()}`;
 
-    const { data: { session } } = await supabaseAuth.auth.getSession();
+    const {
+      data: { session },
+    } = await supabaseAuth.auth.getSession();
     const userId = session?.user?.id ?? "";
 
     const newFiles = orderedItems
@@ -50,30 +58,39 @@ const MarketNewPostPage = () => {
       .map((item) => item.file);
     const imageUploads = await uploadPostImagesOnly(postId, newFiles);
 
-    const { data: createdPost, error: rpcError } = await supabaseAuth.rpc("create_market_post", {
-      p_post: {
-        id: postId,
-        category: "market",
-        slug,
-        title: title.trim(),
-        status: "open",
-        area: convertAreaToEnglish(area),
-        money: Number(price),
-        description: description.trim(),
-        expires_at: expiresAt.toISOString(),
-        is_hidden: false,
-        created_by: userId,
+    const { data: createdPost, error: rpcError } = await supabaseAuth.rpc(
+      "create_market_post",
+      {
+        p_post: {
+          id: postId,
+          category: "market",
+          slug,
+          title: title.trim(),
+          status: "open",
+          area: convertAreaToEnglish(area),
+          money: Number(price),
+          description: description.trim(),
+          expires_at: expiresAt.toISOString(),
+          is_hidden: false,
+          created_by: userId,
+        },
+        p_market_details: {
+          condition: convertMarketConditionToEnglish(condition),
+          handoff_method: handoffMethod.trim(),
+          extra_note: extraNote.trim() || null,
+          contact_email: contact.email.checked
+            ? contact.email.value.trim()
+            : null,
+          contact_phone: contact.phone.checked
+            ? contact.phone.value.trim()
+            : null,
+          contact_line_id: contact.line.checked
+            ? contact.line.value.trim()
+            : null,
+        },
+        p_post_images: imageUploads,
       },
-      p_market_details: {
-        condition: convertMarketConditionToEnglish(condition),
-        handoff_method: handoffMethod.trim(),
-        extra_note: extraNote.trim() || null,
-        contact_email: contact.email.checked ? contact.email.value.trim() : null,
-        contact_phone: contact.phone.checked ? contact.phone.value.trim() : null,
-        contact_line_id: contact.line.checked ? contact.line.value.trim() : null,
-      },
-      p_post_images: imageUploads,
-    });
+    );
 
     if (rpcError) throw new Error(rpcError.message);
     if (!createdPost) throw new Error("投稿の作成に失敗しました。");
@@ -123,7 +140,7 @@ const MarketNewPostPage = () => {
                 inputMode="numeric"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                className={`w-full rounded-xl border bg-white px-4 py-3 pr-16 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60 ${
+                className={`w-full rounded-xl border bg-white px-4 py-3 pr-16 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:ring-2 focus:ring-[var(--accent-strong)]/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
                   hasError("price") ? "border-red-400" : "border-gray-200"
                 }`}
                 placeholder="10"
@@ -146,14 +163,16 @@ const MarketNewPostPage = () => {
             <select
               value={area}
               onChange={(e) => setArea(e.target.value)}
-              className={`w-full rounded-xl border bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60 ${
+              className={`w-full rounded-xl border bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:ring-2 focus:ring-[var(--accent-strong)]/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
                 hasError("area") ? "border-red-400" : "border-gray-200"
               }`}
               disabled={isLocked}
             >
               <option value="">選択してください</option>
               {areaOptions.map((opt) => (
-                <option key={opt} value={opt}>{opt}</option>
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
               ))}
             </select>
             {hasError("area") && (
@@ -169,14 +188,16 @@ const MarketNewPostPage = () => {
             <select
               value={condition}
               onChange={(e) => setCondition(e.target.value)}
-              className={`w-full rounded-xl border bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60 ${
+              className={`w-full rounded-xl border bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:ring-2 focus:ring-[var(--accent-strong)]/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
                 hasError("condition") ? "border-red-400" : "border-gray-200"
               }`}
               disabled={isLocked}
             >
               <option value="">選択してください</option>
               {marketConditionOptions.map((opt) => (
-                <option key={opt} value={opt}>{opt}</option>
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
               ))}
             </select>
             {hasError("condition") && (
@@ -229,7 +250,7 @@ const MarketNewPostPage = () => {
               rows={3}
               value={extraNote}
               onChange={(e) => setExtraNote(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:ring-2 focus:ring-[var(--accent-strong)]/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
               placeholder="追加の情報があれば記入してください"
               disabled={isLocked}
             />

@@ -102,10 +102,10 @@ function mapToDetail(record: RentPostRecord): RentDetail {
       earliestMoveIn,
       deposit: rentDetails?.deposit ?? null,
       moveInConditions: convertMoveInConditionsToJapanese(
-        ensureStringArray(rentDetails?.move_in_conditions)
+        ensureStringArray(rentDetails?.move_in_conditions),
       ),
       amenities: convertAmenitiesToJapanese(
-        ensureStringArray(rentDetails?.amenities)
+        ensureStringArray(rentDetails?.amenities),
       ),
     },
     contact: {
@@ -161,7 +161,9 @@ async function resolvePostedBy(
   if (!userId) return { username: "不明", avatarUrl: null };
 
   try {
-    const profiles = await supabaseFetch<{ username: string; avatar_url: string | null }[]>("profiles", {
+    const profiles = await supabaseFetch<
+      { username: string; avatar_url: string | null }[]
+    >("profiles", {
       select: "username,avatar_url",
       id: `eq.${userId}`,
       limit: "1",

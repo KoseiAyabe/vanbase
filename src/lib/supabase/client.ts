@@ -23,7 +23,6 @@ const supabaseClient = createClient(supabaseUrl, SUPABASE_ANON_KEY, {
 export const supabaseAuth = supabaseClient;
 export const supabaseStorage = supabaseClient;
 
-
 type QueryParams = Record<string, string | string[] | undefined>;
 
 function normalizeHeaders(headers?: HeadersInit): Record<string, string> {

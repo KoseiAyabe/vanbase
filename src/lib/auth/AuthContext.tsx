@@ -65,33 +65,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     saveCachedProfile(p);
   }, []);
 
-  const loadProfile = useCallback(async (session: Session | null) => {
-    if (!session) {
-      setEmail(null);
-      setProfile(null);
+  const loadProfile = useCallback(
+    async (session: Session | null) => {
+      if (!session) {
+        setEmail(null);
+        setProfile(null);
+        setIsLoading(false);
+        return;
+      }
+
+      setEmail(session.user?.email ?? null);
+
+      // Use cached profile if available to avoid an API call
+      const cached = loadCachedProfile();
+      if (cached) {
+        setProfileState(cached);
+        setIsLoading(false);
+        return;
+      }
+
+      const res = await fetch("/api/profile/me", {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      if (res.ok) {
+        const payload = await res.json();
+        setProfile(payload?.profile ?? null);
+      }
       setIsLoading(false);
-      return;
-    }
-
-    setEmail(session.user?.email ?? null);
-
-    // Use cached profile if available to avoid an API call
-    const cached = loadCachedProfile();
-    if (cached) {
-      setProfileState(cached);
-      setIsLoading(false);
-      return;
-    }
-
-    const res = await fetch("/api/profile/me", {
-      headers: { Authorization: `Bearer ${session.access_token}` },
-    });
-    if (res.ok) {
-      const payload = await res.json();
-      setProfile(payload?.profile ?? null);
-    }
-    setIsLoading(false);
-  }, [setProfile]);
+    },
+    [setProfile],
+  );
 
   const fetchProfile = useCallback(async () => {
     const { data } = await supabaseAuth.auth.getSession();

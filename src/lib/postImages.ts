@@ -10,7 +10,7 @@ export function getPostImageUrl(imagePath: string): string {
   if (!supabaseUrl) {
     throw new Error("NEXT_PUBLIC_SUPABASE_URL is not set");
   }
-  
+
   return `${supabaseUrl}/storage/v1/object/public/${POST_IMAGE_BUCKET}/${imagePath}`;
 }
 

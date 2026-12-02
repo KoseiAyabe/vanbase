@@ -29,7 +29,11 @@ const RentListingCard = ({ listing }: Props) => {
 
   const renderDescription = (rent: RentSummary) => (
     <div className="text-sm">
-      <ExpandableText text={rent.description} maxLength={100} showToggle={false} />
+      <ExpandableText
+        text={rent.description}
+        maxLength={100}
+        showToggle={false}
+      />
     </div>
   );
 

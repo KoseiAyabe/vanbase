@@ -13,18 +13,20 @@ type Props = {
   aspect?: number;
 };
 
-const ImageCropModal = ({ imageSrc, onConfirm, onCancel, aspect = 1 }: Props) => {
+const ImageCropModal = ({
+  imageSrc,
+  onConfirm,
+  onCancel,
+  aspect = 1,
+}: Props) => {
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedArea, setCroppedArea] = useState<Area | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
-  const handleCropComplete = useCallback(
-    (_: Area, croppedAreaPixels: Area) => {
-      setCroppedArea(croppedAreaPixels);
-    },
-    [],
-  );
+  const handleCropComplete = useCallback((_: Area, croppedAreaPixels: Area) => {
+    setCroppedArea(croppedAreaPixels);
+  }, []);
 
   const handleConfirm = async () => {
     if (!croppedArea) return;

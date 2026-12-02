@@ -10,16 +10,12 @@ if (!supabaseUrl || !supabaseServiceRoleKey) {
   );
 }
 
-export const supabaseAdmin = createClient(
-  supabaseUrl,
-  supabaseServiceRoleKey,
-  {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-    },
+export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey, {
+  auth: {
+    autoRefreshToken: false,
+    persistSession: false,
   },
-);
+});
 
 // verifyOtp など、セッションを汚染する操作用の使い捨てクライアントを生成
 export function createSupabaseAdmin() {

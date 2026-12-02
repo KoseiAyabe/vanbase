@@ -26,7 +26,6 @@ import {
 import { supabaseAuth } from "@/lib/supabase/client";
 import { uploadPostImagesOnly } from "@/lib/postImageUploads";
 
-
 const RentEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
   const { slug } = use(params);
   const router = useRouter();
@@ -35,7 +34,9 @@ const RentEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
   const [isLoadingData, setIsLoadingData] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [postId, setPostId] = useState("");
-  const [existingImages, setExistingImages] = useState<{ id: string; path: string }[]>([]);
+  const [existingImages, setExistingImages] = useState<
+    { id: string; path: string }[]
+  >([]);
 
   const [title, setTitle] = useState("");
   const [roomType, setRoomType] = useState("");
@@ -88,7 +89,13 @@ const RentEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
 
       setPostId(post.id);
       setExistingImages(
-        ((post.post_images ?? []) as { id: string; path: string; sort_order: number | null }[])
+        (
+          (post.post_images ?? []) as {
+            id: string;
+            path: string;
+            sort_order: number | null;
+          }[]
+        )
           .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
           .map(({ id, path }) => ({ id, path })),
       );
@@ -179,7 +186,14 @@ const RentEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
     let newIdx = 0;
     const allImages = orderedItems.map((item, sortOrder) => {
       if (item.type === "existing") {
-        return { path: (item as ExistingImageItem).path, sort_order: sortOrder, mime: null, bytes: null, width: null, height: null };
+        return {
+          path: (item as ExistingImageItem).path,
+          sort_order: sortOrder,
+          mime: null,
+          bytes: null,
+          width: null,
+          height: null,
+        };
       }
       const upload = rawNewUploads[newIdx++];
       return { ...upload, sort_order: sortOrder };
@@ -286,7 +300,7 @@ const RentEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
             <select
               value={roomType}
               onChange={(e) => setRoomType(e.target.value)}
-              className={`w-full rounded-xl border bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60 ${
+              className={`w-full rounded-xl border bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:ring-2 focus:ring-[var(--accent-strong)]/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
                 hasError("roomType") ? "border-red-400" : "border-gray-200"
               }`}
               disabled={isLocked}
@@ -311,7 +325,7 @@ const RentEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
             <select
               value={area}
               onChange={(e) => setArea(e.target.value)}
-              className={`w-full rounded-xl border bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60 ${
+              className={`w-full rounded-xl border bg-white px-4 py-3 text-base font-medium text-gray-800 shadow-sm transition focus:border-[var(--accent-strong)] focus:ring-2 focus:ring-[var(--accent-strong)]/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
                 hasError("area") ? "border-red-400" : "border-gray-200"
               }`}
               disabled={isLocked}
@@ -355,7 +369,7 @@ const RentEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
             <input
               value={access}
               onChange={(e) => setAccess(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:ring-2 focus:ring-[var(--accent-strong)]/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
               placeholder="例：Yeletown stationまで徒歩6分"
               disabled={isLocked}
             />
@@ -372,7 +386,7 @@ const RentEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
                 inputMode="numeric"
                 value={rent}
                 onChange={(e) => setRent(e.target.value)}
-                className={`w-full rounded-xl border bg-white px-4 py-3 pr-16 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60 ${
+                className={`w-full rounded-xl border bg-white px-4 py-3 pr-16 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:ring-2 focus:ring-[var(--accent-strong)]/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
                   hasError("rent") ? "border-red-400" : "border-gray-200"
                 }`}
                 placeholder="1000"
@@ -398,7 +412,7 @@ const RentEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
                 inputMode="numeric"
                 value={deposit}
                 onChange={(e) => setDeposit(e.target.value)}
-                className={`w-full rounded-xl border bg-white px-4 py-3 pr-16 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60 ${
+                className={`w-full rounded-xl border bg-white px-4 py-3 pr-16 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:ring-2 focus:ring-[var(--accent-strong)]/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
                   hasError("deposit") ? "border-red-400" : "border-gray-200"
                 }`}
                 placeholder="500"
@@ -482,7 +496,7 @@ const RentEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
                   value={contractPeriodValue}
                   onChange={(e) => setContractPeriodValue(e.target.value)}
                   placeholder="2"
-                  className={`w-20 rounded-xl border bg-white px-3 py-2 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60 ${
+                  className={`w-20 rounded-xl border bg-white px-3 py-2 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:ring-2 focus:ring-[var(--accent-strong)]/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
                     hasError("contractPeriodValue")
                       ? "border-red-400"
                       : "border-gray-200"
@@ -538,7 +552,7 @@ const RentEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-strong)]/10 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:ring-2 focus:ring-[var(--accent-strong)]/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
               placeholder="追加の情報があれば記入してください"
               disabled={isLocked}
             />

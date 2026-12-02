@@ -104,7 +104,7 @@ function mapToDetail(record: JobPostRecord): JobDetail {
       requirements: jobDetails?.requirements ?? "",
       startTiming: jobDetails?.start_timing ?? "未設定",
       benefits: convertBenefitsToJapanese(
-        ensureStringArray(jobDetails?.benefits)
+        ensureStringArray(jobDetails?.benefits),
       ),
       extraNote: jobDetails?.extra_note ?? "",
     },
@@ -161,7 +161,9 @@ async function resolvePostedBy(
   if (!userId) return { username: "不明", avatarUrl: null };
 
   try {
-    const profiles = await supabaseFetch<{ username: string; avatar_url: string | null }[]>("profiles", {
+    const profiles = await supabaseFetch<
+      { username: string; avatar_url: string | null }[]
+    >("profiles", {
       select: "username,avatar_url",
       id: `eq.${userId}`,
       limit: "1",
@@ -176,9 +178,7 @@ async function resolvePostedBy(
   }
 }
 
-export async function fetchJobDetail(
-  slug: string,
-): Promise<JobDetail | null> {
+export async function fetchJobDetail(slug: string): Promise<JobDetail | null> {
   const params = {
     select:
       "id,slug,title,area,money,description,created_at,expires_at,status,is_hidden,created_by,post_images(path,sort_order),job_details(store_name,address,access,work_hours,requirements,start_timing,benefits,extra_note,contact_email,contact_phone,contact_line_id)",

@@ -64,7 +64,7 @@ const PostImageCarousel = ({ images, altText }: PostImageCarouselProps) => {
         ))}
       </div>
 
-      <div className="absolute right-3 top-3 rounded-full bg-gray-900/80 px-3 py-1 text-xs font-semibold text-white">
+      <div className="absolute top-3 right-3 rounded-full bg-gray-900/80 px-3 py-1 text-xs font-semibold text-white">
         {activeIndex + 1}/{images.length}
       </div>
 

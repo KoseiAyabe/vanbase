@@ -18,9 +18,7 @@ const PrimaryTabs = () => {
       <div className="mx-auto flex max-w-screen-sm items-center justify-between px-4">
         {tabs.map((tab) => {
           const isActive =
-            tab.href === "/"
-              ? pathname === "/"
-              : pathname.startsWith(tab.href);
+            tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
           return (
             <Link
               key={tab.href}

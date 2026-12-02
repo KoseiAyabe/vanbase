@@ -27,7 +27,9 @@ function parseFile(filename: string): BlogPost {
   const { data, content } = matter(raw);
 
   // Extract slug from filename: YYYY-MM-DD__slug.mdx → slug
-  const slug = filename.replace(/\.mdx$/, "").replace(/^\d{4}-\d{2}-\d{2}__/, "");
+  const slug = filename
+    .replace(/\.mdx$/, "")
+    .replace(/^\d{4}-\d{2}-\d{2}__/, "");
 
   return {
     slug,
@@ -59,7 +61,9 @@ export function getPostBySlug(slug: string): BlogPost | null {
 
   const files = fs.readdirSync(BLOG_DIR).filter((f) => f.endsWith(".mdx"));
   const match = files.find((f) => {
-    const fileSlug = f.replace(/\.mdx$/, "").replace(/^\d{4}-\d{2}-\d{2}__/, "");
+    const fileSlug = f
+      .replace(/\.mdx$/, "")
+      .replace(/^\d{4}-\d{2}-\d{2}__/, "");
     return fileSlug === slug;
   });
 

@@ -24,10 +24,7 @@ const SavePostButton = ({ postId, className }: Props) => {
         }`
       }
     >
-      <Bookmark
-        className="h-4 w-4"
-        fill={isSaved ? "currentColor" : "none"}
-      />
+      <Bookmark className="h-4 w-4" fill={isSaved ? "currentColor" : "none"} />
       {isSaved ? "保存済み" : "保存"}
     </button>
   );

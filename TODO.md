@@ -6,10 +6,12 @@ Numbers like `(#37)` refer to items in the original improvement list.
 ## Before public release
 
 ### Step 0. Preparation
+
 - [x] Move the unfinished map-based area filter and draft experiments to the `wip/area-map` branch
 - [x] Create this TODO list
 
 ### Step 1. Safety and build
+
 - [x] Upgrade `next` to a patched 16.x and align `eslint-config-next`; resolve `npm audit` findings
 - [x] Stop logging auth responses to the console; clean up remaining `console.*` calls
 - [x] Validate the `next` redirect parameter on login and profile setup (same-origin paths only)
@@ -21,16 +23,19 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [x] Ignore `.claude/settings.local.json`; allow `.env.example`
 
 ### Step 2. Formatting
+
 - [ ] Add a Prettier config (with the Tailwind plugin) and `format` / `format:check` scripts
 - [ ] Format the whole codebase in a single formatting-only commit, listed in `.git-blame-ignore-revs`
 
 ### Step 3. Database in the repository
+
 - [ ] Export the current schema (tables, view, RPC functions, RLS and storage policies) into `supabase/migrations/`
 - [ ] Verify RLS: drafts and deleted posts are not publicly readable; RPCs use `auth.uid()` for ownership; storage paths are owner-scoped with MIME and size limits
 - [ ] Add migrations for any policy fixes
 - [ ] Add `supabase/seed.sql` (dummy data) and `.env.example`
 
 ### Step 4. Architecture and conventions
+
 - [ ] Add Vitest and characterization tests for pure functions (`translations`, `formatters`, `username`)
 - [ ] Fix architecture-level bugs
   - [ ] `PAGE_SIZE` is imported from a client module into server pages, which breaks pagination
@@ -49,6 +54,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [ ] Apply conventions: UPPER_SNAKE_CASE constants, `@/` imports, Tailwind theme tokens instead of raw CSS variables and hex colors, English code comments, allow pinch-zoom, remove the no-op `revalidate`, redirect `/rent` to `/`
 
 ### Step 5. Finish the visible features
+
 - [ ] Area filter as a checklist of the 11 areas, on mobile chips and the desktop sidebar (#17, #61)
 - [ ] "Open only" filter on mobile
 - [ ] Category-specific closed labels: rent "成約済み", job "募集終了", market "SOLD" (#22, #30, #35); keep closed posts in the saved list
@@ -58,6 +64,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [ ] Remove controls that do nothing yet (report button and reports page, draft button)
 
 ### Step 6. Demo readiness
+
 - [ ] Replace listings in the demo database with original dummy data
 - [ ] Show a "portfolio demo" notice
 - [ ] Short real versions of the terms, privacy policy and community guidelines (#81, #82, #83)
@@ -67,6 +74,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [ ] `robots.ts` with noindex for the demo
 
 ### Step 7. Documentation
+
 - [ ] `README.md` (English) and `README.ja.md`: overview, screenshots, tech stack, architecture, Supabase access rule, design notes, setup, data attribution
 - [ ] Update `Vanbase-architecture.mermaid` (email OTP only)
 - [ ] Add an MIT `LICENSE`
@@ -74,11 +82,13 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [ ] GitHub Actions: lint, format check, type check, tests, build
 
 ### Step 8. Release
+
 - [ ] Merge `dev` into `main`
 - [ ] Create the public repository and connect the Vercel deployment
 - [ ] Set the repository description, topics and website
 
 ## Backlog (after release)
+
 - Map-based area filter (`wip/area-map` branch)
 - Saving drafts from the post forms, symmetric across categories
 - Contact section layout experiment (`wip/area-map` branch)
@@ -93,6 +103,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - Deferred from the original list: post expiry and bump (#5), poster profile page (#14), map view (#15), urgent badge (#29), header shadow (#47), mobile navigation (#48), verification badges (#69), NG-word filter (#70), in-app messaging (#84)
 
 ## Done
+
 - Per-page titles and OGP tags; dynamic metadata on detail pages (#1, #7, #66; partly, see Step 6)
 - Infinite scroll with a loaded-items count (#2, #3; see Step 4 and Step 5)
 - Edit, close, unpublish and delete own posts (#4, #40)
@@ -112,4 +123,5 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - Blog with MDX articles
 
 ## Won't do (for now)
+
 Notifications (#6), PWA (#8), viewing history (#12), related posts (#13), extra amenity checkboxes (#20), utilities breakdown (#21), job categories (#23), market categories (#31), handoff options (#33), negotiable flag (#34), free items (#36), tab styling (#46), multi-column grid (#50), card hover effects (#51), relative dates (#54), lightbox (#55), carousel dots (#56), save/share button styling (#57), tag styling (#59), rate limiting for posts (#71), onboarding (#78)

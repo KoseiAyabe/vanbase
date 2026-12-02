@@ -204,7 +204,7 @@ const PostFormShell = ({
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-screen-sm flex-col gap-6 px-4 pb-44 pt-6">
+      <main className="mx-auto flex max-w-screen-sm flex-col gap-6 px-4 pt-6 pb-44">
         <div className={submitSuccess ? "pointer-events-none opacity-60" : ""}>
           <PostImageUploader items={imageItems} onChange={setImageItems} />
         </div>
@@ -215,7 +215,9 @@ const PostFormShell = ({
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
               <span>連絡先</span>
-              <span className="text-[var(--accent-strong)]">(必須・複数選択可)</span>
+              <span className="text-[var(--accent-strong)]">
+                (必須・複数選択可)
+              </span>
             </div>
             {hasError("contact") && (
               <p className="text-sm text-red-500">{errors.contact}</p>
@@ -230,7 +232,9 @@ const PostFormShell = ({
                       ...contactMethods,
                       email: {
                         checked: e.target.checked,
-                        value: e.target.checked ? contactMethods.email.value : "",
+                        value: e.target.checked
+                          ? contactMethods.email.value
+                          : "",
                       },
                     })
                   }
@@ -267,7 +271,9 @@ const PostFormShell = ({
                       ...contactMethods,
                       phone: {
                         checked: e.target.checked,
-                        value: e.target.checked ? contactMethods.phone.value : "",
+                        value: e.target.checked
+                          ? contactMethods.phone.value
+                          : "",
                       },
                     })
                   }
@@ -305,7 +311,9 @@ const PostFormShell = ({
                       ...contactMethods,
                       line: {
                         checked: e.target.checked,
-                        value: e.target.checked ? contactMethods.line.value : "",
+                        value: e.target.checked
+                          ? contactMethods.line.value
+                          : "",
                       },
                     })
                   }
@@ -345,7 +353,7 @@ const PostFormShell = ({
         <Footer />
       </main>
 
-      <div className="fixed bottom-0 left-0 right-0 border-t border-gray-200 bg-white/95 backdrop-blur">
+      <div className="fixed right-0 bottom-0 left-0 border-t border-gray-200 bg-white/95 backdrop-blur">
         <div className="mx-auto w-full max-w-screen-sm px-4 py-4">
           {helperMessage && (
             <p className={`mb-2 text-xs font-semibold ${helperMessageClass}`}>
@@ -356,7 +364,7 @@ const PostFormShell = ({
             type="button"
             onClick={handleSubmit}
             disabled={isLocked}
-            className="w-full rounded-full bg-[var(--accent-strong)] px-4 py-4 text-base font-semibold text-white shadow-lg shadow-[var(--accent-strong)]/30 transition hover:translate-y-[-1px] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-full bg-[var(--accent-strong)] px-4 py-4 text-base font-semibold text-white shadow-[var(--accent-strong)]/30 shadow-lg transition hover:translate-y-[-1px] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? "送信中..." : submitLabel}
           </button>

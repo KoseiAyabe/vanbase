@@ -67,7 +67,7 @@ export default async function BlogDetailPage({ params }: Props) {
           )}
           <div className="p-6 md:p-8">
             <div className="mb-6 border-b border-gray-100 pb-6">
-              <h1 className="text-xl font-bold leading-8 text-gray-900 md:text-2xl">
+              <h1 className="text-xl leading-8 font-bold text-gray-900 md:text-2xl">
                 {frontmatter.title}
               </h1>
               <time

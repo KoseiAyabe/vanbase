@@ -132,8 +132,7 @@ export default async function MarketDetailPage({
         ? "grid-cols-1 sm:grid-cols-2"
         : "grid-cols-1 sm:grid-cols-3";
 
-  const contactTextSize =
-    contactMethods.length <= 2 ? "text-sm" : "text-xs";
+  const contactTextSize = contactMethods.length <= 2 ? "text-sm" : "text-xs";
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-gray-900">
@@ -147,7 +146,9 @@ export default async function MarketDetailPage({
             <ArrowLeft className="h-5 w-5" />
             <span className="hidden sm:inline">戻る</span>
           </Link>
-          <p className="text-base font-semibold text-gray-900">売買：詳細ページ</p>
+          <p className="text-base font-semibold text-gray-900">
+            売買：詳細ページ
+          </p>
           <button
             type="button"
             className="flex items-center justify-center rounded-full p-2 text-gray-500 transition hover:text-[var(--accent-strong)]"
@@ -165,19 +166,19 @@ export default async function MarketDetailPage({
             altText={marketDetail.title}
           />
           {marketDetail.status === "closed" && (
-            <span className="absolute left-3 top-3 rounded-full bg-slate-500/80 px-4 py-1.5 text-sm font-semibold text-white">
+            <span className="absolute top-3 left-3 rounded-full bg-slate-500/80 px-4 py-1.5 text-sm font-semibold text-white">
               募集終了
             </span>
           )}
           {marketDetail.status === "open" && (
-            <span className="absolute left-3 top-3 rounded-full bg-red-500/80 px-4 py-1.5 text-sm font-semibold text-white">
+            <span className="absolute top-3 left-3 rounded-full bg-red-500/80 px-4 py-1.5 text-sm font-semibold text-white">
               募集中
             </span>
           )}
         </div>
 
         <section className="mt-3 space-y-5 bg-white px-5 py-6 shadow-sm ring-1 ring-gray-100">
-          <h1 className="text-2xl font-semibold leading-8 text-gray-900">
+          <h1 className="text-2xl leading-8 font-semibold text-gray-900">
             {marketDetail.title}
           </h1>
 
@@ -206,18 +207,18 @@ export default async function MarketDetailPage({
             <div className="flex items-center gap-2">
               <User className="h-4 w-4 text-gray-400" />
               <span className="w-20 text-gray-500">投稿者</span>
-              <span className="font-semibold text-gray-900 flex items-center gap-1">
+              <span className="flex items-center gap-1 font-semibold text-gray-900">
                 {marketDetail.postedByAvatarUrl ? (
-                <Image
-                  src={getPostImageUrl(marketDetail.postedByAvatarUrl)}
-                  alt=""
-                  width={24}
-                  height={24}
-                  className="h-6 w-6 rounded-full object-cover"
-                />
-              ) : (
-                <User className="h-4 w-4 text-gray-400" />
-              )}
+                  <Image
+                    src={getPostImageUrl(marketDetail.postedByAvatarUrl)}
+                    alt=""
+                    width={24}
+                    height={24}
+                    className="h-6 w-6 rounded-full object-cover"
+                  />
+                ) : (
+                  <User className="h-4 w-4 text-gray-400" />
+                )}
                 {marketDetail.postedBy || "不明"}
               </span>
             </div>
@@ -246,7 +247,7 @@ export default async function MarketDetailPage({
             </div>
             <div className="flex flex-col gap-1">
               <span className="text-gray-500">受け渡し方法</span>
-              <span className="font-semibold leading-6">
+              <span className="leading-6 font-semibold">
                 {marketDetail.marketDetails.handoffMethod}
               </span>
             </div>
@@ -261,7 +262,9 @@ export default async function MarketDetailPage({
 
         {marketDetail.status !== "closed" && (
           <section className="mt-3 space-y-5 bg-white px-5 py-6 shadow-sm ring-1 ring-gray-100">
-            <h3 className="text-lg font-semibold text-gray-900">お問い合わせ先</h3>
+            <h3 className="text-lg font-semibold text-gray-900">
+              お問い合わせ先
+            </h3>
 
             {contactMethods.length === 0 ? (
               <p className="text-sm text-gray-500">

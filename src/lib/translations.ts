@@ -8,7 +8,7 @@
  */
 function createBidirectionalTranslator<T extends Record<string, string>>(
   jaToEn: T,
-  enToJa: Record<string, string>
+  enToJa: Record<string, string>,
 ) {
   return {
     toEnglish: (japanese: string): string => jaToEn[japanese] || japanese,
@@ -25,14 +25,14 @@ function createBidirectionalTranslator<T extends Record<string, string>>(
 // ============================================================
 
 const BENEFITS_JA_TO_EN = {
-  "チップあり": "tips",
-  "まかないあり": "meal_included",
-  "割引あり": "employee_discount",
-  "制服支給あり": "uniform_provided",
-  "柔軟なシフト": "flexible_shift",
-  "ビザ援助あり": "visa_sponsorship",
-  "駐車スペースあり": "parking",
-  "Zone1圏内": "zone1_location",
+  チップあり: "tips",
+  まかないあり: "meal_included",
+  割引あり: "employee_discount",
+  制服支給あり: "uniform_provided",
+  柔軟なシフト: "flexible_shift",
+  ビザ援助あり: "visa_sponsorship",
+  駐車スペースあり: "parking",
+  Zone1圏内: "zone1_location",
 } as const;
 
 const BENEFITS_EN_TO_JA: Record<string, string> = {
@@ -48,7 +48,7 @@ const BENEFITS_EN_TO_JA: Record<string, string> = {
 
 const benefitsTranslator = createBidirectionalTranslator(
   BENEFITS_JA_TO_EN,
-  BENEFITS_EN_TO_JA
+  BENEFITS_EN_TO_JA,
 );
 
 /**
@@ -76,16 +76,16 @@ export const convertBenefitsToJapanese = benefitsTranslator.arrayToJapanese;
 // ============================================================
 
 const MOVE_IN_CONDITIONS_JA_TO_EN = {
-  "内見可能": "viewing_available",
-  "即入居可": "immediate_move_in",
-  "男性限定": "male_only",
-  "女性限定": "female_only",
-  "日本人限定": "japanese_only",
-  "禁煙": "no_smoking",
-  "カップル可": "couples_ok",
-  "ペット可": "pets_ok",
-  "学生歓迎": "students_welcome",
-  "ワーホリ歓迎": "working_holiday_welcome",
+  内見可能: "viewing_available",
+  即入居可: "immediate_move_in",
+  男性限定: "male_only",
+  女性限定: "female_only",
+  日本人限定: "japanese_only",
+  禁煙: "no_smoking",
+  カップル可: "couples_ok",
+  ペット可: "pets_ok",
+  学生歓迎: "students_welcome",
+  ワーホリ歓迎: "working_holiday_welcome",
 } as const;
 
 const MOVE_IN_CONDITIONS_EN_TO_JA: Record<string, string> = {
@@ -103,7 +103,7 @@ const MOVE_IN_CONDITIONS_EN_TO_JA: Record<string, string> = {
 
 const moveInConditionsTranslator = createBidirectionalTranslator(
   MOVE_IN_CONDITIONS_JA_TO_EN,
-  MOVE_IN_CONDITIONS_EN_TO_JA
+  MOVE_IN_CONDITIONS_EN_TO_JA,
 );
 
 /**
@@ -112,7 +112,7 @@ const moveInConditionsTranslator = createBidirectionalTranslator(
  * @returns 英語形式の文字列（例: "minimum_period_2_month"）
  */
 export function convertContractPeriodToEnglish(
-  months: string | number
+  months: string | number,
 ): string {
   const numMonths = typeof months === "string" ? parseInt(months, 10) : months;
   if (isNaN(numMonths) || numMonths < 1) {
@@ -139,9 +139,10 @@ export function convertContractPeriodToJapanese(englishValue: string): string {
  * 単一の入居条件を日本語から英語に変換（契約期間対応）
  */
 export function convertMoveInConditionToEnglish(
-  japaneseCondition: string
+  japaneseCondition: string,
 ): string {
-  const contractPeriodMatch = japaneseCondition.match(/^契約期間(\d+)ヶ月以上$/);
+  const contractPeriodMatch =
+    japaneseCondition.match(/^契約期間(\d+)ヶ月以上$/);
   if (contractPeriodMatch) {
     const months = contractPeriodMatch[1];
     return convertContractPeriodToEnglish(months);
@@ -153,7 +154,7 @@ export function convertMoveInConditionToEnglish(
  * 単一の入居条件を英語から日本語に変換（契約期間対応）
  */
 export function convertMoveInConditionToJapanese(
-  englishCondition: string
+  englishCondition: string,
 ): string {
   if (
     englishCondition.startsWith("minimum_period_") &&
@@ -168,7 +169,7 @@ export function convertMoveInConditionToJapanese(
  * 入居条件の配列を日本語から英語に変換（契約期間対応）
  */
 export function convertMoveInConditionsToEnglish(
-  japaneseConditions: string[]
+  japaneseConditions: string[],
 ): string[] {
   return japaneseConditions.map(convertMoveInConditionToEnglish);
 }
@@ -177,7 +178,7 @@ export function convertMoveInConditionsToEnglish(
  * 入居条件の配列を英語から日本語に変換（契約期間対応）
  */
 export function convertMoveInConditionsToJapanese(
-  englishConditions: string[]
+  englishConditions: string[],
 ): string[] {
   return englishConditions.map(convertMoveInConditionToJapanese);
 }
@@ -187,20 +188,20 @@ export function convertMoveInConditionsToJapanese(
 // ============================================================
 
 const AMENITIES_JA_TO_EN = {
-  "家具付き": "furnished",
+  家具付き: "furnished",
   "洗濯機・乾燥機": "washer_dryer",
-  "SkyTrain駅近く": "skytrain_nearby",
-  "バス停近く": "bus_stop_nearby",
-  "WiFi込み": "wifi_included",
-  "水道代込み": "utilities_included",
-  "セキュリティ完備": "security",
-  "駐車スペースあり": "parking",
-  "専用バスルーム": "private_bathroom",
-  "プール付き": "pool",
-  "ジム付き": "gym",
-  "ジャグジー付き": "jacuzzi",
-  "お米フリー": "rice_free",
-  "日用品フリー": "daily_necessities_free",
+  SkyTrain駅近く: "skytrain_nearby",
+  バス停近く: "bus_stop_nearby",
+  WiFi込み: "wifi_included",
+  水道代込み: "utilities_included",
+  セキュリティ完備: "security",
+  駐車スペースあり: "parking",
+  専用バスルーム: "private_bathroom",
+  プール付き: "pool",
+  ジム付き: "gym",
+  ジャグジー付き: "jacuzzi",
+  お米フリー: "rice_free",
+  日用品フリー: "daily_necessities_free",
 } as const;
 
 const AMENITIES_EN_TO_JA: Record<string, string> = {
@@ -222,7 +223,7 @@ const AMENITIES_EN_TO_JA: Record<string, string> = {
 
 const amenitiesTranslator = createBidirectionalTranslator(
   AMENITIES_JA_TO_EN,
-  AMENITIES_EN_TO_JA
+  AMENITIES_EN_TO_JA,
 );
 
 /**
@@ -250,18 +251,18 @@ export const convertAmenitiesToJapanese = amenitiesTranslator.arrayToJapanese;
 // ============================================================
 
 const ROOM_TYPES_JA_TO_EN = {
-  "スタジオ": "studio",
+  スタジオ: "studio",
   "1ベッドルーム": "one_bedroom",
   "1LDK": "one_ldk",
   "2LDK": "two_ldk",
-  "一軒家": "house",
-  "リビングルームシェア": "living_room_share",
-  "マスタールーム": "master_room",
-  "セカンドルーム": "second_room",
-  "ソラリウム": "solarium",
-  "デン": "den",
-  "ベースメント": "basement",
-  "その他": "other",
+  一軒家: "house",
+  リビングルームシェア: "living_room_share",
+  マスタールーム: "master_room",
+  セカンドルーム: "second_room",
+  ソラリウム: "solarium",
+  デン: "den",
+  ベースメント: "basement",
+  その他: "other",
 } as const;
 
 const ROOM_TYPES_EN_TO_JA: Record<string, string> = {
@@ -281,7 +282,7 @@ const ROOM_TYPES_EN_TO_JA: Record<string, string> = {
 
 const roomTypeTranslator = createBidirectionalTranslator(
   ROOM_TYPES_JA_TO_EN,
-  ROOM_TYPES_EN_TO_JA
+  ROOM_TYPES_EN_TO_JA,
 );
 
 /**
@@ -299,17 +300,17 @@ export const convertRoomTypeToJapanese = roomTypeTranslator.toJapanese;
 // ============================================================
 
 const AREAS_JA_TO_EN = {
-  "ダウンタウン": "downtown",
-  "キツラノ": "kitsilano",
-  "バンクーバーウエストサイド": "vancouver_west_side",
-  "イーストバンクーバー": "east_vancouver",
-  "ノースバンクーバー": "north_vancouver",
-  "ウェストバンクーバー": "west_vancouver",
-  "バーナビー": "burnaby",
-  "リッチモンド": "richmond",
-  "ニューウエストミニスター": "new_westminster",
-  "サレー": "surrey",
-  "その他": "other",
+  ダウンタウン: "downtown",
+  キツラノ: "kitsilano",
+  バンクーバーウエストサイド: "vancouver_west_side",
+  イーストバンクーバー: "east_vancouver",
+  ノースバンクーバー: "north_vancouver",
+  ウェストバンクーバー: "west_vancouver",
+  バーナビー: "burnaby",
+  リッチモンド: "richmond",
+  ニューウエストミニスター: "new_westminster",
+  サレー: "surrey",
+  その他: "other",
 } as const;
 
 const AREAS_EN_TO_JA: Record<string, string> = {
@@ -328,7 +329,7 @@ const AREAS_EN_TO_JA: Record<string, string> = {
 
 const areasTranslator = createBidirectionalTranslator(
   AREAS_JA_TO_EN,
-  AREAS_EN_TO_JA
+  AREAS_EN_TO_JA,
 );
 
 /**
@@ -365,7 +366,7 @@ const WORK_TYPES_EN_TO_JA: Record<string, string> = {
 
 const workTypesTranslator = createBidirectionalTranslator(
   WORK_TYPES_JA_TO_EN,
-  WORK_TYPES_EN_TO_JA
+  WORK_TYPES_EN_TO_JA,
 );
 
 /**
@@ -384,10 +385,10 @@ export const convertWorkTypeToJapanese = workTypesTranslator.toJapanese;
 
 const MARKET_CONDITIONS_JA_TO_EN = {
   "新品・未使用": "new",
-  "未使用に近い": "like_new",
-  "目立った傷や汚れなし": "good",
-  "やや傷や汚れあり": "fair",
-  "傷や汚れあり": "poor",
+  未使用に近い: "like_new",
+  目立った傷や汚れなし: "good",
+  やや傷や汚れあり: "fair",
+  傷や汚れあり: "poor",
 } as const;
 
 const MARKET_CONDITIONS_EN_TO_JA: Record<string, string> = {
@@ -400,7 +401,7 @@ const MARKET_CONDITIONS_EN_TO_JA: Record<string, string> = {
 
 const marketConditionsTranslator = createBidirectionalTranslator(
   MARKET_CONDITIONS_JA_TO_EN,
-  MARKET_CONDITIONS_EN_TO_JA
+  MARKET_CONDITIONS_EN_TO_JA,
 );
 
 /**

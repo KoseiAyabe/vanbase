@@ -145,7 +145,9 @@ const SettingsPage = () => {
             <ArrowLeft className="h-5 w-5" />
             <span className="text-sm font-medium">戻る</span>
           </Link>
-          <p className="text-base font-semibold text-gray-900">アカウント設定</p>
+          <p className="text-base font-semibold text-gray-900">
+            アカウント設定
+          </p>
           <div className="w-16" />
         </div>
       </header>
@@ -158,7 +160,7 @@ const SettingsPage = () => {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="group relative h-24 w-24 overflow-hidden rounded-full bg-gray-200 focus:outline-none focus:ring-2 focus:ring-[#F90115] focus:ring-offset-2"
+                className="group relative h-24 w-24 overflow-hidden rounded-full bg-gray-200 focus:ring-2 focus:ring-[#F90115] focus:ring-offset-2 focus:outline-none"
                 aria-label="プロフィール画像を選択"
               >
                 {displayUrl ? (
@@ -184,9 +186,7 @@ const SettingsPage = () => {
                 className="hidden"
                 onChange={handleFileSelect}
               />
-              <p className="text-xs text-gray-400">
-                タップして画像を変更
-              </p>
+              <p className="text-xs text-gray-400">タップして画像を変更</p>
             </div>
 
             {/* Username section */}
@@ -219,9 +219,7 @@ const SettingsPage = () => {
           {notice ? (
             <p className="mt-4 text-sm text-green-600">{notice}</p>
           ) : null}
-          {error ? (
-            <p className="mt-4 text-sm text-red-600">{error}</p>
-          ) : null}
+          {error ? <p className="mt-4 text-sm text-red-600">{error}</p> : null}
         </div>
       </main>
 

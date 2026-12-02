@@ -104,12 +104,18 @@ export async function POST(request: NextRequest) {
   const postId = body.postId;
 
   if (!postId || typeof postId !== "string") {
-    return NextResponse.json({ message: "postId is required" }, { status: 400 });
+    return NextResponse.json(
+      { message: "postId is required" },
+      { status: 400 },
+    );
   }
 
   const { error } = await supabaseAdmin
     .from("saved_posts")
-    .upsert({ user_id: userId, post_id: postId }, { onConflict: "user_id,post_id" });
+    .upsert(
+      { user_id: userId, post_id: postId },
+      { onConflict: "user_id,post_id" },
+    );
 
   if (error) {
     return NextResponse.json({ message: error.message }, { status: 500 });

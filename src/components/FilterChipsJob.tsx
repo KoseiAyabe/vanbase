@@ -7,8 +7,8 @@ import SortFilter from "./SortFilter";
 // $0, $10〜$30 ($1刻み), $30〜$100 ($5刻み), $100+
 export const JOB_STOPS = [
   0,
-  ...Array.from({ length: 21 }, (_, i) => 10 + i),       // 10,11,...,30
-  ...Array.from({ length: 14 }, (_, i) => 35 + i * 5),    // 35,40,...,100
+  ...Array.from({ length: 21 }, (_, i) => 10 + i), // 10,11,...,30
+  ...Array.from({ length: 14 }, (_, i) => 35 + i * 5), // 35,40,...,100
   101, // sentinel for $100+
 ];
 
@@ -32,16 +32,16 @@ const FilterChipsJob = () => {
           defaultMaxIdx={JOB_DEFAULT_MAX_IDX}
           formatStop={formatJobStop}
           openEndedMax
-          className="flex-1 min-w-0"
+          className="min-w-0 flex-1"
         />
         <button
           type="button"
-          className="flex flex-1 min-w-0 items-center justify-center gap-1 rounded-full bg-[var(--accent-soft)] px-3 py-2 text-sm font-medium text-[var(--accent-strong)] shadow-sm ring-1 ring-[var(--accent-strong)]/10 transition hover:bg-[var(--accent-soft)]/80"
+          className="flex min-w-0 flex-1 items-center justify-center gap-1 rounded-full bg-[var(--accent-soft)] px-3 py-2 text-sm font-medium text-[var(--accent-strong)] shadow-sm ring-1 ring-[var(--accent-strong)]/10 transition hover:bg-[var(--accent-soft)]/80"
         >
           <span className="truncate">エリア</span>
           <ChevronDown className="h-4 w-4 shrink-0 text-[var(--accent-strong)]" />
         </button>
-        <SortFilter className="flex-1 min-w-0" />
+        <SortFilter className="min-w-0 flex-1" />
       </div>
     </div>
   );

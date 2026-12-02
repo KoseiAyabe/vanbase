@@ -44,12 +44,10 @@ const policyItems: MenuItem[] = [
   { label: "コミュニティガイドライン", icon: Users, href: "/guidelines" },
 ];
 
-const sectionTitleClass =
-  "px-5 py-4 text-sm font-semibold text-gray-500";
+const sectionTitleClass = "px-5 py-4 text-sm font-semibold text-gray-500";
 
 const listItemClass =
   "flex w-full items-center justify-between border-t border-gray-200 px-5 py-4 text-left";
-
 
 const MyPage = () => {
   const router = useRouter();
@@ -123,19 +121,17 @@ const MyPage = () => {
           <p className="mt-6 text-[24px] font-semibold tracking-[-0.015em] text-gray-900">
             {username || "ユーザー名未設定"}
           </p>
-          {email && (
-            <p className="mt-1 text-sm text-gray-500">{email}</p>
-          )}
+          {email && <p className="mt-1 text-sm text-gray-500">{email}</p>}
           <div className="mt-4 flex justify-center gap-10 text-[17px] font-medium text-gray-600">
             <p>投稿数：0件</p>
             <p>保存：0件</p>
           </div>
           <button
-          type="button"
-          onClick={handleLogout}
-          className="mt-4 rounded-full bg-[#F90115] px-6 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#d80012]"
-        >
-          ログアウト
+            type="button"
+            onClick={handleLogout}
+            className="mt-4 rounded-full bg-[#F90115] px-6 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#d80012]"
+          >
+            ログアウト
           </button>
         </section>
 

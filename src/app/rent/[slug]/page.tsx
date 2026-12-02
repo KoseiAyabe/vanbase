@@ -112,8 +112,8 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
     value: string;
     href: string;
   }[] = [
-      ...(rentDetail.contact.email
-        ? [
+    ...(rentDetail.contact.email
+      ? [
           {
             label: "メールで問い合わせる",
             icon: <Mail className="h-5 w-5" aria-hidden />,
@@ -121,9 +121,9 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
             href: `mailto:${rentDetail.contact.email}?subject=${encodeURIComponent(inquirySubject)}`,
           },
         ]
-        : []),
-      ...(rentDetail.contact.phone
-        ? [
+      : []),
+    ...(rentDetail.contact.phone
+      ? [
           {
             label: "SMSで問い合わせる",
             icon: <Phone className="h-5 w-5" aria-hidden />,
@@ -131,9 +131,9 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
             href: `sms:${rentDetail.contact.phone}?body=${encodeURIComponent(inquirySubject)}`,
           },
         ]
-        : []),
-      ...(rentDetail.contact.lineId
-        ? [
+      : []),
+    ...(rentDetail.contact.lineId
+      ? [
           {
             label: "LINEで問い合わせる",
             icon: <Share2 className="h-5 w-5" aria-hidden />,
@@ -141,8 +141,8 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
             href: `line://ti/p/${rentDetail.contact.lineId}`,
           },
         ]
-        : []),
-    ];
+      : []),
+  ];
 
   const contactGridCols =
     contactMethods.length <= 1
@@ -151,8 +151,7 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
         ? "grid-cols-1 sm:grid-cols-2"
         : "grid-cols-1 sm:grid-cols-3";
 
-  const contactTextSize =
-    contactMethods.length <= 2 ? "text-sm" : "text-xs";
+  const contactTextSize = contactMethods.length <= 2 ? "text-sm" : "text-xs";
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-gray-900">
@@ -166,7 +165,9 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
             <ArrowLeft className="h-5 w-5" />
             <span className="hidden sm:inline">戻る</span>
           </Link>
-          <p className="text-base font-semibold text-gray-900">賃貸：詳細ページ</p>
+          <p className="text-base font-semibold text-gray-900">
+            賃貸：詳細ページ
+          </p>
           <button
             type="button"
             className="flex items-center justify-center rounded-full p-2 text-gray-500 transition hover:text-[var(--accent-strong)]"
@@ -184,19 +185,19 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
             altText={rentDetail.title}
           />
           {rentDetail.status === "closed" && (
-            <span className="absolute left-3 top-3 rounded-full bg-slate-500/80 px-4 py-1.5 text-sm font-semibold text-white">
+            <span className="absolute top-3 left-3 rounded-full bg-slate-500/80 px-4 py-1.5 text-sm font-semibold text-white">
               募集終了
             </span>
           )}
           {rentDetail.status === "open" && (
-            <span className="absolute left-3 top-3 rounded-full bg-red-500/80 px-4 py-1.5 text-sm font-semibold text-white">
+            <span className="absolute top-3 left-3 rounded-full bg-red-500/80 px-4 py-1.5 text-sm font-semibold text-white">
               募集中
             </span>
           )}
         </div>
 
         <section className="mt-3 space-y-5 bg-white px-5 py-6 shadow-sm ring-1 ring-gray-100">
-          <h1 className="text-2xl font-semibold leading-8 text-gray-900">
+          <h1 className="text-2xl leading-8 font-semibold text-gray-900">
             {rentDetail.title}
           </h1>
 
@@ -211,12 +212,16 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
             <div className="flex items-center gap-2">
               <CircleDollarSign className="h-4 w-4 text-gray-400" />
               <span className="w-20 text-gray-500">家賃</span>
-              <span className="text-lg font-bold text-[var(--accent-strong)]">{priceLabel}</span>
+              <span className="text-lg font-bold text-[var(--accent-strong)]">
+                {priceLabel}
+              </span>
             </div>
             <div className="flex items-center gap-2">
               <BadgeDollarSign className="h-4 w-4 text-gray-400" />
               <span className="w-20 text-gray-500">デポジット</span>
-              <span className="font-semibold text-gray-900">{depositLabel}</span>
+              <span className="font-semibold text-gray-900">
+                {depositLabel}
+              </span>
             </div>
             <div className="flex items-center gap-2">
               <CalendarClock className="h-4 w-4 text-gray-400" />
@@ -228,7 +233,7 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
             <div className="flex items-center gap-2">
               <User className="h-4 w-4 text-gray-400" />
               <span className="w-20 text-gray-500">投稿者</span>
-              <span className="font-semibold text-gray-900 flex items-center gap-1">
+              <span className="flex items-center gap-1 font-semibold text-gray-900">
                 {rentDetail.postedByAvatarUrl ? (
                   <Image
                     src={getPostImageUrl(rentDetail.postedByAvatarUrl)}
@@ -241,7 +246,7 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
                   <User className="h-4 w-4 text-gray-400" />
                 )}
                 {rentDetail.postedBy}
-                </span>
+              </span>
             </div>
           </dl>
 
@@ -263,7 +268,9 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
           <dl className="space-y-4 text-sm text-gray-800">
             <div className="flex flex-col gap-1">
               <span className="text-gray-500">部屋の種類</span>
-              <span className="font-semibold">{rentDetail.rentDetails.roomType}</span>
+              <span className="font-semibold">
+                {rentDetail.rentDetails.roomType}
+              </span>
             </div>
             <div className="flex flex-col gap-1">
               <span className="text-gray-500">エリア</span>
@@ -271,13 +278,13 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
             </div>
             <div className="flex flex-col gap-1">
               <span className="text-gray-500">住所</span>
-              <span className="font-semibold leading-6">
+              <span className="leading-6 font-semibold">
                 {rentDetail.rentDetails.address}
               </span>
             </div>
             <div className="flex flex-col gap-1">
               <span className="text-gray-500">アクセス</span>
-              <span className="font-semibold leading-6">
+              <span className="leading-6 font-semibold">
                 {rentDetail.rentDetails.access}
               </span>
             </div>
@@ -330,12 +337,18 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
           </dl>
 
           <h2 className="text-lg font-semibold text-gray-900">詳細説明</h2>
-          <ExpandableText text={rentDetail.description} maxLength={100} showToggle={true} />
+          <ExpandableText
+            text={rentDetail.description}
+            maxLength={100}
+            showToggle={true}
+          />
         </section>
 
         {rentDetail.status !== "closed" && (
           <section className="mt-3 space-y-5 bg-white px-5 py-6 shadow-sm ring-1 ring-gray-100">
-            <h3 className="text-lg font-semibold text-gray-900">お問い合わせ先</h3>
+            <h3 className="text-lg font-semibold text-gray-900">
+              お問い合わせ先
+            </h3>
 
             {contactMethods.length === 0 ? (
               <p className="text-sm text-gray-600">

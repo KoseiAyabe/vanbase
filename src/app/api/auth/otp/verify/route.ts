@@ -61,10 +61,7 @@ export async function POST(request: Request) {
         );
       }
 
-      return NextResponse.json(
-        { message: error.message },
-        { status: 400 },
-      );
+      return NextResponse.json({ message: error.message }, { status: 400 });
     }
 
     await clearOtpLock(email);
@@ -84,15 +81,13 @@ export async function POST(request: Request) {
       );
     }
 
-    const { error: profileError } = await supabaseAdmin
-      .from("profiles")
-      .upsert(
-        {
-          id: userId,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "id" },
-      );
+    const { error: profileError } = await supabaseAdmin.from("profiles").upsert(
+      {
+        id: userId,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "id" },
+    );
 
     if (profileError) {
       return NextResponse.json(
@@ -100,12 +95,12 @@ export async function POST(request: Request) {
         { status: 500 },
       );
     }
-    
+
     return NextResponse.json({ session: data.session });
   } catch (error) {
     console.error("OTP Verify Error:", error);
     return NextResponse.json(
-      { 
+      {
         message: "サーバーエラーが発生しました。",
         error: error instanceof Error ? error.message : JSON.stringify(error),
       },

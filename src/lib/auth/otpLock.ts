@@ -1,9 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import {
-  OTP_LOCK_SECONDS,
-  OTP_MAX_ATTEMPTS,
-} from "@/config/auth";
+import { OTP_LOCK_SECONDS, OTP_MAX_ATTEMPTS } from "@/config/auth";
 
 export type OtpLockState = {
   isLocked: boolean;
@@ -11,9 +8,7 @@ export type OtpLockState = {
   failedAttempts: number;
 };
 
-export async function getOtpLockState(
-  email: string,
-): Promise<OtpLockState> {
+export async function getOtpLockState(email: string): Promise<OtpLockState> {
   const { data, error } = await supabaseAdmin
     .from("auth_otp_locks")
     .select("email, failed_attempts, locked_until")
@@ -83,7 +78,7 @@ export async function recordOtpFailure(email: string) {
         last_attempt_at: now.toISOString(),
         updated_at: now.toISOString(),
       },
-      { onConflict: "email" }
+      { onConflict: "email" },
     )
     .select("failed_attempts, locked_until")
     .single();
@@ -97,18 +92,16 @@ export async function recordOtpFailure(email: string) {
 
 export async function clearOtpLock(email: string) {
   const now = new Date().toISOString();
-  const { error } = await supabaseAdmin
-    .from("auth_otp_locks")
-    .upsert(
-      {
-        email,
-        failed_attempts: 0,
-        locked_until: null,
-        last_attempt_at: now,
-        updated_at: now,
-      },
-      { onConflict: "email" },
-    );
+  const { error } = await supabaseAdmin.from("auth_otp_locks").upsert(
+    {
+      email,
+      failed_attempts: 0,
+      locked_until: null,
+      last_attempt_at: now,
+      updated_at: now,
+    },
+    { onConflict: "email" },
+  );
 
   if (error) {
     throw error;
