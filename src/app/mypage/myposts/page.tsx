@@ -180,7 +180,7 @@ const MyPostsPage = () => {
     } finally {
       changingRef.current.delete(postId);
     }
-  }, []);
+  }, [activeTab]);
 
   const fetchPosts = useCallback(
     async (status: string, cursor?: Cursor) => {
@@ -225,12 +225,17 @@ const MyPostsPage = () => {
     [],
   );
 
-  // Fetch on tab change
-  useEffect(() => {
-    if (isChecking) return;
+  const handleTabChange = (tabKey: string) => {
+    if (tabKey === activeTab) return;
     setPosts([]);
     setNextCursor(null);
     setHasMore(true);
+    setActiveTab(tabKey);
+  };
+
+  // Fetch on tab change
+  useEffect(() => {
+    if (isChecking) return;
     fetchPosts(activeTab);
   }, [activeTab, isChecking, fetchPosts]);
 
@@ -285,7 +290,7 @@ const MyPostsPage = () => {
               <button
                 key={tab.key}
                 type="button"
-                onClick={() => setActiveTab(tab.key)}
+                onClick={() => handleTabChange(tab.key)}
                 className={`relative flex flex-1 items-center justify-center py-3 text-sm font-medium transition ${
                   activeTab === tab.key
                     ? "text-[var(--accent-strong)]"

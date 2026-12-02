@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Camera, CircleUserRound } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { supabaseAuth } from "@/lib/supabase/client";
 import { normalizeUsername } from "@/lib/auth/username";
@@ -161,10 +162,13 @@ const SettingsPage = () => {
                 aria-label="プロフィール画像を選択"
               >
                 {displayUrl ? (
-                  <img
+                  <Image
                     src={displayUrl}
                     alt="アバター"
+                    width={96}
+                    height={96}
                     className="h-full w-full object-cover"
+                    unoptimized
                   />
                 ) : (
                   <CircleUserRound className="mx-auto h-10 w-10 text-gray-500" />

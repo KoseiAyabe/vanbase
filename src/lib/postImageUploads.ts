@@ -36,10 +36,6 @@ async function retryWithBackoff<T>(
       
       if (attempt < maxAttempts - 1) {
         const delay = initialDelay * Math.pow(2, attempt);
-        console.log(
-          `アップロード失敗 (試行 ${attempt + 1}/${maxAttempts})。${delay}ms後に再試行します...`,
-          error,
-        );
         await sleep(delay);
       }
     }
@@ -65,7 +61,7 @@ async function buildUploads(postId: string, files: File[]) {
   }
 
   // セッション情報の確認
-  const { data: { session }, error: sessionError } = await supabaseAuth.auth.getSession();
+  const { data: { session } } = await supabaseAuth.auth.getSession();
   if (!session) {
     throw new Error("ログインセッションが見つかりません。再度ログインしてください。");
   }
@@ -105,25 +101,6 @@ async function buildUploads(postId: string, files: File[]) {
       width: dimensions.width,
       height: dimensions.height,
     });
-  }
-
-  return uploads;
-}
-
-export async function uploadPostImages(postId: string, files: File[]) {
-  const uploads = await buildUploads(postId, files);
-
-  const { error } = await supabaseAuth
-    .from("post_images")
-    .insert(
-      uploads.map((upload) => ({
-        post_id: postId,
-        ...upload,
-      }))
-    );
-
-  if (error) {
-    throw new Error(error.message);
   }
 
   return uploads;

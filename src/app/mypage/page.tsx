@@ -14,6 +14,7 @@ import {
   Shield,
   Users,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { supabaseAuth } from "@/lib/supabase/client";
 import { useAuthGuard } from "@/lib/auth/useAuthGuard";
@@ -107,10 +108,13 @@ const MyPage = () => {
         <section className="border-b border-gray-200 bg-white px-6 py-5 text-center">
           <div className="mx-auto flex h-32 w-32 items-center justify-center overflow-hidden rounded-full bg-gray-200">
             {profile?.avatar_url ? (
-              <img
+              <Image
                 src={getAvatarUrl(profile.avatar_url)}
                 alt="アバター"
+                width={128}
+                height={128}
                 className="h-full w-full object-cover"
+                unoptimized
               />
             ) : (
               <CircleUserRound className="h-12 w-12 text-gray-500" />

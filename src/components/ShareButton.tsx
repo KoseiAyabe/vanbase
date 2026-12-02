@@ -28,8 +28,8 @@ export default function ShareButton({
       await navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch (error) {
-      console.error("Failed to copy URL", error);
+    } catch {
+      // Clipboard can be unavailable (e.g. no permission); the share sheet below still works
     }
 
     // Web Share API が利用可能な場合、共有メニューを開く
@@ -40,8 +40,8 @@ export default function ShareButton({
           text: `${title} - ${area}`,
           url: url,
         });
-      } catch (error) {
-        console.log("Share cancelled");
+      } catch {
+        // The user closed the share sheet
       }
     }
   };

@@ -25,7 +25,6 @@ export type JobSummary = {
   description: string;
   postedAt: string;
   imageUrl: string;
-  isLiked: boolean;
 };
 
 export type JobDetail = {
@@ -75,7 +74,6 @@ function mapToSummary(record: PostFeedRecord): JobSummary {
     description: record.description,
     postedAt: formatDateTime(record.created_at),
     imageUrl,
-    isLiked: false,
   };
 }
 

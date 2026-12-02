@@ -16,8 +16,8 @@ import {
   Phone,
   Share2,
   MailWarning,
-  Flag,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -211,13 +211,11 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
             <div className="flex items-center gap-2">
               <CircleDollarSign className="h-4 w-4 text-gray-400" />
               <span className="w-20 text-gray-500">家賃</span>
-              {/* <span className="text-lg font-bold text-[var(--accent-strong)]">{rentDetail.priceMonthly}/月</span> */}
               <span className="text-lg font-bold text-[var(--accent-strong)]">{priceLabel}</span>
             </div>
             <div className="flex items-center gap-2">
               <BadgeDollarSign className="h-4 w-4 text-gray-400" />
               <span className="w-20 text-gray-500">デポジット</span>
-              {/* <span className="font-semibold text-gray-900">{rentDetail.rentDetails.deposit}</span> */}
               <span className="font-semibold text-gray-900">{depositLabel}</span>
             </div>
             <div className="flex items-center gap-2">
@@ -232,9 +230,11 @@ export default async function RentDetailPage({ params }: RentDetailPageProps) {
               <span className="w-20 text-gray-500">投稿者</span>
               <span className="font-semibold text-gray-900 flex items-center gap-1">
                 {rentDetail.postedByAvatarUrl ? (
-                  <img
+                  <Image
                     src={getPostImageUrl(rentDetail.postedByAvatarUrl)}
                     alt=""
+                    width={24}
+                    height={24}
                     className="h-6 w-6 rounded-full object-cover"
                   />
                 ) : (

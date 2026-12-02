@@ -16,6 +16,7 @@ import {
   Share2,
   MailWarning,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -207,9 +208,11 @@ export default async function MarketDetailPage({
               <span className="w-20 text-gray-500">投稿者</span>
               <span className="font-semibold text-gray-900 flex items-center gap-1">
                 {marketDetail.postedByAvatarUrl ? (
-                <img
+                <Image
                   src={getPostImageUrl(marketDetail.postedByAvatarUrl)}
                   alt=""
+                  width={24}
+                  height={24}
                   className="h-6 w-6 rounded-full object-cover"
                 />
               ) : (

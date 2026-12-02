@@ -19,8 +19,7 @@ const supabaseClient = createClient(supabaseUrl, SUPABASE_ANON_KEY, {
   },
 });
 
-// 後方互換性のため、同じクライアントを3つの名前でエクスポート
-export const supabase = supabaseClient;
+// 後方互換性のため、同じクライアントを2つの名前でエクスポート
 export const supabaseAuth = supabaseClient;
 export const supabaseStorage = supabaseClient;
 

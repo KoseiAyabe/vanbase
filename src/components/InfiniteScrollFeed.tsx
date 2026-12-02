@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 type Props<T extends { id: string }> = {
   initialItems: T[];
@@ -19,41 +19,35 @@ export default function InfiniteScrollFeed<T extends { id: string }>({
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
-
-  // Refs to avoid stale closures in the observer callback
-  const loadMoreRef = useRef(loadMore);
+  // Blocks a second request before the loading state has re-rendered
   const loadingRef = useRef(false);
-  const hasMoreRef = useRef(initialHasMore);
-  const itemsLengthRef = useRef(initialItems.length);
 
-  // Keep refs in sync with latest render values
-  loadMoreRef.current = loadMore;
-  hasMoreRef.current = hasMore;
-  itemsLengthRef.current = items.length;
+  // Effect event: always sees the latest items, hasMore and loadMore without re-creating the observer
+  const handleIntersect = useEffectEvent(() => {
+    if (!hasMore || loadingRef.current) return;
+
+    loadingRef.current = true;
+    setLoading(true);
+    setLoadError(false);
+
+    loadMore(items.length)
+      .then(({ items: newItems, hasMore: newHasMore }) => {
+        setItems((prev) => [...prev, ...newItems]);
+        setHasMore(newHasMore);
+      })
+      .catch(() => setLoadError(true))
+      .finally(() => {
+        loadingRef.current = false;
+        setLoading(false);
+      });
+  });
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
 
     const observer = new IntersectionObserver((entries) => {
-      if (!entries[0].isIntersecting) return;
-      if (!hasMoreRef.current || loadingRef.current) return;
-
-      loadingRef.current = true;
-      setLoading(true);
-      setLoadError(false);
-
-      loadMoreRef
-        .current(itemsLengthRef.current)
-        .then(({ items: newItems, hasMore: newHasMore }) => {
-          setItems((prev) => [...prev, ...newItems]);
-          setHasMore(newHasMore);
-        })
-        .catch(() => setLoadError(true))
-        .finally(() => {
-          loadingRef.current = false;
-          setLoading(false);
-        });
+      if (entries[0].isIntersecting) handleIntersect();
     });
 
     observer.observe(sentinel);

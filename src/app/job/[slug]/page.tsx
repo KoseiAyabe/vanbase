@@ -17,6 +17,7 @@ import {
   Share2,
   MailWarning,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -224,9 +225,11 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
               <span className="w-20 text-gray-500">投稿者</span>
               <span className="font-semibold text-gray-900 flex items-center gap-1">
                 {jobDetail.postedByAvatarUrl ? (
-                <img
+                <Image
                   src={getPostImageUrl(jobDetail.postedByAvatarUrl)}
                   alt=""
+                  width={24}
+                  height={24}
                   className="h-6 w-6 rounded-full object-cover"
                 />
               ) : (
@@ -283,16 +286,6 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
             {jobDetail.jobDetails.requirements.length > 0 && (
               <div className="flex flex-col gap-2">
                 <span className="text-gray-500">応募条件</span>
-                {/* <div className="flex flex-wrap gap-2">
-                  {jobDetail.jobDetails.requirements.map((requirement) => (
-                    <span
-                      key={requirement}
-                      className="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-800"
-                    >
-                      {requirement}
-                    </span>
-                  ))}
-                </div> */}
                 <span className="font-semibold">
                 {jobDetail.jobDetails.requirements}
               </span>

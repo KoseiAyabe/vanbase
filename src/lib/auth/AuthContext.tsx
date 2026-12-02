@@ -8,6 +8,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import type { Session } from "@supabase/supabase-js";
 import { supabaseAuth } from "@/lib/supabase/client";
 import type { ProfileData } from "@/lib/auth/useAuthGuard";
 
@@ -64,9 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     saveCachedProfile(p);
   }, []);
 
-  const fetchProfile = useCallback(async () => {
-    const { data } = await supabaseAuth.auth.getSession();
-    const session = data.session;
+  const loadProfile = useCallback(async (session: Session | null) => {
     if (!session) {
       setEmail(null);
       setProfile(null);
@@ -94,18 +93,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setIsLoading(false);
   }, [setProfile]);
 
+  const fetchProfile = useCallback(async () => {
+    const { data } = await supabaseAuth.auth.getSession();
+    await loadProfile(data.session);
+  }, [loadProfile]);
+
   const clear = useCallback(() => {
     setEmail(null);
     setProfile(null);
   }, [setProfile]);
 
   useEffect(() => {
-    fetchProfile();
-
+    // INITIAL_SESSION fires right after subscribing, so this also covers the first load
     const { data: listener } = supabaseAuth.auth.onAuthStateChange(
-      (event) => {
+      (event, session) => {
         if (event === "SIGNED_OUT") {
           clear();
+          return;
+        }
+        if (event === "INITIAL_SESSION" || event === "SIGNED_IN") {
+          // Deferred: supabase-js advises against awaiting work inside this callback
+          setTimeout(() => void loadProfile(session), 0);
         }
       },
     );
@@ -113,7 +121,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       listener.subscription.unsubscribe();
     };
-  }, [fetchProfile, clear]);
+  }, [loadProfile, clear]);
 
   const value = useMemo(
     () => ({ email, profile, isLoading, setProfile, fetchProfile, clear }),

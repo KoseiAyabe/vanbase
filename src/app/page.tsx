@@ -33,7 +33,7 @@ export default async function Home({ searchParams }: HomeProps) {
   const sort = typeof params.sort === "string" ? params.sort : undefined;
   const openOnly = params.openOnly === "true";
 
-  let rentListings = await fetchRentListings({
+  const rentListings = await fetchRentListings({
     minPrice,
     maxPrice,
     keyword,

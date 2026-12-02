@@ -22,7 +22,6 @@ export type MarketSummary = {
   description: string;
   postedAt: string;
   imageUrl: string;
-  isLiked: boolean;
 };
 
 export type MarketDetail = {
@@ -52,10 +51,6 @@ export type MarketDetail = {
 
 function mapToSummary(record: PostFeedRecord): MarketSummary {
   const imageUrl = getListingImage(record);
-  const priceLabel =
-    record.money === 0
-      ? "無料"
-      : record.money.toString().includes(".");
 
   return {
     id: record.id,
@@ -67,7 +62,6 @@ function mapToSummary(record: PostFeedRecord): MarketSummary {
     description: record.description,
     postedAt: formatDateTime(record.created_at),
     imageUrl,
-    isLiked: false,
   };
 }
 

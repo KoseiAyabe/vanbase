@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 type PostImageCarouselProps = {
   images: string[];
@@ -11,10 +11,13 @@ type PostImageCarouselProps = {
 const PostImageCarousel = ({ images, altText }: PostImageCarouselProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [prevImageCount, setPrevImageCount] = useState(images.length);
 
-  useEffect(() => {
+  // Reset to the first image when the image set changes (adjusting state during render)
+  if (images.length !== prevImageCount) {
+    setPrevImageCount(images.length);
     setActiveIndex(0);
-  }, [images.length]);
+  }
 
   const updateActiveIndex = () => {
     const container = containerRef.current;

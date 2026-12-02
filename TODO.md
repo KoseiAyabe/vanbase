@@ -10,15 +10,15 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [x] Create this TODO list
 
 ### Step 1. Safety and build
-- [ ] Upgrade `next` to a patched 16.x and align `eslint-config-next`; resolve `npm audit` findings
-- [ ] Stop logging auth responses to the console; clean up remaining `console.*` calls
-- [ ] Validate the `next` redirect parameter on login and profile setup (same-origin paths only)
-- [ ] Show a proper error when OTP verification returns an unexpected response
-- [ ] Get `npm run lint` to zero errors and warnings
-- [ ] Remove unused code and assets (unused mock data, `authServer.ts`, unused exports, commented-out JSX, Next.js template SVGs, unused logo sample, empty folders)
-- [ ] Restrict `images.remotePatterns` to the project's own Supabase host
-- [ ] Quote search keywords correctly in PostgREST filters
-- [ ] Ignore `.claude/settings.local.json`; allow `.env.example`
+- [x] Upgrade `next` to a patched 16.x and align `eslint-config-next`; resolve `npm audit` findings
+- [x] Stop logging auth responses to the console; clean up remaining `console.*` calls
+- [x] Validate the `next` redirect parameter on login and profile setup (same-origin paths only)
+- [x] Show a proper error when OTP verification returns an unexpected response
+- [x] Get `npm run lint` to zero errors and warnings
+- [x] Remove unused code and assets (unused mock data, `authServer.ts`, unused exports, commented-out JSX, Next.js template SVGs, unused logo sample, empty folders)
+- [x] Restrict `images.remotePatterns` to the project's own Supabase host
+- [x] Quote search keywords correctly in PostgREST filters
+- [x] Ignore `.claude/settings.local.json`; allow `.env.example`
 
 ### Step 2. Formatting
 - [ ] Add a Prettier config (with the Tailwind plugin) and `format` / `format:check` scripts

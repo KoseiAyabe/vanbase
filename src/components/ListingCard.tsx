@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Bookmark, MapPin, DollarSign, Share2 } from "lucide-react";
+import { Bookmark, MapPin, Share2 } from "lucide-react";
 import { ReactNode, useState } from "react";
 import { useSavePost } from "@/lib/hooks/useSavePost";
 
@@ -14,7 +14,6 @@ export interface ListingCardData {
   postedAt: string;
   imageUrl: string;
   slug: string;
-  isLiked?: boolean;
   subtitle?: string;
 }
 
@@ -62,8 +61,8 @@ const ListingCard = <T extends ListingCardData>({
       await navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch (error) {
-      console.error("Failed to copy URL", error);
+    } catch {
+      // Clipboard can be unavailable (e.g. no permission); the share sheet below still works
     }
 
     // Web Share API が利用可能な場合、共有メニューを開く
@@ -74,8 +73,8 @@ const ListingCard = <T extends ListingCardData>({
           text: `${title} - ${area}`,
           url: url,
         });
-      } catch (error) {
-        console.log("Share cancelled");
+      } catch {
+        // The user closed the share sheet
       }
     }
   };

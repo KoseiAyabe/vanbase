@@ -100,9 +100,9 @@ const RentEditPage = ({ params }: { params: Promise<{ slug: string }> }) => {
       setAddress(d.address_rough ?? "");
       setAccess(d.access ?? "");
       setDeposit(d.deposit != null ? String(d.deposit) : "0");
-      setEarliestMoveInDate(
-        d.available_from ? d.available_from.split("T")[0] : today,
-      );
+      if (d.available_from) {
+        setEarliestMoveInDate(d.available_from.split("T")[0]);
+      }
 
       const conditions = (d.move_in_conditions ?? []) as string[];
       const stdConditions: string[] = [];

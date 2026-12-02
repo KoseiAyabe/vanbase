@@ -56,11 +56,20 @@ const PriceRangeFilter = ({
 
   const [minIdx, setMinIdx] = useState(resolvedMinIdx);
   const [maxIdx, setMaxIdx] = useState(resolvedMaxIdx);
+  const [prevResolved, setPrevResolved] = useState({
+    min: resolvedMinIdx,
+    max: resolvedMaxIdx,
+  });
 
-  useEffect(() => {
+  // Sync the slider with the URL when it changes (adjusting state during render)
+  if (
+    prevResolved.min !== resolvedMinIdx ||
+    prevResolved.max !== resolvedMaxIdx
+  ) {
+    setPrevResolved({ min: resolvedMinIdx, max: resolvedMaxIdx });
     setMinIdx(resolvedMinIdx);
     setMaxIdx(resolvedMaxIdx);
-  }, [resolvedMinIdx, resolvedMaxIdx]);
+  }
 
   const fmt = useCallback(
     (idx: number) => {
@@ -281,9 +290,3 @@ const PriceRangeFilter = ({
 };
 
 export default PriceRangeFilter;
-
-export function uniformStops(min: number, max: number, step: number): number[] {
-  const result: number[] = [];
-  for (let v = min; v <= max; v += step) result.push(v);
-  return result;
-}

@@ -1,6 +1,7 @@
 "use client";
 
 import { Camera, X } from "lucide-react";
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   DndContext,
@@ -56,10 +57,12 @@ const SortableImage = ({
         isDragging ? "z-10 opacity-50 ring-2 ring-[var(--accent-strong)]" : ""
       }`}
     >
-      <img
+      <Image
         src={previewUrl}
         alt={`写真${index + 1}`}
-        className="h-full w-full cursor-grab object-cover active:cursor-grabbing"
+        fill
+        unoptimized
+        className="cursor-grab object-cover active:cursor-grabbing"
         draggable={false}
         {...attributes}
         {...listeners}
@@ -102,6 +105,8 @@ const PostImageUploader = ({ items, onChange }: PostImageUploaderProps) => {
       objectUrls.push(url);
       return url;
     });
+    // Object URLs must be created and revoked in the same effect to stay correct under StrictMode
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPreviews(nextPreviews);
     return () => {
       objectUrls.forEach((url) => URL.revokeObjectURL(url));
