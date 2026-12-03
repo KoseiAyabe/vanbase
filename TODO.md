@@ -61,7 +61,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [x] My Page: real post and saved counts (#37); translated work types; consistent price display (rent and market without decimals, job wage with decimals)
 - [x] Show the extra notes on job and market detail pages; show the total result count (#3)
 - [x] Derive the post expiry text from config
-- [ ] Check the image size after cropping (and shrink large photos) instead of rejecting originals over 2 MB, so phone photos can be uploaded
+- [x] Check the image size after cropping (and shrink large photos) instead of rejecting originals over 2 MB, so phone photos can be uploaded
 - [ ] Remove controls that do nothing yet (report button and reports page, draft button)
 
 ### Step 6. Demo readiness
@@ -108,6 +108,7 @@ Checks that need a browser or a real account. They are collected here and done t
 - [ ] Add a photo to a post: the crop frame is landscape 4:3 (Step 4, B8)
 - [ ] Area filter: pick areas in the mobile chip (適用 and リセット) and in the desktop sidebar; "募集中のみ" on mobile (Step 5)
 - [ ] My Page shows the real numbers of posts and saved posts (Step 5)
+- [ ] Post a photo taken on a phone (often over 2 MB): it is accepted and shrunk to 1600px; an avatar to 512px (Step 5)
 - [ ] Local setup from the README: `supabase start` and `supabase db reset` run the migrations and `seed.sql` without errors
 
 ## Backlog (after release)

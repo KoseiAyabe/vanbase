@@ -11,7 +11,7 @@ import { uploadAvatar } from "@/lib/avatarUpload";
 import { getAvatarUrl } from "@/lib/avatarImage";
 import ImageCropModal from "@/components/ImageCropModal";
 import MyPageSubpage, { MyPageLoading } from "@/components/MyPageSubpage";
-import { AVATAR_IMAGE_TYPES } from "@/config/storage";
+import { AVATAR_IMAGE_TYPES, AVATAR_MAX_SIDE } from "@/config/storage";
 
 const SettingsPage = () => {
   const { isChecking } = useAuthGuard({ requireProfile: false });
@@ -199,6 +199,7 @@ const SettingsPage = () => {
       {cropSrc && (
         <ImageCropModal
           imageSrc={cropSrc}
+          maxSide={AVATAR_MAX_SIDE}
           onConfirm={handleCropConfirm}
           onCancel={handleCropCancel}
         />

@@ -26,6 +26,7 @@ import {
   MAX_IMAGE_FILE_SIZE_MB,
   MAX_POST_IMAGES,
   POST_IMAGE_ASPECT_RATIO,
+  POST_IMAGE_MAX_SIDE,
 } from "@/config/storage";
 
 type SortableImageProps = {
@@ -141,12 +142,6 @@ const PostImageUploader = ({ items, onChange }: PostImageUploaderProps) => {
         errors.push("画像ファイルのみ追加できます。");
         return;
       }
-      if (file.size > MAX_IMAGE_FILE_SIZE) {
-        errors.push(
-          `1枚あたり${MAX_IMAGE_FILE_SIZE_MB}MB以内の画像を選択してください。`,
-        );
-        return;
-      }
       if (availableSlots <= 0) {
         errors.push(`画像は最大${MAX_POST_IMAGES}枚まで選択できます。`);
         return;
@@ -167,6 +162,14 @@ const PostImageUploader = ({ items, onChange }: PostImageUploaderProps) => {
   const handleCropConfirm = useCallback(
     (croppedFile: File) => {
       if (currentCropSrc) URL.revokeObjectURL(currentCropSrc);
+      // The crop is already shrunk, so this only stops unusually heavy images
+      if (croppedFile.size > MAX_IMAGE_FILE_SIZE) {
+        setErrorMessage(
+          `1枚あたり${MAX_IMAGE_FILE_SIZE_MB}MB以内の画像にしてください。`,
+        );
+        shiftQueue(cropQueue);
+        return;
+      }
       const nextItems: ImageItem[] = [
         ...pendingItemsRef.current,
         { type: "new", id: crypto.randomUUID(), file: croppedFile },
@@ -257,10 +260,7 @@ const PostImageUploader = ({ items, onChange }: PostImageUploaderProps) => {
       )}
 
       <div className="mt-4 space-y-1 text-xs text-gray-500">
-        <p>
-          最大{MAX_POST_IMAGES}枚まで・1枚{MAX_IMAGE_FILE_SIZE_MB}MB以内・合計
-          {MAX_POST_IMAGES * MAX_IMAGE_FILE_SIZE_MB}MB以内
-        </p>
+        <p>最大{MAX_POST_IMAGES}枚まで・大きな写真は自動で縮小されます</p>
         <p>アップロード時に自動圧縮されます</p>
         <p>位置情報（Exif）は自動削除されます</p>
       </div>
@@ -269,6 +269,7 @@ const PostImageUploader = ({ items, onChange }: PostImageUploaderProps) => {
         <ImageCropModal
           imageSrc={currentCropSrc}
           aspect={POST_IMAGE_ASPECT_RATIO}
+          maxSide={POST_IMAGE_MAX_SIDE}
           onConfirm={handleCropConfirm}
           onCancel={handleCropCancel}
         />

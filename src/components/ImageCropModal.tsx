@@ -11,6 +11,8 @@ type Props = {
   onConfirm: (croppedFile: File) => void;
   onCancel: () => void;
   aspect?: number;
+  // Longest side of the output in pixels
+  maxSide: number;
 };
 
 const ImageCropModal = ({
@@ -18,6 +20,7 @@ const ImageCropModal = ({
   onConfirm,
   onCancel,
   aspect = 1,
+  maxSide,
 }: Props) => {
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
@@ -32,7 +35,7 @@ const ImageCropModal = ({
     if (!croppedArea) return;
     setIsProcessing(true);
     try {
-      const file = await cropImage(imageSrc, croppedArea);
+      const file = await cropImage(imageSrc, croppedArea, maxSide);
       onConfirm(file);
     } catch {
       // If crop fails, fall back to cancel
