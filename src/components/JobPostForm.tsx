@@ -20,6 +20,7 @@ import {
   type JobFormValues,
 } from "@/lib/jobForm";
 import { imageItemsFromRecord } from "@/lib/postForm";
+import { afterSaveHref, ownPostHref } from "@/lib/postStatus";
 import { savePost } from "@/lib/savePost";
 import type { JobPostRecord } from "@/lib/supabase/types";
 import {
@@ -53,7 +54,7 @@ function JobForm({ post }: { post: JobPostRecord | null }) {
   return (
     <PostFormShell
       title={post ? "仕事の編集" : "仕事の新規投稿"}
-      backHref={post ? `/job/${post.slug}` : "/job"}
+      backHref={post ? ownPostHref("job", post) : "/job"}
       submitLabel={post ? "更新する" : "投稿する"}
       initialImages={post ? imageItemsFromRecord(post.post_images) : []}
       initialContact={loaded?.contact}
@@ -65,7 +66,7 @@ function JobForm({ post }: { post: JobPostRecord | null }) {
           images,
           post ?? undefined,
         );
-        router.push(`/job/${savedSlug}?saved=${post ? "updated" : "created"}`);
+        router.push(afterSaveHref("job", savedSlug, post));
       }}
     >
       {({ errors, isLocked }) => (
