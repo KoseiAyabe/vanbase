@@ -127,7 +127,7 @@ Checks that need a browser or a real account. They are collected here and done t
 - Owner-scoped storage paths for post images (`posts/<user id>/<post id>/…`); remove the photos of deleted posts from storage
 - Consider a Server Action for loading more list items
 - Generated Supabase types
-- Logo (#44), color system (#45), i18n (#85), analytics (#86)
+- Color system (#45), i18n (#85), analytics (#86)
 - Deferred from the original list: post expiry and bump (#5), poster profile page (#14), map view (#15), urgent badge (#29), header shadow (#47), mobile navigation (#48), verification badges (#69), NG-word filter (#70), in-app messaging (#84)
 
 ## Done
@@ -136,6 +136,7 @@ Checks that need a browser or a real account. They are collected here and done t
 - Infinite scroll with a loaded-items count (#2, #3; see Step 4 and Step 5)
 - Edit, close, unpublish and delete own posts (#4, #40)
 - 404 page (#9)
+- Logo in the header, favicon, home screen icon and share image (#44)
 - Price range filter, keyword search and sort
 - Room types, move-in conditions, amenities (#18, #19)
 - Work types, benefits, workplace access field (#24, #27, #28); requirements as free text (#26)

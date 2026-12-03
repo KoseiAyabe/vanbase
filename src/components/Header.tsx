@@ -15,11 +15,15 @@ const Header = () => {
 
   return (
     <header className="flex items-center justify-between bg-brand px-4 py-3 text-white shadow-md">
-      <Link
-        href="/"
-        className="font-logo text-2xl font-bold tracking-tight text-white"
-      >
-        VanBase
+      <Link href="/">
+        <Image
+          src="/images/vanbase-logo-white.svg"
+          alt="VanBase"
+          width={114}
+          height={28}
+          loading="eager"
+          className="block"
+        />
       </Link>
       <Link
         href={isAuthenticated ? "/mypage" : "/login"}
