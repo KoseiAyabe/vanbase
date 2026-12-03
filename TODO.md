@@ -66,7 +66,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 
 ### Step 6. Demo readiness
 
-- [ ] Replace listings in the demo database with original dummy data (`seed.sql` is loaded; remove the older posts)
+- [x] Replace listings in the demo database with original dummy data (`seed.sql` is loaded; remove the older posts)
 - [x] Category-specific "no image" placeholders in `public/` instead of the Unsplash room photo; remove Unsplash from `next.config.ts`
 - [x] Photos for the dummy posts: about 5 room photos shared by the rent posts, and a photo that matches each job and market post (free-license photos without people or logos, credited in the README)
 - [x] Show a "portfolio demo" notice
@@ -88,11 +88,11 @@ Numbers like `(#37)` refer to items in the original improvement list.
 
 ### Step 8. Release
 
-- [ ] Merge `dev` into `main`
+- [x] Merge `dev` into `main` (PR #8; deployed to the live demo on 2026-12-03)
 - [ ] Create the public repository and connect the Vercel deployment
 - [ ] Check that `SOURCE_CODE_URL` in `src/config/site.ts` points to the public repository
 - [ ] Set the repository description, topics and website
-- [ ] After the first deploy, give the dummy posts their photos in the live database (the same rows as in `seed.sql`)
+- [x] After the first deploy, give the dummy posts their photos in the live database (the same rows as in `seed.sql`)
 
 ## Manual checks
 
@@ -114,8 +114,8 @@ Checks that need a browser or a real account. They are collected here and done t
 - [ ] On a real phone (about 390px wide), the filter chips, cards, detail pages and forms fit without sideways scrolling (headless Chrome cannot go below 500px)
 - [ ] Local setup from the README: `supabase start` and `supabase db reset` run the migrations and `seed.sql` without errors
 - [ ] The architecture diagrams in `README.md` and `README.ja.md` render on GitHub
-- [ ] The first push runs CI on Node 24 and it passes; Vercel builds with Node 24 (`engines` in `package.json`)
-- [ ] After the deploy: a shared link shows the OG image and title (the image URL starts with the live site, not localhost); the tab shows the maple leaf favicon
+- [x] The first push runs CI on Node 24 and it passes; Vercel builds with Node 24 (`engines` in `package.json`)
+- [x] After the deploy: a shared link shows the OG image and title (the image URL starts with the live site, not localhost); the tab shows the new favicon
 
 ## Backlog (after release)
 
