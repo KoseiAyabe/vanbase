@@ -14,7 +14,7 @@ export default function BlogListPage() {
   const posts = getAllPublishedPosts();
 
   return (
-    <div className="min-h-screen bg-[var(--background)] text-gray-900">
+    <div className="min-h-screen bg-background text-gray-900">
       <div className="sticky top-0 z-40 shadow-sm">
         <Header />
         <PrimaryTabs />
@@ -23,9 +23,7 @@ export default function BlogListPage() {
       <main className="mx-auto max-w-screen-sm px-5 py-8">
         {posts.length === 0 ? (
           <div className="py-16 text-center">
-            <p className="text-sm text-gray-500">
-              記事はまだありません。
-            </p>
+            <p className="text-sm text-gray-500">記事はまだありません。</p>
           </div>
         ) : (
           <div className="flex flex-col gap-4">
@@ -47,10 +45,10 @@ export default function BlogListPage() {
                   </div>
                 )}
                 <div className="p-5">
-                  <h2 className="text-base font-semibold leading-7 text-gray-900">
+                  <h2 className="text-base leading-7 font-semibold text-gray-900">
                     {post.frontmatter.title}
                   </h2>
-                  <p className="mt-1.5 text-sm leading-6 text-gray-600 line-clamp-2">
+                  <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-gray-600">
                     {post.frontmatter.description}
                   </p>
                   <time

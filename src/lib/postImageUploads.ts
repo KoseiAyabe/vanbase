@@ -1,10 +1,10 @@
 "use client";
 
-import { supabaseAuth } from "@/lib/supabase/client";
+import { STORAGE_BUCKET } from "@/config/storage";
+import { supabase } from "@/lib/supabase/client";
 
-const POST_IMAGE_BUCKET = "vanbase-beta";
 const MAX_RETRY_ATTEMPTS = 3;
-const INITIAL_RETRY_DELAY = 1000; // 1秒
+const INITIAL_RETRY_DELAY = 1000; // 1 second
 
 type UploadResult = {
   path: string;
@@ -15,12 +15,12 @@ type UploadResult = {
   height: number | null;
 };
 
-// リトライ用のsleep関数
+// Waits before the next attempt
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-// 指数バックオフを使用したリトライ関数
+// Tries up to three times, waiting 1s and then 2s between attempts
 async function retryWithBackoff<T>(
   fn: () => Promise<T>,
   maxAttempts: number = MAX_RETRY_ATTEMPTS,
@@ -33,13 +33,9 @@ async function retryWithBackoff<T>(
       return await fn();
     } catch (error) {
       lastError = error as Error;
-      
+
       if (attempt < maxAttempts - 1) {
         const delay = initialDelay * Math.pow(2, attempt);
-        console.log(
-          `アップロード失敗 (試行 ${attempt + 1}/${maxAttempts})。${delay}ms後に再試行します...`,
-          error,
-        );
         await sleep(delay);
       }
     }
@@ -64,10 +60,14 @@ async function buildUploads(postId: string, files: File[]) {
     return [];
   }
 
-  // セッション情報の確認
-  const { data: { session }, error: sessionError } = await supabaseAuth.auth.getSession();
+  // Uploads need a signed-in user (see the storage policies)
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
   if (!session) {
-    throw new Error("ログインセッションが見つかりません。再度ログインしてください。");
+    throw new Error(
+      "ログインセッションが見つかりません。再度ログインしてください。",
+    );
   }
 
   const uploads: UploadResult[] = [];
@@ -77,8 +77,8 @@ async function buildUploads(postId: string, files: File[]) {
     const filePath = `posts/${postId}/${crypto.randomUUID()}.${extension}`;
 
     const { data } = await retryWithBackoff(async () => {
-      const uploadResult = await supabaseAuth.storage
-        .from(POST_IMAGE_BUCKET)
+      const uploadResult = await supabase.storage
+        .from(STORAGE_BUCKET)
         .upload(filePath, file, {
           contentType: file.type,
           upsert: false,
@@ -110,25 +110,7 @@ async function buildUploads(postId: string, files: File[]) {
   return uploads;
 }
 
+/** Uploads the photos to posts/<post id>/ and returns their rows for the post_images table */
 export async function uploadPostImages(postId: string, files: File[]) {
-  const uploads = await buildUploads(postId, files);
-
-  const { error } = await supabaseAuth
-    .from("post_images")
-    .insert(
-      uploads.map((upload) => ({
-        post_id: postId,
-        ...upload,
-      }))
-    );
-
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  return uploads;
-}
-
-export async function uploadPostImagesOnly(postId: string, files: File[]) {
   return buildUploads(postId, files);
 }

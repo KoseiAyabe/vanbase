@@ -1,17 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import PrimaryTabs from "@/components/PrimaryTabs";
-import { supabaseAuth } from "@/lib/supabase/client";
+import { supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { getSafeRedirectPath } from "@/lib/auth/redirect";
 import {
+  EMAIL_PATTERN,
   OTP_EXPIRES_MINUTES,
   OTP_RESEND_COOLDOWN_SECONDS,
 } from "@/config/auth";
-
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const formatRemaining = (seconds: number) => {
   if (seconds <= 0) return "0秒";
@@ -26,67 +26,47 @@ const formatRemaining = (seconds: number) => {
 const LoginPage = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { setProfile } = useAuth();
+  const { refreshProfile } = useAuth();
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [step, setStep] = useState<"email" | "otp">("email");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() =>
+    searchParams?.get("notice") === "login_required"
+      ? "投稿するにはログインが必要です。"
+      : null,
+  );
   const [notice, setNotice] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [cooldownUntil, setCooldownUntil] = useState<number | null>(null);
   const [lockedUntil, setLockedUntil] = useState<string | null>(null);
-  const [tick, setTick] = useState(0);
+  // Current time for the countdowns; updated by the timer below and when a countdown starts
+  const [now, setNow] = useState(0);
 
-  const nextDestination = searchParams?.get("next") || "/mypage";
-  const noticeParam = searchParams?.get("notice");
+  const nextDestination = getSafeRedirectPath(searchParams?.get("next"));
 
-  const redirectAfterLogin = useCallback(
-    async (accessToken: string) => {
-      const response = await fetch("/api/profile/me", {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          setError("ログイン情報の取得に失敗しました。");
-          return;
-        }
-        router.replace(
-          `/mypage/profile?next=${encodeURIComponent(nextDestination)}`,
-        );
-        return;
-      }
-
-      const payload = await response.json();
-      const profile = payload?.profile ?? null;
-
-      if (!profile?.username) {
-        router.replace(
-          `/mypage/profile?next=${encodeURIComponent(nextDestination)}`,
-        );
-        return;
-      }
-
-      setProfile(profile);
-      router.replace(nextDestination);
-    },
-    [nextDestination, router, setProfile],
-  );
-
-  useEffect(() => {
-    if (noticeParam === "login_required") {
-      setError("投稿するにはログインが必要です。");
+  // New users pick a username first, then continue to the page they came from
+  const redirectAfterLogin = useCallback(async () => {
+    let profile;
+    try {
+      profile = await refreshProfile();
+    } catch {
+      setError("ログイン情報の取得に失敗しました。");
+      return;
     }
-  }, [noticeParam]);
+
+    router.replace(
+      profile?.username
+        ? nextDestination
+        : `/mypage/profile?next=${encodeURIComponent(nextDestination)}`,
+    );
+  }, [nextDestination, refreshProfile, router]);
 
   useEffect(() => {
     let isMounted = true;
-    supabaseAuth.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(({ data }) => {
       if (isMounted && data.session) {
-        redirectAfterLogin(data.session.access_token);
+        redirectAfterLogin();
       }
     });
 
@@ -95,38 +75,32 @@ const LoginPage = () => {
     };
   }, [redirectAfterLogin]);
 
+  const lockedUntilMs = lockedUntil ? new Date(lockedUntil).getTime() : null;
+
+  // Tick once per second until both the resend cooldown and the lock have expired
   useEffect(() => {
-    if (!cooldownUntil && !lockedUntil) return;
+    const endsAt = Math.max(cooldownUntil ?? 0, lockedUntilMs ?? 0);
+    if (endsAt === 0) return;
     const interval = setInterval(() => {
-      setTick((value) => value + 1);
+      const current = Date.now();
+      setNow(current);
+      if (current >= endsAt) clearInterval(interval);
     }, 1000);
     return () => clearInterval(interval);
-  }, [cooldownUntil, lockedUntil]);
+  }, [cooldownUntil, lockedUntilMs]);
 
-  const cooldownRemaining = useMemo(() => {
-    if (!cooldownUntil) return 0;
-    return Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000));
-  }, [cooldownUntil, tick]);
-
-  const lockRemaining = useMemo(() => {
-    if (!lockedUntil) return 0;
-    return Math.max(
-      0,
-      Math.ceil((new Date(lockedUntil).getTime() - Date.now()) / 1000),
-    );
-  }, [lockedUntil, tick]);
-
-  useEffect(() => {
-    if (lockRemaining <= 0 && lockedUntil) {
-      setLockedUntil(null);
-    }
-  }, [lockRemaining, lockedUntil]);
+  const cooldownRemaining = cooldownUntil
+    ? Math.max(0, Math.ceil((cooldownUntil - now) / 1000))
+    : 0;
+  const lockRemaining = lockedUntilMs
+    ? Math.max(0, Math.ceil((lockedUntilMs - now) / 1000))
+    : 0;
 
   const handleSend = async () => {
     setError(null);
     setNotice(null);
 
-    if (!emailRegex.test(email)) {
+    if (!EMAIL_PATTERN.test(email)) {
       setError("正しいメールアドレスを入力してください。");
       return;
     }
@@ -152,30 +126,27 @@ const LoginPage = () => {
       try {
         payload = await response.json();
       } catch {
-        console.error("Failed to parse response JSON. Status:", response.status);
         setError("サーバーエラーが発生しました。");
         return;
       }
 
-      console.log("Send OTP Response:", { status: response.status, payload });
-
       if (!response.ok) {
         if (payload?.lockedUntil) {
           setLockedUntil(payload.lockedUntil);
+          setNow(Date.now());
         }
         setError(payload?.message || "コード送信に失敗しました。");
         return;
       }
 
+      const sentAt = Date.now();
       setStep("otp");
-      setCooldownUntil(Date.now() + OTP_RESEND_COOLDOWN_SECONDS * 1000);
-      setNotice(`認証コードを送信しました（有効期限${OTP_EXPIRES_MINUTES}分）。`);
-    } catch (err) {
-      console.error("Send OTP Error:", {
-        error: err,
-        message: err instanceof Error ? err.message : String(err),
-        stack: err instanceof Error ? err.stack : undefined,
-      });
+      setCooldownUntil(sentAt + OTP_RESEND_COOLDOWN_SECONDS * 1000);
+      setNow(sentAt);
+      setNotice(
+        `認証コードを送信しました（有効期限${OTP_EXPIRES_MINUTES}分）。`,
+      );
+    } catch {
       setError("ネットワークエラーが発生しました。");
     } finally {
       setIsSending(false);
@@ -186,7 +157,7 @@ const LoginPage = () => {
     setError(null);
     setNotice(null);
 
-    if (!emailRegex.test(email)) {
+    if (!EMAIL_PATTERN.test(email)) {
       setError("正しいメールアドレスを入力してください。");
       return;
     }
@@ -216,27 +187,15 @@ const LoginPage = () => {
       let payload;
       try {
         payload = await response.json();
-      } catch (err) {
-        console.error("OTP Verify Error:", err);
-
-        const errorText =
-          err instanceof Error
-            ? `${err.name}: ${err.message}\n${err.stack ?? ""}`
-            : JSON.stringify(err, null, 2);
-            return Response.json(
-          {
-            message: "サーバーエラーが発生しました。",
-            error: errorText,
-          },
-          { status: 500 }
-        );
+      } catch {
+        setError("サーバーエラーが発生しました。");
+        return;
       }
-
-      console.log("Verify OTP Response:", { status: response.status, payload });
 
       if (!response.ok) {
         if (payload?.lockedUntil) {
           setLockedUntil(payload.lockedUntil);
+          setNow(Date.now());
         }
         setError(payload?.message || "認証に失敗しました。");
         return;
@@ -248,18 +207,13 @@ const LoginPage = () => {
       }
 
       const { access_token, refresh_token } = payload.session;
-      await supabaseAuth.auth.setSession({
+      await supabase.auth.setSession({
         access_token,
         refresh_token,
       });
 
-      await redirectAfterLogin(access_token);
-    } catch (err) {
-      console.error("Verify OTP Error:", {
-        error: err,
-        message: err instanceof Error ? err.message : String(err),
-        stack: err instanceof Error ? err.stack : undefined,
-      });
+      await redirectAfterLogin();
+    } catch {
       setError("ネットワークエラーが発生しました。");
     } finally {
       setIsVerifying(false);
@@ -269,7 +223,7 @@ const LoginPage = () => {
   const isResendDisabled = isSending || cooldownRemaining > 0;
 
   return (
-    <div className="min-h-screen bg-[var(--background)] text-gray-900">
+    <div className="min-h-screen bg-background text-gray-900">
       <div className="sticky top-0 z-40 shadow-sm">
         <Header />
         <PrimaryTabs />
@@ -290,7 +244,7 @@ const LoginPage = () => {
                 autoComplete="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value.trim())}
-                className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-[#F90115] focus:outline-none"
+                className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-brand focus:outline-none"
                 placeholder="you@example.com"
               />
             </label>
@@ -300,7 +254,7 @@ const LoginPage = () => {
                 type="button"
                 onClick={handleSend}
                 disabled={isSending}
-                className="w-full rounded-full bg-[#F90115] py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#d80012] disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-full bg-brand py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSending ? "送信中..." : "コードを送信"}
               </button>
@@ -317,7 +271,7 @@ const LoginPage = () => {
                       setOtp(event.target.value.replace(/\D/g, ""))
                     }
                     maxLength={8}
-                    className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-[#F90115] focus:outline-none"
+                    className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-brand focus:outline-none"
                     placeholder="12345678"
                   />
                 </label>
@@ -325,7 +279,7 @@ const LoginPage = () => {
                   type="button"
                   onClick={handleVerify}
                   disabled={isVerifying}
-                  className="w-full rounded-full bg-[#F90115] py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#d80012] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full rounded-full bg-brand py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isVerifying ? "確認中..." : "確認してログイン"}
                 </button>
@@ -346,9 +300,7 @@ const LoginPage = () => {
           {notice ? (
             <p className="mt-4 text-sm text-green-600">{notice}</p>
           ) : null}
-          {error ? (
-            <p className="mt-4 text-sm text-red-600">{error}</p>
-          ) : null}
+          {error ? <p className="mt-4 text-sm text-red-600">{error}</p> : null}
           {lockRemaining > 0 ? (
             <p className="mt-2 text-xs text-red-500">
               ロック中です。{formatRemaining(lockRemaining)}

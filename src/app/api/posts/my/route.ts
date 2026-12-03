@@ -1,78 +1,69 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  MY_LIST_PAGE_SIZE,
+  POST_STATUSES,
+  PUBLIC_POST_STATUSES,
+} from "@/config/posts";
+import {
+  getUserFromRequest,
+  isTimestamp,
+  isUuid,
+  jsonError,
+  serverError,
+  unauthorized,
+} from "@/lib/apiRoute";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
-const PAGE_SIZE = 10;
-const VALID_STATUSES = ["public", "open", "closed", "draft", "deleted"];
+// "public" is the My Posts tab that shows open and closed posts together
+const STATUS_FILTERS: readonly string[] = ["public", ...POST_STATUSES];
 
-function getAccessToken(request: Request) {
-  const header = request.headers.get("authorization");
-  if (!header) return null;
-  const [type, token] = header.split(" ");
-  if (type !== "Bearer" || !token) return null;
-  return token;
-}
-
+// The signed-in user's posts with one status, last updated first, MY_LIST_PAGE_SIZE at a time
 export async function GET(request: NextRequest) {
-  const accessToken = getAccessToken(request);
-  if (!accessToken) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
+  const user = await getUserFromRequest(request);
+  if (!user) return unauthorized();
 
-  const { data: authData, error: authError } =
-    await supabaseAdmin.auth.getUser(accessToken);
-  if (authError || !authData.user) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
-
-  const userId = authData.user.id;
   const { searchParams } = request.nextUrl;
-
   const status = searchParams.get("status") ?? "open";
-  if (!VALID_STATUSES.includes(status)) {
-    return NextResponse.json(
-      { message: "Invalid status parameter" },
-      { status: 400 },
-    );
+  if (!STATUS_FILTERS.includes(status)) {
+    return jsonError("ステータスの指定が正しくありません。", 400);
   }
 
   const cursorUpdatedAt = searchParams.get("cursor_updated_at");
   const cursorId = searchParams.get("cursor_id");
+  const hasCursor = cursorUpdatedAt !== null || cursorId !== null;
+  if (hasCursor && !(isTimestamp(cursorUpdatedAt) && isUuid(cursorId))) {
+    return jsonError("ページの指定が正しくありません。", 400);
+  }
 
   let query = supabaseAdmin
     .from("posts_feed")
     .select(
       "id, category, slug, title, status, area, money, description, updated_at, created_at, work_hours, subtitle, post_images(path, sort_order)",
     )
-    .eq("created_by", userId)
+    .eq("created_by", user.id)
     .order("updated_at", { ascending: false })
     .order("id", { ascending: false })
-    .limit(PAGE_SIZE);
+    .limit(MY_LIST_PAGE_SIZE);
 
-  if (status === "public") {
-    query = query.in("status", ["open", "closed"]);
-  } else {
-    query = query.eq("status", status);
-  }
+  query =
+    status === "public"
+      ? query.in("status", PUBLIC_POST_STATUSES)
+      : query.eq("status", status);
 
-  if (cursorUpdatedAt && cursorId) {
+  if (hasCursor) {
     query = query.or(
       `updated_at.lt.${cursorUpdatedAt},and(updated_at.eq.${cursorUpdatedAt},id.lt.${cursorId})`,
     );
   }
 
   const { data: posts, error } = await query;
+  if (error) return serverError("Failed to load my posts", error);
 
-  if (error) {
-    return NextResponse.json({ message: error.message }, { status: 500 });
-  }
-
+  const lastPost = posts[posts.length - 1];
   const nextCursor =
-    posts && posts.length === PAGE_SIZE
-      ? {
-          updated_at: posts[posts.length - 1].updated_at,
-          id: posts[posts.length - 1].id,
-        }
+    posts.length === MY_LIST_PAGE_SIZE
+      ? { updated_at: lastPost.updated_at, id: lastPost.id }
       : null;
 
-  return NextResponse.json({ posts: posts ?? [], nextCursor });
+  return NextResponse.json({ posts, nextCursor });
 }

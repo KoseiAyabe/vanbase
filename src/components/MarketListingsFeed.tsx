@@ -1,54 +1,45 @@
 "use client";
-import { useCallback } from "react";
+
 import InfiniteScrollFeed from "@/components/InfiniteScrollFeed";
 import MarketListingCard from "@/components/MarketListingCard";
-import { fetchMarketListings } from "@/lib/market";
-import type { MarketSummary } from "@/lib/market";
-
-export const PAGE_SIZE = 20;
+import { LISTING_PAGE_SIZE } from "@/config/posts";
+import { fetchMarketListings, type MarketSummary } from "@/lib/market";
+import type { ListingOptions } from "@/lib/posts";
 
 type Props = {
   initialListings: MarketSummary[];
-  initialHasMore: boolean;
-  minPrice?: number;
-  maxPrice?: number;
-  keyword?: string;
-  sort?: string;
-  openOnly?: boolean;
+  filters: ListingOptions;
+  // Number of matching posts, when the count could be loaded
+  total?: number;
 };
 
+// The first page comes from the server; later pages load in the browser as the user scrolls
 export default function MarketListingsFeed({
   initialListings,
-  initialHasMore,
-  minPrice,
-  maxPrice,
-  keyword,
-  sort,
-  openOnly,
+  filters,
+  total,
 }: Props) {
-  const loadMore = useCallback(
-    async (offset: number) => {
-      const items = await fetchMarketListings({
-        minPrice,
-        maxPrice,
-        keyword,
-        sort,
-        limit: PAGE_SIZE,
-        offset,
-        openOnly,
-      });
-      return { items, hasMore: items.length === PAGE_SIZE };
-    },
-    [minPrice, maxPrice, keyword, sort, openOnly],
-  );
+  const loadMore = async (offset: number) => {
+    const items = await fetchMarketListings({
+      ...filters,
+      limit: LISTING_PAGE_SIZE,
+      offset,
+    });
+    return { items, hasMore: items.length === LISTING_PAGE_SIZE };
+  };
 
   return (
     <InfiniteScrollFeed
       initialItems={initialListings}
-      initialHasMore={initialHasMore}
+      initialHasMore={initialListings.length === LISTING_PAGE_SIZE}
       loadMore={loadMore}
+      total={total}
       renderItem={(listing) => (
-        <MarketListingCard key={listing.id} listing={listing} />
+        <MarketListingCard
+          key={listing.id}
+          listing={listing}
+          eager={listing.id === initialListings[0]?.id}
+        />
       )}
     />
   );

@@ -1,22 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowLeft, Camera, CircleUserRound } from "lucide-react";
-import Link from "next/link";
-import { supabaseAuth } from "@/lib/supabase/client";
+import { Camera, CircleUserRound } from "lucide-react";
+import Image from "next/image";
+import { authFetch } from "@/lib/auth/authFetch";
 import { normalizeUsername } from "@/lib/auth/username";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useAuthGuard } from "@/lib/auth/useAuthGuard";
 import { uploadAvatar } from "@/lib/avatarUpload";
 import { getAvatarUrl } from "@/lib/avatarImage";
 import ImageCropModal from "@/components/ImageCropModal";
+import MyPageSubpage from "@/components/MyPageSubpage";
+import PageLoading from "@/components/PageLoading";
+import { AVATAR_IMAGE_TYPES, AVATAR_MAX_SIDE } from "@/config/storage";
 
 const SettingsPage = () => {
-  const router = useRouter();
   const { isChecking } = useAuthGuard({ requireProfile: false });
-  const { profile, fetchProfile } = useAuth();
-  const [username, setUsername] = useState(profile?.username ?? "");
+  const { user, profile, refreshProfile } = useAuth();
+  // null until edited, so the field follows the profile once it has loaded
+  const [usernameInput, setUsername] = useState<string | null>(null);
+  const username = usernameInput ?? profile?.username ?? "";
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -28,7 +31,7 @@ const SettingsPage = () => {
 
   // Build current avatar URL from profile
   const currentAvatarUrl = profile?.avatar_url
-    ? getAvatarUrl(profile.avatar_url)
+    ? getAvatarUrl(profile.avatar_url, profile.updated_at)
     : null;
 
   // Cleanup blob URL on unmount or when preview changes
@@ -77,15 +80,12 @@ const SettingsPage = () => {
 
     setIsSaving(true);
     try {
-      const { data } = await supabaseAuth.auth.getSession();
-      if (!data.session) {
-        router.replace("/login?notice=login_required");
-        return;
-      }
+      // Signed out: useAuthGuard sends the user to the login page
+      if (!user) return;
 
       let avatarPath: string | undefined;
       if (selectedFile) {
-        avatarPath = await uploadAvatar(selectedFile, data.session.user.id);
+        avatarPath = await uploadAvatar(selectedFile, user.id);
       }
 
       const payload: Record<string, string> = { username: value };
@@ -93,14 +93,12 @@ const SettingsPage = () => {
         payload.avatar_url = avatarPath;
       }
 
-      const response = await fetch("/api/profile/upsert", {
+      const response = await authFetch("/api/profile/upsert", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${data.session.access_token}`,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      if (!response) return;
 
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -108,7 +106,7 @@ const SettingsPage = () => {
         return;
       }
 
-      await fetchProfile();
+      await refreshProfile();
       setSelectedFile(null);
       if (previewUrl) {
         URL.revokeObjectURL(previewUrl);
@@ -122,33 +120,12 @@ const SettingsPage = () => {
     }
   };
 
-  if (isChecking) {
-    return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-gray-500">
-        読み込み中...
-      </div>
-    );
-  }
+  if (isChecking) return <PageLoading />;
 
   const displayUrl = previewUrl ?? currentAvatarUrl;
 
   return (
-    <div className="min-h-screen bg-[#f5f6f8] text-gray-900">
-      <header className="sticky top-0 z-50 border-b border-gray-100 bg-white shadow-sm">
-        <div className="mx-auto flex max-w-screen-sm items-center justify-between px-4 py-3">
-          <Link
-            href="/mypage"
-            className="flex items-center gap-2 text-gray-700 transition hover:text-[var(--accent-strong)]"
-            aria-label="マイページに戻る"
-          >
-            <ArrowLeft className="h-5 w-5" />
-            <span className="text-sm font-medium">戻る</span>
-          </Link>
-          <p className="text-base font-semibold text-gray-900">アカウント設定</p>
-          <div className="w-16" />
-        </div>
-      </header>
-
+    <MyPageSubpage title="アカウント設定">
       <main className="mx-auto max-w-screen-sm px-6 py-16">
         <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5">
           <form className="space-y-6" onSubmit={handleSubmit}>
@@ -157,14 +134,17 @@ const SettingsPage = () => {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="group relative h-24 w-24 overflow-hidden rounded-full bg-gray-200 focus:outline-none focus:ring-2 focus:ring-[#F90115] focus:ring-offset-2"
+                className="group relative h-24 w-24 overflow-hidden rounded-full bg-gray-200 focus:ring-2 focus:ring-brand focus:ring-offset-2 focus:outline-none"
                 aria-label="プロフィール画像を選択"
               >
                 {displayUrl ? (
-                  <img
+                  <Image
                     src={displayUrl}
                     alt="アバター"
+                    width={96}
+                    height={96}
                     className="h-full w-full object-cover"
+                    unoptimized
                   />
                 ) : (
                   <CircleUserRound className="mx-auto h-10 w-10 text-gray-500" />
@@ -176,13 +156,11 @@ const SettingsPage = () => {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
+                accept={AVATAR_IMAGE_TYPES.join(",")}
                 className="hidden"
                 onChange={handleFileSelect}
               />
-              <p className="text-xs text-gray-400">
-                タップして画像を変更
-              </p>
+              <p className="text-xs text-gray-400">タップして画像を変更</p>
             </div>
 
             {/* Username section */}
@@ -197,7 +175,7 @@ const SettingsPage = () => {
                   type="text"
                   value={username}
                   onChange={(event) => setUsername(event.target.value)}
-                  className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-[#F90115] focus:outline-none"
+                  className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-brand focus:outline-none"
                   placeholder="2〜20文字"
                 />
               </label>
@@ -206,7 +184,7 @@ const SettingsPage = () => {
             <button
               type="submit"
               disabled={isSaving}
-              className="w-full rounded-full bg-[#F90115] py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#d80012] disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-full bg-brand py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSaving ? "保存中..." : "変更する"}
             </button>
@@ -215,20 +193,19 @@ const SettingsPage = () => {
           {notice ? (
             <p className="mt-4 text-sm text-green-600">{notice}</p>
           ) : null}
-          {error ? (
-            <p className="mt-4 text-sm text-red-600">{error}</p>
-          ) : null}
+          {error ? <p className="mt-4 text-sm text-red-600">{error}</p> : null}
         </div>
       </main>
 
       {cropSrc && (
         <ImageCropModal
           imageSrc={cropSrc}
+          maxSide={AVATAR_MAX_SIDE}
           onConfirm={handleCropConfirm}
           onCancel={handleCropCancel}
         />
       )}
-    </div>
+    </MyPageSubpage>
   );
 };
 

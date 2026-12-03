@@ -1,38 +1,45 @@
-"use client";
+import type { Metadata } from "next";
+import PolicyPage from "@/components/PolicyPage";
 
-import { ArrowLeft } from "lucide-react";
-import { useRouter } from "next/navigation";
-
-const GuidelinesPage = () => {
-  const router = useRouter();
-
-  return (
-    <div className="min-h-screen bg-[#f5f6f8] text-gray-900">
-      <header className="sticky top-0 z-50 border-b border-gray-100 bg-white shadow-sm">
-        <div className="mx-auto flex max-w-screen-sm items-center justify-between px-4 py-3">
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="flex items-center gap-2 text-gray-700 transition hover:text-[var(--accent-strong)]"
-            aria-label="前のページに戻る"
-          >
-            <ArrowLeft className="h-5 w-5" />
-            <span className="text-sm font-medium">戻る</span>
-          </button>
-          <p className="text-base font-semibold text-gray-900">コミュニティガイドライン</p>
-          <div className="w-16" />
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-screen-sm px-6 py-16">
-        <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5">
-          <p className="text-center text-sm text-gray-500">
-            コミュニティガイドラインページは準備中です。
-          </p>
-        </div>
-      </main>
-    </div>
-  );
+export const metadata: Metadata = {
+  title: "コミュニティガイドライン | VanBase",
 };
 
-export default GuidelinesPage;
+export default function GuidelinesPage() {
+  return (
+    <PolicyPage title="コミュニティガイドライン" updatedOn="2026年12月3日">
+      <p>誰もが安心して使える場にするために、次のことを守ってください。</p>
+
+      <h2>1. 投稿できるもの</h2>
+      <p>
+        バンクーバー周辺の賃貸・仕事・売買について、自分が貸す・雇う・売る立場の投稿ができます。
+      </p>
+
+      <h2>2. 禁止している投稿</h2>
+      <ul>
+        <li>事実と異なる内容や、誤解をまねく内容</li>
+        <li>違法な物やサービスの売買、法令に反する条件の求人</li>
+        <li>差別、嫌がらせ、攻撃的な表現</li>
+        <li>他人の個人情報や、使う権利のない写真・文章</li>
+        <li>同じ内容の繰り返し投稿や、宣伝だけが目的の投稿</li>
+      </ul>
+
+      <h2>3. 安全に取引するために</h2>
+      <ul>
+        <li>前払いや送金を急かされたら、取引をやめることも考えてください。</li>
+        <li>会って取引するときは、人の多い場所を選んでください。</li>
+        <li>賃貸は、契約の前に必ず部屋を見てください。</li>
+      </ul>
+
+      <h2>4. 取引が終わったら</h2>
+      <p>
+        マイページの「自分の投稿」から、投稿を「成約済み」「募集終了」「SOLD」に変更してください。
+      </p>
+
+      <h2>5. 守られなかった場合</h2>
+      <p>
+        このガイドラインに反する投稿は、予告なく非公開にしたり削除したりすることがあります。
+      </p>
+    </PolicyPage>
+  );
+}

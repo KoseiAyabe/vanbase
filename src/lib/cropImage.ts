@@ -1,18 +1,36 @@
 import type { Area } from "react-easy-crop";
 
 /**
- * Crop an image to the given pixel area and return a File.
+ * Output size for a crop: the same shape, shrunk so the longer side is at most maxSide.
+ * Smaller crops keep their size.
+ */
+export function fitWithin(
+  width: number,
+  height: number,
+  maxSide: number,
+): { width: number; height: number } {
+  const scale = Math.min(1, maxSide / Math.max(width, height));
+  return {
+    width: Math.round(width * scale),
+    height: Math.round(height * scale),
+  };
+}
+
+/**
+ * Crop an image to the given pixel area, shrink it to fit maxSide, and return it as a JPEG file.
+ * Phone photos come out well under the upload limit this way.
  */
 export async function cropImage(
   imageSrc: string,
   cropArea: Area,
-  fileName = "avatar.jpeg",
-  mimeType: "image/jpeg" | "image/png" | "image/webp" = "image/jpeg",
+  maxSide: number,
 ): Promise<File> {
   const image = await loadImage(imageSrc);
+  const size = fitWithin(cropArea.width, cropArea.height, maxSide);
+
   const canvas = document.createElement("canvas");
-  canvas.width = cropArea.width;
-  canvas.height = cropArea.height;
+  canvas.width = size.width;
+  canvas.height = size.height;
 
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas context not available");
@@ -25,8 +43,8 @@ export async function cropImage(
     cropArea.height,
     0,
     0,
-    cropArea.width,
-    cropArea.height,
+    size.width,
+    size.height,
   );
 
   return new Promise<File>((resolve, reject) => {
@@ -36,9 +54,9 @@ export async function cropImage(
           reject(new Error("Failed to create image blob"));
           return;
         }
-        resolve(new File([blob], fileName, { type: mimeType }));
+        resolve(new File([blob], "photo.jpg", { type: "image/jpeg" }));
       },
-      mimeType,
+      "image/jpeg",
       0.9,
     );
   });

@@ -1,80 +1,28 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import PrimaryTabs from "@/components/PrimaryTabs";
-import { supabaseAuth } from "@/lib/supabase/client";
+import { authFetch } from "@/lib/auth/authFetch";
 import { normalizeUsername } from "@/lib/auth/username";
 import { useAuth } from "@/lib/auth/AuthContext";
-import type { ProfileData } from "@/lib/auth/useAuthGuard";
+import { useAuthGuard } from "@/lib/auth/useAuthGuard";
+import { getSafeRedirectPath } from "@/lib/auth/redirect";
 
 const ProfilePage = () => {
   const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { fetchProfile } = useAuth();
-  const [username, setUsername] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
+  const { isChecking } = useAuthGuard({ requireProfile: false });
+  const { profile, refreshProfile } = useAuth();
+  // null until edited, so the field follows the profile once it has loaded
+  const [usernameInput, setUsername] = useState<string | null>(null);
+  const username = usernameInput ?? profile?.username ?? "";
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const nextPath = useMemo(() => {
-    const query = searchParams?.toString();
-    return query ? `${pathname}?${query}` : pathname;
-  }, [pathname, searchParams]);
-
-  const nextDestination = searchParams?.get("next") || "/mypage";
-
-  useEffect(() => {
-    let isMounted = true;
-
-    const loadProfile = async () => {
-      const { data } = await supabaseAuth.auth.getSession();
-      if (!data.session) {
-        router.replace(
-          `/login?next=${encodeURIComponent(nextPath)}&notice=login_required`,
-        );
-        return;
-      }
-
-      const response = await fetch("/api/profile/me", {
-        headers: {
-          Authorization: `Bearer ${data.session.access_token}`,
-        },
-      });
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          router.replace(
-            `/login?next=${encodeURIComponent(nextPath)}&notice=login_required`,
-          );
-          return;
-        }
-
-        if (isMounted) {
-          setError("プロフィールの取得に失敗しました。");
-          setIsLoading(false);
-        }
-        return;
-      }
-
-      const payload = await response.json();
-      const profile: ProfileData | null = payload?.profile ?? null;
-
-      if (isMounted) {
-        setUsername(profile?.username ?? "");
-        setIsLoading(false);
-      }
-    };
-
-    loadProfile();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [nextPath, router]);
+  const nextDestination = getSafeRedirectPath(searchParams?.get("next"));
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -89,22 +37,13 @@ const ProfilePage = () => {
 
     setIsSaving(true);
     try {
-      const { data } = await supabaseAuth.auth.getSession();
-      if (!data.session) {
-        router.replace(
-          `/login?next=${encodeURIComponent(nextPath)}&notice=login_required`,
-        );
-        return;
-      }
-
-      const response = await fetch("/api/profile/upsert", {
+      const response = await authFetch("/api/profile/upsert", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${data.session.access_token}`,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username: value }),
       });
+      // Signed out: useAuthGuard sends the user to the login page
+      if (!response) return;
 
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -113,14 +52,16 @@ const ProfilePage = () => {
       }
 
       setNotice("プロフィールを保存しました。");
-      await fetchProfile();
+      await refreshProfile();
       router.push(nextDestination);
+    } catch {
+      setError("保存に失敗しました。");
     } finally {
       setIsSaving(false);
     }
   };
 
-  if (isLoading) {
+  if (isChecking) {
     return (
       <div className="flex min-h-screen items-center justify-center text-sm text-gray-500">
         読み込み中...
@@ -129,7 +70,7 @@ const ProfilePage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--background)] text-gray-900">
+    <div className="min-h-screen bg-background text-gray-900">
       <div className="sticky top-0 z-40 shadow-sm">
         <Header />
         <PrimaryTabs />
@@ -150,14 +91,14 @@ const ProfilePage = () => {
                 type="text"
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
-                className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-[#F90115] focus:outline-none"
+                className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-brand focus:outline-none"
                 placeholder="2〜20文字"
               />
             </label>
             <button
               type="submit"
               disabled={isSaving}
-              className="w-full rounded-full bg-[#F90115] py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#d80012] disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-full bg-brand py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSaving ? "保存中..." : "保存する"}
             </button>
@@ -166,9 +107,7 @@ const ProfilePage = () => {
           {notice ? (
             <p className="mt-4 text-sm text-green-600">{notice}</p>
           ) : null}
-          {error ? (
-            <p className="mt-4 text-sm text-red-600">{error}</p>
-          ) : null}
+          {error ? <p className="mt-4 text-sm text-red-600">{error}</p> : null}
         </div>
       </main>
     </div>

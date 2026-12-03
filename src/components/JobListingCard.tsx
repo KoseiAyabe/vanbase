@@ -1,14 +1,16 @@
 "use client";
 
 import { Clock4, DollarSign, MapPin } from "lucide-react";
+import { formatWageAmount } from "@/lib/formatters";
 import type { JobSummary } from "@/lib/job";
-import ListingCard, { getStatusBadge } from "./ListingCard";
+import ListingCard, { type ListingCardOptions } from "@/components/ListingCard";
+import { getStatusBadge } from "@/lib/postStatus";
 
-type Props = {
+type Props = ListingCardOptions & {
   listing: JobSummary;
 };
 
-const JobListingCard = ({ listing }: Props) => {
+const JobListingCard = ({ listing, statusBadge, ...options }: Props) => {
   const renderMetadata = (job: JobSummary) => (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-3 text-[13px] font-medium text-gray-700">
@@ -21,7 +23,7 @@ const JobListingCard = ({ listing }: Props) => {
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-1.5 text-lg">
             <DollarSign className="h-5 w-5 text-gray-400" />
-            <span>{typeof job.money === "number" ? job.money.toFixed(1) : job.money}</span>
+            <span>{formatWageAmount(job.money)}</span>
           </div>
         </div>
       </div>
@@ -36,7 +38,7 @@ const JobListingCard = ({ listing }: Props) => {
 
   const renderDescription = (job: JobSummary) => (
     <div className="flex flex-col gap-2">
-      <p className="text-sm leading-6 text-gray-700 whitespace-pre-line line-clamp-4">
+      <p className="line-clamp-4 text-sm leading-6 whitespace-pre-line text-gray-700">
         {job.description}
       </p>
     </div>
@@ -46,7 +48,8 @@ const JobListingCard = ({ listing }: Props) => {
     <ListingCard
       listing={listing}
       basePath="job"
-      statusBadge={getStatusBadge(listing.status)}
+      {...options}
+      statusBadge={statusBadge ?? getStatusBadge(listing.status, "job")}
       renderMetadata={renderMetadata}
       renderDescription={renderDescription}
     />

@@ -35,12 +35,12 @@ export default async function BlogDetailPage({ params }: Props) {
   const { frontmatter, content } = post;
 
   return (
-    <div className="min-h-screen bg-[#f5f6f8] text-gray-900">
+    <div className="min-h-screen bg-surface text-gray-900">
       <header className="sticky top-0 z-50 border-b border-gray-100 bg-white shadow-sm">
         <div className="mx-auto flex max-w-screen-sm items-center justify-between px-4 py-3">
           <Link
             href="/blog"
-            className="flex items-center gap-2 text-gray-700 transition hover:text-[var(--accent-strong)]"
+            className="flex items-center gap-2 text-gray-700 transition hover:text-accent-strong"
             aria-label="記事一覧に戻る"
           >
             <ArrowLeft className="h-5 w-5" />
@@ -61,13 +61,13 @@ export default async function BlogDetailPage({ params }: Props) {
                 fill
                 className="object-cover"
                 sizes="(max-width: 640px) 100vw, 600px"
-                priority
+                loading="eager"
               />
             </div>
           )}
           <div className="p-6 md:p-8">
             <div className="mb-6 border-b border-gray-100 pb-6">
-              <h1 className="text-xl font-bold leading-8 text-gray-900 md:text-2xl">
+              <h1 className="text-xl leading-8 font-bold text-gray-900 md:text-2xl">
                 {frontmatter.title}
               </h1>
               <time
@@ -79,7 +79,7 @@ export default async function BlogDetailPage({ params }: Props) {
               </time>
             </div>
 
-            <article className="blog-prose">
+            <article className="article-prose">
               <MDXRemote source={content} />
             </article>
           </div>

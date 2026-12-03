@@ -1,98 +1,39 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { supabaseAuth } from "@/lib/supabase/client";
+import { useAuth } from "@/lib/auth/AuthContext";
+import { getGuardRedirect } from "@/lib/auth/redirect";
 
 type GuardOptions = {
+  // Pages that post or list the user's own content also need a username
   requireProfile?: boolean;
 };
 
-export type ProfileData = {
-  id: string;
-  username: string | null;
-  avatar_url: string | null;
-  created_at: string;
-  updated_at: string;
-};
-
-export function useAuthGuard(options: GuardOptions = {}) {
-  const { requireProfile = true } = options;
+/**
+ * Sends signed-out users to the login page, and users without a username to the profile
+ * setup page, then back here afterwards. Reads the state kept by AuthContext.
+ */
+export function useAuthGuard({ requireProfile = true }: GuardOptions = {}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [isChecking, setIsChecking] = useState(true);
+  const { user, profile, isLoading } = useAuth();
 
-  const nextPath = useMemo(() => {
-    const query = searchParams?.toString();
-    return query ? `${pathname}?${query}` : pathname;
-  }, [pathname, searchParams]);
+  const query = searchParams?.toString();
+  const redirectTo = getGuardRedirect(
+    {
+      isLoading,
+      signedIn: user !== null,
+      hasUsername: Boolean(profile?.username),
+      requireProfile,
+    },
+    query ? `${pathname}?${query}` : pathname,
+  );
 
   useEffect(() => {
-    let isMounted = true;
+    if (redirectTo) router.replace(redirectTo);
+  }, [redirectTo, router]);
 
-    const run = async () => {
-      const { data } = await supabaseAuth.auth.getSession();
-      if (!data.session) {
-        if (isMounted) {
-          router.replace(
-            `/login?next=${encodeURIComponent(nextPath)}&notice=login_required`,
-          );
-        }
-        return;
-      }
-
-      if (!requireProfile) {
-        if (isMounted) {
-          setIsChecking(false);
-        }
-        return;
-      }
-
-      const response = await fetch("/api/profile/me", {
-        headers: {
-          Authorization: `Bearer ${data.session.access_token}`,
-        },
-      });
-
-      if (!response.ok) {
-        if (isMounted) {
-          if (response.status === 401) {
-            router.replace(
-              `/login?next=${encodeURIComponent(nextPath)}&notice=login_required`,
-            );
-          } else {
-            router.replace(
-              `/mypage/profile?next=${encodeURIComponent(nextPath)}`,
-            );
-          }
-        }
-        return;
-      }
-
-      const payload = await response.json();
-      const profile: ProfileData | null = payload?.profile ?? null;
-
-      if (!profile?.username) {
-        if (isMounted) {
-          router.replace(
-            `/mypage/profile?next=${encodeURIComponent(nextPath)}`,
-          );
-        }
-        return;
-      }
-
-      if (isMounted) {
-        setIsChecking(false);
-      }
-    };
-
-    run();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [nextPath, requireProfile, router]);
-
-  return { isChecking };
+  return { isChecking: isLoading || redirectTo !== null };
 }

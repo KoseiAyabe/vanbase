@@ -1,27 +1,35 @@
-import type { PostImage } from "./supabase/types";
+import type { PostCategory } from "@/config/posts";
+import { STORAGE_BUCKET } from "@/config/storage";
+import type { PostImage } from "@/lib/supabase/types";
 
-export const PLACEHOLDER_IMAGE =
-  "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1200&q=80";
-
-const POST_IMAGE_BUCKET = "vanbase-beta";
+// Shown when a post has no photos: a house, a briefcase or a shopping bag
+export function getPlaceholderImage(category: PostCategory): string {
+  return `/images/placeholders/${category}.svg`;
+}
 
 export function getPostImageUrl(imagePath: string): string {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!supabaseUrl) {
     throw new Error("NEXT_PUBLIC_SUPABASE_URL is not set");
   }
-  
-  return `${supabaseUrl}/storage/v1/object/public/${POST_IMAGE_BUCKET}/${imagePath}`;
+
+  return `${supabaseUrl}/storage/v1/object/public/${STORAGE_BUCKET}/${imagePath}`;
 }
 
-type ListingImageSource = {
-  image_url?: string | null;
-  image_path?: string | null;
-  thumbnail_url?: string | null;
-  post_images?: PostImage[] | null;
-};
+/**
+ * URL of a stored image path. Uploaded photos live in Storage (posts/<post id>/…);
+ * the demo photos of the seed data are files in the app (/demo/…), and full URLs are kept.
+ */
+export function toImageUrl(path: string): string {
+  return path.startsWith("/") || path.startsWith("http")
+    ? path
+    : getPostImageUrl(path);
+}
 
-export function sortImages(images?: PostImage[] | null) {
+// Lists and detail pages select only these two columns of post_images
+type PostImageRef = Pick<PostImage, "path" | "sort_order">;
+
+export function sortImages<T extends PostImageRef>(images?: T[] | null): T[] {
   if (!images) {
     return [];
   }
@@ -34,31 +42,21 @@ export function sortImages(images?: PostImage[] | null) {
   });
 }
 
-export function getImageUrls(images?: PostImage[] | null) {
-  const sorted = sortImages(images);
-
-  if (sorted.length === 0) {
-    return [PLACEHOLDER_IMAGE];
-  }
-
-  return sorted.map((image) => {
-    if (!image.path) {
-      return PLACEHOLDER_IMAGE;
-    }
-    // ファイルパスがすでに完全なURLの場合はそのまま返す、そうでなければURLを構築する
-    return image.path.startsWith("http")
-      ? image.path
-      : getPostImageUrl(image.path);
-  });
+/** The photos of a post in their saved order, or the category's placeholder when it has none */
+export function getImageUrls(
+  images: PostImageRef[] | null | undefined,
+  category: PostCategory,
+): string[] {
+  const urls = sortImages(images)
+    .filter((image) => image.path)
+    .map((image) => toImageUrl(image.path));
+  return urls.length > 0 ? urls : [getPlaceholderImage(category)];
 }
 
-export function getListingImage(source: ListingImageSource) {
-  const directImage =
-    source.image_url ?? source.image_path ?? source.thumbnail_url;
-
-  if (directImage) {
-    return directImage;
-  }
-
-  return getImageUrls(source.post_images)[0] ?? PLACEHOLDER_IMAGE;
+/** The first photo of a post for its card */
+export function getListingImage(
+  images: PostImageRef[] | null | undefined,
+  category: PostCategory,
+): string {
+  return getImageUrls(images, category)[0];
 }

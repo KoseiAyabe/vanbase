@@ -1,58 +1,53 @@
 import { NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase/server";
+import {
+  getUserFromRequest,
+  jsonError,
+  readJsonBody,
+  serverError,
+  unauthorized,
+} from "@/lib/apiRoute";
 import { normalizeUsername } from "@/lib/auth/username";
+import { supabaseAdmin } from "@/lib/supabase/server";
 
-function getAccessToken(request: Request) {
-  const header = request.headers.get("authorization");
-  if (!header) return null;
-  const [type, token] = header.split(" ");
-  if (type !== "Bearer" || !token) return null;
-  return token;
+// Avatars are uploaded to avatars/<user id>.<ext> by the browser (see lib/avatarUpload.ts)
+function isOwnAvatarPath(path: string, userId: string): boolean {
+  return new RegExp(`^avatars/${userId}\\.(jpg|png|webp)$`).test(path);
 }
 
+// Saves the username and, when given, the path of a newly uploaded avatar
 export async function POST(request: Request) {
-  const accessToken = getAccessToken(request);
-  if (!accessToken) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
+  const user = await getUserFromRequest(request);
+  if (!user) return unauthorized();
 
-  const { data, error } = await supabaseAdmin.auth.getUser(accessToken);
-  if (error || !data.user) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
+  const body = await readJsonBody(request);
+  const { value: username, error: validationError } = normalizeUsername(
+    typeof body.username === "string" ? body.username : "",
+  );
+  if (validationError) return jsonError(validationError, 400);
 
-  const body = await request.json().catch(() => ({}));
-  const rawUsername = typeof body.username === "string" ? body.username : "";
-  const { value: username, error: validationError } =
-    normalizeUsername(rawUsername);
-
-  if (validationError) {
-    return NextResponse.json(
-      { message: validationError },
-      { status: 400 },
-    );
-  }
-
-  const upsertPayload: Record<string, string> = {
-    id: data.user.id,
+  const changes: Record<string, string> = {
+    id: user.id,
     username,
     updated_at: new Date().toISOString(),
   };
 
-  if (typeof body.avatar_url === "string") {
-    upsertPayload.avatar_url = body.avatar_url;
+  if (body.avatar_url !== undefined) {
+    if (
+      typeof body.avatar_url !== "string" ||
+      !isOwnAvatarPath(body.avatar_url, user.id)
+    ) {
+      return jsonError("プロフィール画像の指定が正しくありません。", 400);
+    }
+    changes.avatar_url = body.avatar_url;
   }
 
-  const { error: upsertError } = await supabaseAdmin
+  const { data: profile, error } = await supabaseAdmin
     .from("profiles")
-    .upsert(upsertPayload, { onConflict: "id" });
+    .upsert(changes, { onConflict: "id" })
+    .select("id, username, avatar_url, created_at, updated_at")
+    .single();
 
-  if (upsertError) {
-    return NextResponse.json(
-      { message: upsertError.message },
-      { status: 500 },
-    );
-  }
+  if (error) return serverError("Failed to save the profile", error);
 
-  return NextResponse.json({ success: true });
+  return NextResponse.json({ profile });
 }

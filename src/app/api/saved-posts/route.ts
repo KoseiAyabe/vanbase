@@ -1,119 +1,98 @@
 import { NextRequest, NextResponse } from "next/server";
+import { MY_LIST_PAGE_SIZE, PUBLIC_POST_STATUSES } from "@/config/posts";
+import {
+  getUserFromRequest,
+  isTimestamp,
+  isUuid,
+  jsonError,
+  readJsonBody,
+  serverError,
+  unauthorized,
+} from "@/lib/apiRoute";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
-const PAGE_SIZE = 10;
-
-function getAccessToken(request: Request) {
-  const header = request.headers.get("authorization");
-  if (!header) return null;
-  const [type, token] = header.split(" ");
-  if (type !== "Bearer" || !token) return null;
-  return token;
-}
-
+// The signed-in user's saved posts, newest save first, MY_LIST_PAGE_SIZE at a time
 export async function GET(request: NextRequest) {
-  const accessToken = getAccessToken(request);
-  if (!accessToken) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
+  const user = await getUserFromRequest(request);
+  if (!user) return unauthorized();
 
-  const { data: authData, error: authError } =
-    await supabaseAdmin.auth.getUser(accessToken);
-  if (authError || !authData.user) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
-
-  const userId = authData.user.id;
   const { searchParams } = request.nextUrl;
   const cursorCreatedAt = searchParams.get("cursor_created_at");
   const cursorId = searchParams.get("cursor_id");
+  const hasCursor = cursorCreatedAt !== null || cursorId !== null;
+  if (hasCursor && !(isTimestamp(cursorCreatedAt) && isUuid(cursorId))) {
+    return jsonError("ページの指定が正しくありません。", 400);
+  }
 
-  // Fetch saved post IDs for this user
   let savedQuery = supabaseAdmin
     .from("saved_posts")
     .select("post_id, created_at")
-    .eq("user_id", userId)
+    .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .order("post_id", { ascending: false })
-    .limit(PAGE_SIZE);
+    .limit(MY_LIST_PAGE_SIZE);
 
-  if (cursorCreatedAt && cursorId) {
+  if (hasCursor) {
     savedQuery = savedQuery.or(
       `created_at.lt.${cursorCreatedAt},and(created_at.eq.${cursorCreatedAt},post_id.lt.${cursorId})`,
     );
   }
 
   const { data: savedRows, error: savedError } = await savedQuery;
+  if (savedError) return serverError("Failed to load saved posts", savedError);
 
-  if (savedError) {
-    return NextResponse.json({ message: savedError.message }, { status: 500 });
-  }
-
-  if (!savedRows || savedRows.length === 0) {
+  if (savedRows.length === 0) {
     return NextResponse.json({ posts: [], nextCursor: null });
   }
 
-  const postIds = savedRows.map((r) => r.post_id);
-
-  // Fetch the actual posts, filtering for visible ones
+  // Posts that are still public; closed ones stay so the user sees they are taken
   const { data: posts, error: postsError } = await supabaseAdmin
     .from("posts_feed")
     .select(
       "id, category, slug, title, status, area, money, description, updated_at, created_at, work_hours, subtitle, post_images(path, sort_order)",
     )
-    .in("id", postIds)
-    .eq("status", "open")
+    .in(
+      "id",
+      savedRows.map((row) => row.post_id),
+    )
+    .in("status", PUBLIC_POST_STATUSES)
     .eq("is_hidden", false)
     .gt("expires_at", new Date().toISOString());
 
-  if (postsError) {
-    return NextResponse.json({ message: postsError.message }, { status: 500 });
-  }
+  if (postsError) return serverError("Failed to load saved posts", postsError);
 
-  // Preserve the saved order
-  const postMap = new Map((posts ?? []).map((p) => [p.id, p]));
-  const orderedPosts = savedRows
-    .filter((r) => postMap.has(r.post_id))
-    .map((r) => postMap.get(r.post_id)!);
+  // Keep the order in which the posts were saved
+  const postsById = new Map(posts.map((post) => [post.id, post]));
+  const orderedPosts = savedRows.flatMap((row) => {
+    const post = postsById.get(row.post_id);
+    return post ? [post] : [];
+  });
 
+  const lastRow = savedRows[savedRows.length - 1];
   const nextCursor =
-    savedRows.length === PAGE_SIZE
-      ? {
-          created_at: savedRows[savedRows.length - 1].created_at,
-          id: savedRows[savedRows.length - 1].post_id,
-        }
+    savedRows.length === MY_LIST_PAGE_SIZE
+      ? { created_at: lastRow.created_at, id: lastRow.post_id }
       : null;
 
   return NextResponse.json({ posts: orderedPosts, nextCursor });
 }
 
+// Saves a post for the signed-in user (saving twice is fine)
 export async function POST(request: NextRequest) {
-  const accessToken = getAccessToken(request);
-  if (!accessToken) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
+  const user = await getUserFromRequest(request);
+  if (!user) return unauthorized();
 
-  const { data: authData, error: authError } =
-    await supabaseAdmin.auth.getUser(accessToken);
-  if (authError || !authData.user) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
-
-  const userId = authData.user.id;
-  const body = await request.json();
-  const postId = body.postId;
-
-  if (!postId || typeof postId !== "string") {
-    return NextResponse.json({ message: "postId is required" }, { status: 400 });
-  }
+  const { postId } = await readJsonBody(request);
+  if (!isUuid(postId)) return jsonError("投稿の指定が正しくありません。", 400);
 
   const { error } = await supabaseAdmin
     .from("saved_posts")
-    .upsert({ user_id: userId, post_id: postId }, { onConflict: "user_id,post_id" });
+    .upsert(
+      { user_id: user.id, post_id: postId },
+      { onConflict: "user_id,post_id" },
+    );
 
-  if (error) {
-    return NextResponse.json({ message: error.message }, { status: 500 });
-  }
+  if (error) return serverError("Failed to save the post", error);
 
   return NextResponse.json({ saved: true });
 }

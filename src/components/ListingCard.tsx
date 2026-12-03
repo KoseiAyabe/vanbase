@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Bookmark, MapPin, DollarSign, Share2 } from "lucide-react";
+import { Bookmark, MapPin, Share2 } from "lucide-react";
 import { ReactNode, useState } from "react";
 import { useSavePost } from "@/lib/hooks/useSavePost";
+import type { StatusBadge } from "@/lib/postStatus";
 
 export interface ListingCardData {
   id?: string;
@@ -14,31 +15,29 @@ export interface ListingCardData {
   postedAt: string;
   imageUrl: string;
   slug: string;
-  isLiked?: boolean;
   subtitle?: string;
 }
 
-export type StatusBadge = {
-  label: string;
-  color: string;
+// Options the pages pass through the category cards (RentListingCard and the others)
+export type ListingCardOptions = {
+  // Replaces the badge for the post's status (My Posts shows its own labels)
+  statusBadge?: StatusBadge;
+  // Buttons under the card (My Posts status actions)
+  renderActions?: () => ReactNode;
+  // The save button is hidden on the user's own posts
+  showSave?: boolean;
+  defaultSaved?: boolean;
+  onSaveChange?: (saved: boolean) => void;
+  // Loads the photo right away instead of lazily; set on the first card of a list (the LCP image)
+  eager?: boolean;
 };
 
-export function getStatusBadge(status: string): StatusBadge | undefined {
-  if (status === "open") return { label: "募集中", color: "bg-red-500/80" };
-  if (status === "closed") return { label: "募集終了", color: "bg-slate-500/80" };
-  return undefined;
-}
-
-interface Props<T extends ListingCardData> {
+type Props<T extends ListingCardData> = ListingCardOptions & {
   listing: T;
   basePath: string;
   renderMetadata?: (listing: T) => ReactNode;
   renderDescription?: (listing: T) => ReactNode;
-  renderActions?: () => ReactNode;
-  statusBadge?: StatusBadge;
-  defaultSaved?: boolean;
-  onSaveChange?: (saved: boolean) => void;
-}
+};
 
 const ListingCard = <T extends ListingCardData>({
   listing,
@@ -47,26 +46,29 @@ const ListingCard = <T extends ListingCardData>({
   renderDescription,
   renderActions,
   statusBadge,
+  showSave = true,
   defaultSaved,
   onSaveChange,
+  eager = false,
 }: Props<T>) => {
   const [copied, setCopied] = useState(false);
-  const { title, area, description, imageUrl, slug, postedAt, subtitle } = listing;
+  const { title, area, description, imageUrl, slug, postedAt, subtitle } =
+    listing;
   const { isSaved, toggle: toggleSave } = useSavePost(listing.id, defaultSaved);
 
   const handleShare = async () => {
     const url = `${typeof window !== "undefined" ? window.location.origin : ""}/${basePath}/${slug}`;
 
-    // 常にURLだけをコピー
+    // Copy the link first
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch (error) {
-      console.error("Failed to copy URL", error);
+    } catch {
+      // Clipboard can be unavailable (e.g. no permission); the share sheet below still works
     }
 
-    // Web Share API が利用可能な場合、共有メニューを開く
+    // Then open the share sheet where the Web Share API is available
     if (navigator.share) {
       try {
         await navigator.share({
@@ -74,8 +76,8 @@ const ListingCard = <T extends ListingCardData>({
           text: `${title} - ${area}`,
           url: url,
         });
-      } catch (error) {
-        console.log("Share cancelled");
+      } catch {
+        // The user closed the share sheet
       }
     }
   };
@@ -90,11 +92,11 @@ const ListingCard = <T extends ListingCardData>({
             fill
             className="object-cover"
             sizes="(max-width: 640px) 100vw, 600px"
-            priority
+            loading={eager ? "eager" : "lazy"}
           />
           {statusBadge && (
             <span
-              className={`absolute left-3 top-3 rounded-full px-4.5 py-1.5 text-sm font-semibold text-white ${statusBadge.color}`}
+              className={`absolute top-3 left-3 rounded-full px-4.5 py-1.5 text-sm font-semibold text-white ${statusBadge.color}`}
             >
               {statusBadge.label}
             </span>
@@ -103,10 +105,12 @@ const ListingCard = <T extends ListingCardData>({
       </Link>
       <div className="flex flex-col gap-3 px-5 py-5">
         <Link href={`/${basePath}/${slug}`} className="block">
-          <h2 className="text-lg font-semibold leading-6 text-gray-900">
+          <h2 className="text-lg leading-6 font-semibold text-gray-900">
             {title}
           </h2>
-          {subtitle && <p className="text-sm font-medium text-gray-500">{subtitle}</p>}
+          {subtitle && (
+            <p className="text-sm font-medium text-gray-500">{subtitle}</p>
+          )}
         </Link>
 
         {renderMetadata ? (
@@ -125,7 +129,7 @@ const ListingCard = <T extends ListingCardData>({
         {renderDescription ? (
           renderDescription(listing)
         ) : (
-          <p className="text-sm leading-6 text-gray-700 line-clamp-2">
+          <p className="line-clamp-2 text-sm leading-6 text-gray-700">
             {description}
           </p>
         )}
@@ -137,16 +141,16 @@ const ListingCard = <T extends ListingCardData>({
               type="button"
               onClick={handleShare}
               aria-label="共有する"
-              className="relative flex h-9 w-9 items-center justify-center rounded-full transition hover:text-[var(--accent-strong)] text-gray-400"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition hover:text-accent-strong"
             >
               <Share2 className="h-5 w-5" />
               {copied && (
-                <div className="absolute bottom-full mb-2 whitespace-nowrap rounded-lg bg-gray-900 px-3 py-2 text-xs font-semibold text-white">
+                <div className="absolute bottom-full mb-2 rounded-lg bg-gray-900 px-3 py-2 text-xs font-semibold whitespace-nowrap text-white">
                   URLをコピーしました
                 </div>
               )}
             </button>
-            {listing.id && (
+            {showSave && listing.id && (
               <button
                 type="button"
                 aria-label="お気に入りに追加"
@@ -156,19 +160,20 @@ const ListingCard = <T extends ListingCardData>({
                   toggleSave();
                   if (onSaveChange) onSaveChange(!isSaved);
                 }}
-                className={`flex h-9 w-9 items-center justify-center rounded-full transition hover:text-[var(--accent-strong)] ${
-                  isSaved ? "text-[var(--accent-strong)]" : "text-gray-400"
+                className={`flex h-9 w-9 items-center justify-center rounded-full transition hover:text-accent-strong ${
+                  isSaved ? "text-accent-strong" : "text-gray-400"
                 }`}
               >
-                <Bookmark className="h-5 w-5" fill={isSaved ? "currentColor" : "none"} />
+                <Bookmark
+                  className="h-5 w-5"
+                  fill={isSaved ? "currentColor" : "none"}
+                />
               </button>
             )}
           </div>
         </div>
         {renderActions && (
-          <div className="border-t border-gray-100 pt-3">
-            {renderActions()}
-          </div>
+          <div className="border-t border-gray-100 pt-3">{renderActions()}</div>
         )}
       </div>
     </article>

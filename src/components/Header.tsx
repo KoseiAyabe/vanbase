@@ -7,18 +7,17 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { getAvatarUrl } from "@/lib/avatarImage";
 
 const Header = () => {
-  const { email, profile } = useAuth();
-  const isAuthenticated = Boolean(email);
+  const { user, profile } = useAuth();
+  const isAuthenticated = Boolean(user);
   const avatarUrl = profile?.avatar_url
-    ? getAvatarUrl(profile.avatar_url)
+    ? getAvatarUrl(profile.avatar_url, profile.updated_at)
     : null;
 
   return (
-    <header className="flex items-center justify-between bg-[#F90115] px-4 py-3 text-white shadow-md">
+    <header className="flex items-center justify-between bg-brand px-4 py-3 text-white shadow-md">
       <Link
         href="/"
-        className="text-2xl font-bold tracking-tight text-white"
-        style={{ fontFamily: "var(--font-noto-sans), sans-serif" }}
+        className="font-logo text-2xl font-bold tracking-tight text-white"
       >
         VanBase
       </Link>
@@ -37,7 +36,7 @@ const Header = () => {
             unoptimized
           />
         ) : (
-          <User className="h-5 w-5 text-white-400" />
+          <User className="text-white-400 h-5 w-5" />
         )}
       </Link>
     </header>

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 type PostImageCarouselProps = {
   images: string[];
@@ -11,10 +11,13 @@ type PostImageCarouselProps = {
 const PostImageCarousel = ({ images, altText }: PostImageCarouselProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [prevImageCount, setPrevImageCount] = useState(images.length);
 
-  useEffect(() => {
+  // Reset to the first image when the image set changes (adjusting state during render)
+  if (images.length !== prevImageCount) {
+    setPrevImageCount(images.length);
     setActiveIndex(0);
-  }, [images.length]);
+  }
 
   const updateActiveIndex = () => {
     const container = containerRef.current;
@@ -55,13 +58,13 @@ const PostImageCarousel = ({ images, altText }: PostImageCarouselProps) => {
               fill
               className="object-cover"
               sizes="(max-width: 640px) 100vw, 600px"
-              priority={index === 0}
+              loading={index === 0 ? "eager" : "lazy"}
             />
           </div>
         ))}
       </div>
 
-      <div className="absolute right-3 top-3 rounded-full bg-gray-900/80 px-3 py-1 text-xs font-semibold text-white">
+      <div className="absolute top-3 right-3 rounded-full bg-gray-900/80 px-3 py-1 text-xs font-semibold text-white">
         {activeIndex + 1}/{images.length}
       </div>
 
@@ -72,9 +75,7 @@ const PostImageCarousel = ({ images, altText }: PostImageCarouselProps) => {
             type="button"
             onClick={() => handleDotClick(index)}
             className={`h-2.5 w-2.5 rounded-full transition ${
-              index === activeIndex
-                ? "bg-[var(--accent-strong)]"
-                : "bg-gray-200"
+              index === activeIndex ? "bg-accent-strong" : "bg-gray-200"
             }`}
             aria-label={`画像${index + 1}を表示`}
           />

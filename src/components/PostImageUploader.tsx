@@ -1,6 +1,7 @@
 "use client";
 
 import { Camera, X } from "lucide-react";
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   DndContext,
@@ -19,18 +20,14 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import ImageCropModal from "@/components/ImageCropModal";
-
-const MAX_IMAGES = 5;
-const MAX_FILE_SIZE = 2 * 1024 * 1024;
-
-export type ExistingImageItem = {
-  type: "existing";
-  id: string;
-  url: string;
-  path: string;
-};
-export type NewImageItem = { type: "new"; id: string; file: File };
-export type ImageItem = ExistingImageItem | NewImageItem;
+import type { ImageItem } from "@/lib/postForm";
+import {
+  MAX_IMAGE_FILE_SIZE,
+  MAX_IMAGE_FILE_SIZE_MB,
+  MAX_POST_IMAGES,
+  POST_IMAGE_ASPECT_RATIO,
+  POST_IMAGE_MAX_SIDE,
+} from "@/config/storage";
 
 type SortableImageProps = {
   item: ImageItem;
@@ -45,21 +42,29 @@ const SortableImage = ({
   index,
   onRemove,
 }: SortableImageProps) => {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: item.id });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: item.id });
 
   return (
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={`group relative aspect-square overflow-hidden rounded-xl border border-gray-200 bg-gray-100 ${
-        isDragging ? "z-10 opacity-50 ring-2 ring-[var(--accent-strong)]" : ""
+        isDragging ? "z-10 opacity-50 ring-2 ring-accent-strong" : ""
       }`}
     >
-      <img
+      <Image
         src={previewUrl}
         alt={`写真${index + 1}`}
-        className="h-full w-full cursor-grab object-cover active:cursor-grabbing"
+        fill
+        unoptimized
+        className="cursor-grab object-cover active:cursor-grabbing"
         draggable={false}
         {...attributes}
         {...listeners}
@@ -67,7 +72,7 @@ const SortableImage = ({
       <button
         type="button"
         onClick={onRemove}
-        className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-gray-600 shadow-sm transition hover:bg-white"
+        className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-gray-600 shadow-sm transition hover:bg-white"
         aria-label="写真を削除"
       >
         <X className="h-4 w-4" />
@@ -91,7 +96,9 @@ const PostImageUploader = ({ items, onChange }: PostImageUploaderProps) => {
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 250, tolerance: 5 },
+    }),
   );
 
   useEffect(() => {
@@ -102,6 +109,8 @@ const PostImageUploader = ({ items, onChange }: PostImageUploaderProps) => {
       objectUrls.push(url);
       return url;
     });
+    // Object URLs must be created and revoked in the same effect to stay correct under StrictMode
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPreviews(nextPreviews);
     return () => {
       objectUrls.forEach((url) => URL.revokeObjectURL(url));
@@ -126,19 +135,15 @@ const PostImageUploader = ({ items, onChange }: PostImageUploaderProps) => {
 
     const errors: string[] = [];
     const validUrls: string[] = [];
-    let availableSlots = MAX_IMAGES - items.length;
+    let availableSlots = MAX_POST_IMAGES - items.length;
 
     selected.forEach((file) => {
       if (!file.type.startsWith("image/")) {
         errors.push("画像ファイルのみ追加できます。");
         return;
       }
-      if (file.size > MAX_FILE_SIZE) {
-        errors.push("1枚あたり2MB以内の画像を選択してください。");
-        return;
-      }
       if (availableSlots <= 0) {
-        errors.push("画像は最大5枚まで選択できます。");
+        errors.push(`画像は最大${MAX_POST_IMAGES}枚まで選択できます。`);
         return;
       }
       availableSlots--;
@@ -157,6 +162,14 @@ const PostImageUploader = ({ items, onChange }: PostImageUploaderProps) => {
   const handleCropConfirm = useCallback(
     (croppedFile: File) => {
       if (currentCropSrc) URL.revokeObjectURL(currentCropSrc);
+      // The crop is already shrunk, so this only stops unusually heavy images
+      if (croppedFile.size > MAX_IMAGE_FILE_SIZE) {
+        setErrorMessage(
+          `1枚あたり${MAX_IMAGE_FILE_SIZE_MB}MB以内の画像にしてください。`,
+        );
+        shiftQueue(cropQueue);
+        return;
+      }
       const nextItems: ImageItem[] = [
         ...pendingItemsRef.current,
         { type: "new", id: crypto.randomUUID(), file: croppedFile },
@@ -191,7 +204,7 @@ const PostImageUploader = ({ items, onChange }: PostImageUploaderProps) => {
       <div className="flex items-center justify-between">
         <p className="text-sm font-semibold text-gray-800">写真</p>
         <p className="text-xs font-medium text-gray-400">
-          最大5枚・ドラッグで並び替え
+          最大{MAX_POST_IMAGES}枚・ドラッグで並び替え
         </p>
       </div>
 
@@ -215,14 +228,14 @@ const PostImageUploader = ({ items, onChange }: PostImageUploaderProps) => {
               />
             ))}
             {Array.from({
-              length: Math.max(0, MAX_IMAGES - items.length),
+              length: Math.max(0, MAX_POST_IMAGES - items.length),
             }).map((_, index) => (
               <button
                 key={`slot-${index}`}
                 type="button"
                 onClick={() => inputRef.current?.click()}
-                disabled={items.length >= MAX_IMAGES}
-                className="flex aspect-square items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 text-gray-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] transition hover:border-[var(--accent-strong)]/40 hover:text-[var(--accent-strong)]/60 disabled:pointer-events-none"
+                disabled={items.length >= MAX_POST_IMAGES}
+                className="flex aspect-square items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 text-gray-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] transition hover:border-accent-strong/40 hover:text-accent-strong/60 disabled:pointer-events-none"
               >
                 <Camera className="h-7 w-7" />
               </button>
@@ -247,15 +260,16 @@ const PostImageUploader = ({ items, onChange }: PostImageUploaderProps) => {
       )}
 
       <div className="mt-4 space-y-1 text-xs text-gray-500">
-        <p>最大5枚まで・1枚2MB以内・合計10MB以内</p>
-        <p>アップロード時に自動圧縮されます</p>
+        <p>最大{MAX_POST_IMAGES}枚まで</p>
+        <p>大きな写真は切り抜いたあと自動で縮小されます</p>
         <p>位置情報（Exif）は自動削除されます</p>
       </div>
 
       {currentCropSrc && (
         <ImageCropModal
           imageSrc={currentCropSrc}
-          aspect={3 / 4}
+          aspect={POST_IMAGE_ASPECT_RATIO}
+          maxSide={POST_IMAGE_MAX_SIDE}
           onConfirm={handleCropConfirm}
           onCancel={handleCropCancel}
         />

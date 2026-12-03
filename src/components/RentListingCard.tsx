@@ -3,13 +3,15 @@
 import { DollarSign, MapPin } from "lucide-react";
 import type { RentSummary } from "@/lib/rent";
 import ExpandableText from "@/components/ExpandableText";
-import ListingCard, { getStatusBadge } from "./ListingCard";
+import ListingCard, { type ListingCardOptions } from "@/components/ListingCard";
+import { formatPriceAmount } from "@/lib/formatters";
+import { getStatusBadge } from "@/lib/postStatus";
 
-type Props = {
+type Props = ListingCardOptions & {
   listing: RentSummary;
 };
 
-const RentListingCard = ({ listing }: Props) => {
+const RentListingCard = ({ listing, statusBadge, ...options }: Props) => {
   const renderMetadata = (rent: RentSummary) => (
     <div className="grid grid-cols-2 gap-3 text-[13px] font-medium text-gray-700">
       <div className="flex flex-col gap-1">
@@ -21,7 +23,7 @@ const RentListingCard = ({ listing }: Props) => {
       <div className="flex flex-col gap-1">
         <div className="flex items-center gap-1.5 text-lg">
           <DollarSign className="h-5 w-5 text-gray-400" />
-          <span>{rent.priceMonthly}</span>
+          <span>{formatPriceAmount(rent.priceMonthly)}</span>
         </div>
       </div>
     </div>
@@ -29,7 +31,11 @@ const RentListingCard = ({ listing }: Props) => {
 
   const renderDescription = (rent: RentSummary) => (
     <div className="text-sm">
-      <ExpandableText text={rent.description} maxLength={100} showToggle={false} />
+      <ExpandableText
+        text={rent.description}
+        maxLength={100}
+        showToggle={false}
+      />
     </div>
   );
 
@@ -37,7 +43,8 @@ const RentListingCard = ({ listing }: Props) => {
     <ListingCard
       listing={listing}
       basePath="rent"
-      statusBadge={getStatusBadge(listing.status)}
+      {...options}
+      statusBadge={statusBadge ?? getStatusBadge(listing.status, "rent")}
       renderMetadata={renderMetadata}
       renderDescription={renderDescription}
     />

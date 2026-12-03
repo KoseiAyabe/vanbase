@@ -23,10 +23,10 @@ Apply the SQL migration in `supabase/migrations/20250101000000_create_auth_otp_l
 
 ### Supabase Dashboard Settings
 
-* **Authentication → URL Configuration**
-  * Set Site URL to your app URL (e.g. `http://localhost:3000` in development).
-  * Add redirect URLs for your environments (e.g. `http://localhost:3000/login` and production domain).
-* **Authentication → Email Templates**
-  * Default templates are fine for now; OTP emails can be customized later.
-* **Authentication → Settings**
-  * Set the Email OTP expiry time to 10 minutes to match the app configuration.
+- **Authentication → URL Configuration**
+  - Set Site URL to your app URL (e.g. `http://localhost:3000` in development).
+  - Add redirect URLs for your environments (e.g. `http://localhost:3000/login` and production domain).
+- **Authentication → Email Templates**
+  - Default templates are fine for now; OTP emails can be customized later.
+- **Authentication → Settings**
+  - Set the Email OTP expiry time to 10 minutes to match the app configuration.

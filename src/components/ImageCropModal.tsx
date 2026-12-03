@@ -11,26 +11,31 @@ type Props = {
   onConfirm: (croppedFile: File) => void;
   onCancel: () => void;
   aspect?: number;
+  // Longest side of the output in pixels
+  maxSide: number;
 };
 
-const ImageCropModal = ({ imageSrc, onConfirm, onCancel, aspect = 1 }: Props) => {
+const ImageCropModal = ({
+  imageSrc,
+  onConfirm,
+  onCancel,
+  aspect = 1,
+  maxSide,
+}: Props) => {
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedArea, setCroppedArea] = useState<Area | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
-  const handleCropComplete = useCallback(
-    (_: Area, croppedAreaPixels: Area) => {
-      setCroppedArea(croppedAreaPixels);
-    },
-    [],
-  );
+  const handleCropComplete = useCallback((_: Area, croppedAreaPixels: Area) => {
+    setCroppedArea(croppedAreaPixels);
+  }, []);
 
   const handleConfirm = async () => {
     if (!croppedArea) return;
     setIsProcessing(true);
     try {
-      const file = await cropImage(imageSrc, croppedArea);
+      const file = await cropImage(imageSrc, croppedArea, maxSide);
       onConfirm(file);
     } catch {
       // If crop fails, fall back to cancel
@@ -67,7 +72,7 @@ const ImageCropModal = ({ imageSrc, onConfirm, onCancel, aspect = 1 }: Props) =>
           type="button"
           onClick={handleConfirm}
           disabled={isProcessing}
-          className="rounded-full bg-[#F90115] px-6 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#d80012] disabled:opacity-50"
+          className="rounded-full bg-brand px-6 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-hover disabled:opacity-50"
         >
           {isProcessing ? "処理中..." : "確定"}
         </button>

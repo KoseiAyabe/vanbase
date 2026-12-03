@@ -1,67 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  getUserFromRequest,
+  isUuid,
+  jsonError,
+  serverError,
+  unauthorized,
+} from "@/lib/apiRoute";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
-function getAccessToken(request: Request) {
-  const header = request.headers.get("authorization");
-  if (!header) return null;
-  const [type, token] = header.split(" ");
-  if (type !== "Bearer" || !token) return null;
-  return token;
-}
-
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ postId: string }> },
-) {
-  const accessToken = getAccessToken(request);
-  if (!accessToken) {
-    return NextResponse.json({ saved: false });
-  }
-
-  const { data: authData, error: authError } =
-    await supabaseAdmin.auth.getUser(accessToken);
-  if (authError || !authData.user) {
-    return NextResponse.json({ saved: false });
-  }
-
-  const { postId } = await params;
-
-  const { data } = await supabaseAdmin
-    .from("saved_posts")
-    .select("post_id")
-    .eq("user_id", authData.user.id)
-    .eq("post_id", postId)
-    .maybeSingle();
-
-  return NextResponse.json({ saved: !!data });
-}
-
+// Removes a post from the signed-in user's saved posts
 export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ postId: string }> },
 ) {
-  const accessToken = getAccessToken(request);
-  if (!accessToken) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
-
-  const { data: authData, error: authError } =
-    await supabaseAdmin.auth.getUser(accessToken);
-  if (authError || !authData.user) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
+  const user = await getUserFromRequest(request);
+  if (!user) return unauthorized();
 
   const { postId } = await params;
+  if (!isUuid(postId)) return jsonError("投稿の指定が正しくありません。", 400);
 
   const { error } = await supabaseAdmin
     .from("saved_posts")
     .delete()
-    .eq("user_id", authData.user.id)
+    .eq("user_id", user.id)
     .eq("post_id", postId);
 
-  if (error) {
-    return NextResponse.json({ message: error.message }, { status: 500 });
-  }
+  if (error) return serverError("Failed to unsave the post", error);
 
   return NextResponse.json({ saved: false });
 }

@@ -23,11 +23,11 @@ const OpenOnlyFilter = () => {
         type="checkbox"
         checked={checked}
         onChange={toggle}
-        className="h-4 w-4 accent-[var(--accent-strong)]"
+        className="h-4 w-4 accent-accent-strong"
       />
       <span
         className={`text-sm ${
-          checked ? "font-semibold text-[var(--accent-strong)]" : "text-gray-700"
+          checked ? "font-semibold text-accent-strong" : "text-gray-700"
         }`}
       >
         募集中のみ表示

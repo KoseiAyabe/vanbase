@@ -1,8 +1,10 @@
-import { supabaseStorage } from "@/lib/supabase/client";
-
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const MAX_SIZE = 2 * 1024 * 1024; // 2MB
-const BUCKET = "vanbase-beta";
+import {
+  AVATAR_IMAGE_TYPES,
+  MAX_IMAGE_FILE_SIZE,
+  MAX_IMAGE_FILE_SIZE_MB,
+  STORAGE_BUCKET,
+} from "@/config/storage";
+import { supabase } from "@/lib/supabase/client";
 
 function extFromMime(mime: string): string {
   if (mime === "image/jpeg") return "jpg";
@@ -14,18 +16,20 @@ export async function uploadAvatar(
   file: File,
   userId: string,
 ): Promise<string> {
-  if (!ALLOWED_TYPES.includes(file.type)) {
+  if (!AVATAR_IMAGE_TYPES.includes(file.type)) {
     throw new Error("JPEG・PNG・WebP形式の画像を選択してください。");
   }
-  if (file.size > MAX_SIZE) {
-    throw new Error("ファイルサイズは2MB以下にしてください。");
+  if (file.size > MAX_IMAGE_FILE_SIZE) {
+    throw new Error(
+      `ファイルサイズは${MAX_IMAGE_FILE_SIZE_MB}MB以下にしてください。`,
+    );
   }
 
   const ext = extFromMime(file.type);
   const path = `avatars/${userId}.${ext}`;
 
-  const { error } = await supabaseStorage.storage
-    .from(BUCKET)
+  const { error } = await supabase.storage
+    .from(STORAGE_BUCKET)
     .upload(path, file, { upsert: true, contentType: file.type });
 
   if (error) {

@@ -3,20 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown, Check } from "lucide-react";
-
-export type SortOption = {
-  value: string;
-  label: string;
-};
-
-const SORT_OPTIONS: SortOption[] = [
-  { value: "newest", label: "新しい順" },
-  { value: "oldest", label: "古い順" },
-  { value: "price_asc", label: "金額の安い順" },
-  { value: "price_desc", label: "金額の高い順" },
-];
-
-const DEFAULT_SORT = "newest";
+import { DEFAULT_SORT, SORT_OPTIONS } from "@/config/filters";
 
 type Props = {
   variant?: "chip" | "radio";
@@ -47,7 +34,10 @@ const SortFilter = ({ variant = "chip", className }: Props) => {
 
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node)
+      ) {
         setOpen(false);
       }
     };
@@ -59,19 +49,22 @@ const SortFilter = ({ variant = "chip", className }: Props) => {
     return (
       <div className="space-y-2">
         {SORT_OPTIONS.map((option) => (
-          <label key={option.value} className="flex cursor-pointer items-center gap-3">
+          <label
+            key={option.value}
+            className="flex cursor-pointer items-center gap-3"
+          >
             <input
               type="radio"
               name="sort"
               value={option.value}
               checked={current === option.value}
               onChange={() => select(option.value)}
-              className="h-4 w-4 accent-[var(--accent-strong)]"
+              className="h-4 w-4 accent-accent-strong"
             />
             <span
               className={`text-sm ${
                 current === option.value
-                  ? "font-semibold text-[var(--accent-strong)]"
+                  ? "font-semibold text-accent-strong"
                   : "text-gray-700"
               }`}
             >
@@ -90,16 +83,20 @@ const SortFilter = ({ variant = "chip", className }: Props) => {
         onClick={() => setOpen(!open)}
         className={`flex w-full items-center justify-center gap-1 rounded-full px-3 py-2 text-sm font-medium shadow-sm transition ${
           isFiltered
-            ? "bg-[var(--accent-strong)] text-white ring-1 ring-[var(--accent-strong)]"
-            : "bg-[var(--accent-soft)] text-[var(--accent-strong)] ring-1 ring-[var(--accent-strong)]/10 hover:bg-[var(--accent-soft)]/80"
+            ? "bg-accent-strong text-white ring-1 ring-accent-strong"
+            : "bg-accent-soft text-accent-strong ring-1 ring-accent-strong/10 hover:bg-accent-soft/80"
         }`}
       >
-        <span className="truncate">{isFiltered ? currentLabel : "並び替え"}</span>
-        <ChevronDown className={`h-4 w-4 shrink-0 transition ${open ? "rotate-180" : ""}`} />
+        <span className="truncate">
+          {isFiltered ? currentLabel : "並び替え"}
+        </span>
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 transition ${open ? "rotate-180" : ""}`}
+        />
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+        <div className="absolute top-full right-0 z-50 mt-2 w-44 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
           {SORT_OPTIONS.map((option) => (
             <button
               key={option.value}
@@ -107,13 +104,13 @@ const SortFilter = ({ variant = "chip", className }: Props) => {
               onClick={() => select(option.value)}
               className={`flex w-full items-center justify-between px-4 py-3 text-left text-sm transition hover:bg-gray-50 ${
                 current === option.value
-                  ? "font-semibold text-[var(--accent-strong)]"
+                  ? "font-semibold text-accent-strong"
                   : "text-gray-700"
               }`}
             >
               {option.label}
               {current === option.value && (
-                <Check className="h-4 w-4 text-[var(--accent-strong)]" />
+                <Check className="h-4 w-4 text-accent-strong" />
               )}
             </button>
           ))}
