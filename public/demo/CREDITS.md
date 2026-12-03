@@ -25,3 +25,5 @@ Photos for the dummy posts in `supabase/seed.sql`. All are from [Pexels](https:/
 | `market-6.jpg` | Stacks of books               | https://www.pexels.com/photo/5009158/  |
 | `market-7.jpg` | Suitcase                      | https://www.pexels.com/photo/7368202/  |
 | `market-8.jpg` | Humidifier                    | https://www.pexels.com/photo/7417506/  |
+
+The share image `public/images/og-image.jpg` also uses `rent-4.jpg`, `job-2.jpg` and `market-1.jpg`.

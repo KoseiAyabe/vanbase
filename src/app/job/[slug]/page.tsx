@@ -35,7 +35,7 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const job = await fetchJobDetail(slug).catch(() => null);
-  return job ? postMetadata(job) : {};
+  return job ? postMetadata(job, "job") : {};
 }
 
 export default async function JobDetailPage({ params }: Props) {

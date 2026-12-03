@@ -4,16 +4,12 @@ import { LISTING_PAGE_SIZE } from "@/config/posts";
 import { countListings, parseListingSearchParams } from "@/lib/posts";
 import { fetchMarketListings } from "@/lib/market";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "売買 | VanBase",
+export const metadata: Metadata = pageMetadata({
+  title: "売買",
   description: "VanBaseでバンクーバーの最新売買情報をチェック",
-  openGraph: {
-    title: "売買 | VanBase",
-    description: "VanBaseでバンクーバーの最新売買情報をチェック",
-    images: ["/images/vanbase-logo-sample3.png"],
-  },
-};
+});
 
 type Props = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;

@@ -4,16 +4,12 @@ import { LISTING_PAGE_SIZE } from "@/config/posts";
 import { countListings, parseListingSearchParams } from "@/lib/posts";
 import { fetchRentListings } from "@/lib/rent";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "賃貸 | VanBase",
+export const metadata: Metadata = pageMetadata({
+  title: "賃貸",
   description: "VanBaseでバンクーバーの最新賃貸情報をチェック",
-  openGraph: {
-    title: "賃貸 | VanBase",
-    description: "VanBaseでバンクーバーの最新賃貸情報をチェック",
-    images: ["/images/vanbase-logo-sample3.png"],
-  },
-};
+});
 
 type Props = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;

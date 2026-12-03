@@ -24,7 +24,7 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const market = await fetchMarketDetail(slug).catch(() => null);
-  return market ? postMetadata(market) : {};
+  return market ? postMetadata(market, "market") : {};
 }
 
 export default async function MarketDetailPage({ params }: Props) {
