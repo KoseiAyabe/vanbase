@@ -32,7 +32,7 @@ const MarketListingCard = ({ listing, statusBadge, ...options }: Props) => {
       listing={listing}
       basePath="market"
       {...options}
-      statusBadge={statusBadge ?? getStatusBadge(listing.status)}
+      statusBadge={statusBadge ?? getStatusBadge(listing.status, "market")}
       renderMetadata={renderMetadata}
     />
   );

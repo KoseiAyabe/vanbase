@@ -49,7 +49,7 @@ const JobListingCard = ({ listing, statusBadge, ...options }: Props) => {
       listing={listing}
       basePath="job"
       {...options}
-      statusBadge={statusBadge ?? getStatusBadge(listing.status)}
+      statusBadge={statusBadge ?? getStatusBadge(listing.status, "job")}
       renderMetadata={renderMetadata}
       renderDescription={renderDescription}
     />

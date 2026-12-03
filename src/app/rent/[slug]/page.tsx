@@ -55,6 +55,7 @@ export default async function RentDetailPage({ params }: Props) {
       images={rent.galleryImages}
       title={rent.title}
       status={rent.status}
+      category="rent"
     >
       <DetailSection>
         <h1 className="text-2xl leading-8 font-semibold text-gray-900">

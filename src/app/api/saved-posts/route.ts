@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { MY_LIST_PAGE_SIZE } from "@/config/posts";
+import { MY_LIST_PAGE_SIZE, PUBLIC_POST_STATUSES } from "@/config/posts";
 import {
   getUserFromRequest,
   isTimestamp,
@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ posts: [], nextCursor: null });
   }
 
-  // Only posts that are still public are shown
+  // Posts that are still public; closed ones stay so the user sees they are taken
   const { data: posts, error: postsError } = await supabaseAdmin
     .from("posts_feed")
     .select(
@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
       "id",
       savedRows.map((row) => row.post_id),
     )
-    .eq("status", "open")
+    .in("status", PUBLIC_POST_STATUSES)
     .eq("is_hidden", false)
     .gt("expires_at", new Date().toISOString());
 

@@ -55,6 +55,7 @@ export default async function JobDetailPage({ params }: Props) {
       images={job.galleryImages}
       title={job.title}
       status={job.status}
+      category="job"
     >
       <DetailSection>
         <h1 className="text-2xl leading-8 font-semibold text-gray-900">

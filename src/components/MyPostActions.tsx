@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import type { PostCategory, PostStatus } from "@/config/posts";
 import { changePostStatus } from "@/lib/myPosts";
+import { CLOSED_LABELS } from "@/lib/postStatus";
 
 type Action = {
   label: string;
@@ -34,22 +35,29 @@ const TO_DELETED: Action = {
 };
 const TO_OPEN: Action = { label: "公開", to: "open", color: GREEN };
 
-// What the owner can do with a post in each status
-const ACTIONS: Record<PostStatus, Action[]> = {
-  open: [
-    {
-      label: "募集終了",
-      to: "closed",
-      confirm: "この投稿を成約済みにしますか？",
-      color: SLATE,
-    },
-    TO_DRAFT,
-    TO_DELETED,
-  ],
-  closed: [{ ...TO_OPEN, label: "募集再開" }, TO_DELETED],
-  draft: [TO_OPEN, TO_DELETED],
-  deleted: [TO_OPEN, TO_DRAFT],
-};
+// What the owner can do with a post in each status; closing is named after the category
+function actionsFor(status: PostStatus, category: PostCategory): Action[] {
+  const closedLabel = CLOSED_LABELS[category];
+  switch (status) {
+    case "open":
+      return [
+        {
+          label: closedLabel,
+          to: "closed",
+          confirm: `この投稿を「${closedLabel}」にしますか？`,
+          color: SLATE,
+        },
+        TO_DRAFT,
+        TO_DELETED,
+      ];
+    case "closed":
+      return [{ ...TO_OPEN, label: "募集再開" }, TO_DELETED];
+    case "draft":
+      return [TO_OPEN, TO_DELETED];
+    case "deleted":
+      return [TO_OPEN, TO_DRAFT];
+  }
+}
 
 type Props = {
   post: {
@@ -90,7 +98,7 @@ export default function MyPostActions({ post, onChanged }: Props) {
         >
           編集
         </Link>
-        {ACTIONS[post.status].map((action) => (
+        {actionsFor(post.status, post.category).map((action) => (
           <button
             key={action.label}
             type="button"

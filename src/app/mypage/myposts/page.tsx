@@ -77,7 +77,7 @@ function MyPostsFeed({ tab }: { tab: MyPostsTab }) {
           key={post.id}
           record={post}
           showSave={false}
-          statusBadge={getMyPostStatusBadge(post.status)}
+          statusBadge={getMyPostStatusBadge(post.status, post.category)}
           renderActions={() => (
             <MyPostActions
               post={post}

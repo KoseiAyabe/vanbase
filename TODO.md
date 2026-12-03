@@ -57,7 +57,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 
 - [x] Area filter as a checklist of the 11 areas, on mobile chips and the desktop sidebar (#17, #61)
 - [x] "Open only" filter on mobile
-- [ ] Category-specific closed labels: rent "成約済み", job "募集終了", market "SOLD" (#22, #30, #35); keep closed posts in the saved list
+- [x] Category-specific closed labels: rent "成約済み", job "募集終了", market "SOLD" (#22, #30, #35); keep closed posts in the saved list
 - [ ] My Page: real post and saved counts (#37); translated work types; consistent price display (rent and market without decimals, job wage with decimals)
 - [ ] Show the extra notes on job and market detail pages; show the total result count (#3)
 - [ ] Derive the post expiry text from config

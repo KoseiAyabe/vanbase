@@ -44,6 +44,7 @@ export default async function MarketDetailPage({ params }: Props) {
       images={market.galleryImages}
       title={market.title}
       status={market.status}
+      category="market"
     >
       <DetailSection>
         <h1 className="text-2xl leading-8 font-semibold text-gray-900">

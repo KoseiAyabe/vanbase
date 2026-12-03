@@ -25,6 +25,7 @@ type FrameProps = {
   images: string[];
   title: string;
   status: PostStatus;
+  category: PostCategory;
   children: ReactNode;
 };
 
@@ -35,9 +36,10 @@ export function PostDetailFrame({
   images,
   title,
   status,
+  category,
   children,
 }: FrameProps) {
-  const badge = getStatusBadge(status);
+  const badge = getStatusBadge(status, category);
 
   return (
     <div className="min-h-screen bg-background text-gray-900">
