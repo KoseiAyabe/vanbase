@@ -1,171 +1,127 @@
-# Claude Code Guidance (VanBase)
+# Agent guidance (VanBase)
 
-## North Star（最重要）
+## North star
 
-- 最重要の思想は **「シンプル」** であること。
-- AI に実装を任せる前提のため、**大まかな処理の流れが追える設計**を最優先する。  
-  (Keep it simple. Prefer designs where the overall flow is easy to follow.)
+- **Keep it simple.** Most of the code is written with AI, so the overall flow must stay easy to follow.
 
-## 優先順位 / トレードオフ
+## Priorities
 
-基本の優先度は以下：
+1. Simplicity: easy to understand, easy to trace
+2. Robustness: hard to break, handles failures
+3. Maintainability: easy to change, sensible sharing
+4. Performance: feels fast
 
-1. シンプルさ（理解しやすさ、流れが追えること）
-2. 堅牢性（壊れにくさ、失敗時に耐えること）
-3. 保守性（変更しやすさ、適切な共通化）
-4. パフォーマンス（サクサク動くこと）
+When performance, difficulty, readability and maintainability pull against each other, do not decide alone: **ask the owner.**
 
-ただし **性能・実装難易度・可読性・保守性がトレードオフ**になる場合、独断で最適化しない。  
-**必ずオーナーに相談すること。**  
-(If there's a trade-off, ask the owner before proceeding.)
+## Stack
 
----
-
-## 技術スタック（前提）
-
-- Next.js 15 (App Router)
-- React 19 / TypeScript (strict)
-- Tailwind CSS 4
-- Supabase: @supabase/supabase-js（読み取り: PostgREST / 書き込み: RPC）
-- Lint/Format: ESLint + Prettier (+ prettier-plugin-tailwindcss)
+- Next.js 16 (App Router, Turbopack), React 19, TypeScript (strict)
+- Tailwind CSS 4: theme tokens are in `src/app/globals.css`
+- Supabase (`@supabase/supabase-js`): Postgres with RLS and functions, Auth (email codes), Storage
+- ESLint, Prettier (+ prettier-plugin-tailwindcss), Vitest
+- Node 24 (`.nvmrc`)
 - Path alias: `@/*` → `./src/*`
 
----
+Next.js 16 differs from older versions in places (for example, `error.tsx` gets `retry`, and images use `loading="eager"` instead of `priority`). Check the docs in `node_modules/next/dist/docs` before using an API you are unsure of.
 
-## ディレクトリ責務（Where to put code）
+## Where code goes
 
-このリポジトリは feature 単位ではなく、**役割単位**で整理されている。
+The code is organized by role, not by feature.
 
-- `src/app/`
-  - ルーティング（page/layout）と Route Handler（`app/api/*`）
-  - Server Component を中心に読み取りを行う
-- `src/components/`
-  - 再利用 UI コンポーネント
-- `src/lib/`
-  - ビジネスロジック、データアクセス、ユーティリティ
-  - Supabase クライアント（client/server/authServer/types）
-  - `rent.ts / job.ts / market.ts` のカテゴリ別データ取得・変換
-- `src/config/`
-  - 設定・定数（例: OTP 関連）
-- `src/generated/`
-  - 自動生成物（直接編集しない）
+- `src/app/`: routes (pages, layouts) and Route Handlers (`app/api/*`). Pages are Server Components where possible.
+- `src/components/`: UI components. Category components come in threes (`Rent…`, `Job…`, `Market…`).
+- `src/lib/`: data access, mapping, validation and formatting.
+  - `rent.ts` / `job.ts` / `market.ts`: reads and mapping rows to view data
+  - `rentForm.ts` / `jobForm.ts` / `marketForm.ts`: form values, validation and function payloads
+  - `posts.ts` / `postForm.ts`: the parts every category shares
+  - `translations.ts`: display labels and option lists
+- `src/config/`: settings and constants (page sizes, storage, auth, filters, site)
+- `supabase/`: migrations (schema, RLS, functions, storage rules), `seed.sql`, local config and email templates
+- `content/blog/`: blog articles (MDX)
 
-### 追加ルール
+Rules:
 
-- **UI（components/app配下）にデータアクセスや重い変換ロジックを増やさない。** 必要なら `src/lib/` に寄せる。
-- 新規ファイル追加よりも、既存の `lib` / `components` の再利用を優先する。
+- Do not put data access or heavy mapping in `app/` or `components/`. Move it to `src/lib/`.
+- Reuse existing `lib` functions and components before adding new files.
 
----
+## Supabase access: one way for each kind of work
 
-## アーキテクチャ / データフロー（現状に合わせる）
+1. **Public reads:** `lib/{rent,job,market}.ts` → `supabaseFetch()` / `supabaseCount()` (PostgREST with the anon key). RLS returns only public posts.
+2. **Creating and editing posts:** the browser calls the `create_*_post` / `update_*_post` functions with the user's session. The functions check `auth.uid()` and set the owner, status and expiry.
+3. **The signed-in user's data:** Route Handlers in `app/api`. `getUserFromRequest()` finds the user, and `supabaseAdmin` (service role) queries are always limited to that user. The browser calls them with `authFetch()`.
+4. **Photos:** the browser uploads to Storage. Storage policies limit paths, file types and size.
 
-### 読み取り（Read）
+- `SUPABASE_SERVICE_ROLE_KEY` stays in `server-only` modules.
+- Database changes go in a new file in `supabase/migrations/`. Never edit a migration that has been applied. The owner applies migrations to the hosted project.
 
-- Server Component (`app/**/page.tsx`)  
-  → `src/lib/{rent,job,market}.ts` の `fetchXxxListings()` / `fetchXxxDetail()`  
-  → `supabaseFetch()`（PostgREST）
+## State
 
-### 書き込み（Write）
+- The signed-in user and profile: React Context (`lib/auth/AuthContext.tsx`), the single source of truth
+- Filters: URL search params
+- Everything else: component state
+- Do not add Redux, Zustand or other state libraries (ask first if one seems necessary).
 
-- Client Component（`app/**/new/page.tsx`）  
-  → `supabaseAuth.rpc("create_xxx_post", ...)`（Postgres Function）
+## Conventions
 
-### 状態管理
+- Components: PascalCase (`PostImageUploader.tsx`). Libraries: camelCase (`postImages.ts`). Types: PascalCase. Constants: UPPER_SNAKE_CASE.
+- Import with `@/`, not long relative paths.
+- Use Tailwind theme tokens (`bg-brand`, `text-accent-strong`, …), not raw hex colors or CSS variables.
+- Code comments are in English. UI text and API error messages are in Japanese.
+- Keep rent, job and market symmetric: a change to one category goes to all three unless the difference is intended (job wages show decimals; rent and market prices do not).
+- Run Prettier on the files you touch only. Do not reformat lines you did not change.
 
-- Auth のみ React Context（+ SessionStorage キャッシュ）
-- フィルタは URL SearchParams 同期
-- その他は原則コンポーネントローカル（useState）
-- Redux / Zustand 等の導入は禁止（必要なら相談）
+## Do / Don't
 
----
+Do:
 
-## コーディング規約（既存慣習を厳守）
+- Follow the existing patterns, especially the rent/job/market symmetry and the central `translations.ts`.
+- Write code that reads from top to bottom without jumping around.
+- Share code only when it is clearly reused (or certainly will be soon).
 
-- コンポーネント: PascalCase（例: `PostImageUploader.tsx`）
-- ライブラリ: camelCase（例: `postImages.ts`）
-- 型/インターフェース: PascalCase
-- 定数: UPPER_SNAKE_CASE
-- import: 可能な限り `@/` エイリアスを使用（相対パスを乱用しない）
-- Server 専用は `server-only`（例: `lib/supabase/server.ts`）
+Don't:
 
----
+- Add a new architecture, layer or state mechanism for a small change.
+- Share code "just in case". Sharing that hurts readability is not allowed.
+- Solve problems by adding dependencies.
 
-## シンプルさを守るための具体ルール（Do / Don't）
+## Dependencies
 
-### Do
+- Do not add a package without asking the owner. Explain the package, the problem it solves, how to do without it, and the risks (maintenance, supply chain, vulnerabilities).
+- Do not use packages that look unknown, suspicious or unmaintained.
 
-- 既存のパターンを踏襲する（特に `rent/job/market` の対称構造、`translations.ts` 等の集約方針）。
-- 処理は「上から読めば分かる」流れを作る（過剰な抽象化を避ける）。
-- 共通化は **明確に再利用されている**（または短期的に確実）な場合に行う。
+## Validation and security
 
-### Don't
+- Forms validate in the browser (`validate…` in `lib/*Form.ts`). The database functions and RLS are the final check.
+- Route Handlers check the Bearer token, return `401` when signed out, and send errors as `{ message }` with safe Japanese text.
 
-- 小さな変更のために、新しいアーキテクチャ・新レイヤー・新状態管理を追加しない。
-- 「将来使うかも」だけで共通化しない（読みやすさを壊す共通化は禁止）。
-- 依存を増やして解決しない（次章参照）。
+## Testing
 
----
+- Vitest tests cover the pure functions in `src/lib` and `src/config` (`*.test.ts` next to the file). Add or update tests when you change them.
+- There are no component or end-to-end tests for now.
 
-## 依存パッケージ方針（Security First）
+## Checks
 
-- **新規パッケージ追加は原則禁止。**
-- 追加が必要に見える場合は、勝手に入れずにオーナーへ相談すること。
-  - 追加したいパッケージ名
-  - 解決したい課題
-  - 追加しない場合の代替案
-  - リスク（依存増、メンテ状況、供給元、脆弱性懸念）
+Run what CI runs before calling work done: `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build`.
 
-※「怪しい/知名度が低い/メンテ停止」疑いがあるものは使用しない。
+## Ask the owner first
 
----
+- A new dependency
+- A change that breaks the rent/job/market symmetry or the role of a layer
+- A big trade-off between performance and readability or maintainability
+- A change to routing or to how data is reached (PostgREST, functions, Route Handlers)
+- Anything that touches the hosted database, Vercel or GitHub settings
 
-## バリデーション / セキュリティ（現状方針）
+## Git
 
-- 認証・重要操作は `app/api/*` で Bearer token により保護する方針に従う。
-- OTP/ユーザ名など server-side validation は既存の route 実装に揃える。
-- 新規投稿フォームは現状どおり `validate()` による client validation を維持し、
-  **最終的な整合性は RPC（Postgres Function）側に委譲**する前提を崩さない。
-- `SUPABASE_SERVICE_ROLE_KEY` は server-only モジュール外へ出さない。
+- Short commit messages: a subject and a few lines at most.
+- Do not add `Co-Authored-By:` lines.
 
----
+## Definition of done
 
-## パフォーマンス方針
-
-- 体感速度を意識し、無駄な再レンダリング・重い処理を避ける。
-- ただし、複雑な最適化が必要なら独断で行わず相談する。
-
----
-
-## テスト方針（現状：テストなし）
-
-- 現時点でテスト基盤が無いため、**勝手にテストフレームワークを導入しない。**
-- ただし `translations.ts` / `formatters.ts` 等の純粋関数はテスト適性が高い。  
-  テスト導入を検討する場合は、依存追加を伴うため **オーナーへ提案して止める**。
-
----
-
-## オーナーに相談すべき条件（必須）
-
-次に該当する場合は、実装を進める前に質問すること：
-
-- 新規依存追加が必要に見える
-- 既存の対称構造（rent/job/market）やレイヤー責務を崩す変更が必要
-- パフォーマンス vs 可読性/保守性で大きなトレードオフがある
-- ルーティング構造や API 方式（PostgREST/RPC/Route Handler）を変える必要がある
-
----
-
-## Git コミット規約
-
-- コミットメッセージに `Co-Authored-By:` 行を含めない。
-
----
-
-## Done の定義（受け入れチェック）
-
-- [ ] 処理の流れが追える（シンプル）
-- [ ] 既存パターン（特に lib への集約・対称構造）に沿っている
-- [ ] 余計な抽象化/過剰な共通化が増えていない
-- [ ] 失敗時（バリデーション/エラー）の扱いが既存方針に揃っている
-- [ ] 新規依存を追加していない（必要な場合は相談済み）
-- [ ] 体感パフォーマンス悪化がない（疑いがあれば相談済み）
+- [ ] The flow is easy to follow
+- [ ] It follows the existing patterns (logic in `lib`, symmetric categories)
+- [ ] No needless abstraction or sharing
+- [ ] Errors and validation are handled like the rest of the code
+- [ ] No new dependency (or the owner agreed)
+- [ ] No slowdown users would notice (or the owner agreed)
+- [ ] The checks pass

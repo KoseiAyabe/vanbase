@@ -78,13 +78,13 @@ Numbers like `(#37)` refer to items in the original improvement list.
 
 ### Step 7. Documentation
 
-- [ ] `README.md` (English) and `README.ja.md`: overview, screenshots, tech stack, architecture, Supabase access rule, design notes, setup, data attribution
-- [ ] Update `Vanbase-architecture.mermaid` (email OTP only)
-- [ ] Add an MIT `LICENSE`
-- [ ] Update `AGENTS.md` (Next.js 16, testing policy, Supabase access rule)
-- [ ] Add `supabase/config.toml` (from `supabase init`) so a local setup runs the migrations and `seed.sql`
-- [ ] GitHub Actions: lint, format check, type check, tests, build
-- [ ] Pin the Node version to an LTS release (`.nvmrc` and `engines`, also used by CI); Node 20, used locally so far, is past end of life (Vitest 5 needs Node 22+)
+- [x] `README.md` (English) and `README.ja.md`: overview, screenshots, tech stack, architecture, Supabase access rule, design notes, setup, data attribution
+- [x] Architecture diagram in the README (replaces `Vanbase-architecture.mermaid`)
+- [x] Add an MIT `LICENSE`
+- [x] Update `AGENTS.md` (Next.js 16, testing policy, Supabase access rule; now in English like the other public docs)
+- [x] Add `supabase/config.toml` so a local setup runs the migrations and `seed.sql`; sign-in email templates in `supabase/templates`
+- [x] GitHub Actions: lint, format check, type check, tests, build
+- [x] Pin the Node version to an LTS release (Node 24) (`.nvmrc` and `engines`, also used by CI); Node 20, used locally so far, is past end of life (Vitest 5 needs Node 22+)
 
 ### Step 8. Release
 
@@ -113,6 +113,8 @@ Checks that need a browser or a real account. They are collected here and done t
 - [ ] Post a photo taken on a phone (often over 2 MB): it is accepted and shrunk to 1600px; an avatar to 512px (Step 5)
 - [ ] On a real phone (about 390px wide), the filter chips, cards, detail pages and forms fit without sideways scrolling (headless Chrome cannot go below 500px)
 - [ ] Local setup from the README: `supabase start` and `supabase db reset` run the migrations and `seed.sql` without errors
+- [ ] The architecture diagrams in `README.md` and `README.ja.md` render on GitHub
+- [ ] The first push runs CI on Node 24 and it passes; Vercel builds with Node 24 (`engines` in `package.json`)
 - [ ] After the deploy: a shared link shows the OG image and title (the image URL starts with the live site, not localhost); the tab shows the maple leaf favicon
 
 ## Backlog (after release)
