@@ -113,7 +113,7 @@ Checks that need a browser or a real account. They are collected here and done t
 - [ ] Post a photo taken on a phone (often over 2 MB): it is accepted and shrunk to 1600px; an avatar to 512px (Step 5)
 - [ ] On a real phone (about 390px wide), the filter chips, cards, detail pages and forms fit without sideways scrolling (headless Chrome cannot go below 500px)
 - [ ] Local setup from the README: `supabase start` and `supabase db reset` run the migrations and `seed.sql` without errors
-- [ ] The architecture diagrams in `README.md` and `README.ja.md` render on GitHub
+- [x] The architecture diagrams in `README.md` and `README.ja.md` render on GitHub
 - [x] The first push runs CI on Node 24 and it passes; Vercel builds with Node 24 (`engines` in `package.json`)
 - [x] After the deploy: a shared link shows the OG image and title (the image URL starts with the live site, not localhost); the tab shows the new favicon
 
