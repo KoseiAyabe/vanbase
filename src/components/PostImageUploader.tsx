@@ -260,8 +260,8 @@ const PostImageUploader = ({ items, onChange }: PostImageUploaderProps) => {
       )}
 
       <div className="mt-4 space-y-1 text-xs text-gray-500">
-        <p>最大{MAX_POST_IMAGES}枚まで・大きな写真は自動で縮小されます</p>
-        <p>アップロード時に自動圧縮されます</p>
+        <p>最大{MAX_POST_IMAGES}枚まで</p>
+        <p>大きな写真は切り抜いたあと自動で縮小されます</p>
         <p>位置情報（Exif）は自動削除されます</p>
       </div>
 
