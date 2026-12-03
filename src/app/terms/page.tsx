@@ -1,38 +1,66 @@
-"use client";
+import type { Metadata } from "next";
+import Link from "next/link";
+import PolicyPage from "@/components/PolicyPage";
 
-import { ArrowLeft } from "lucide-react";
-import { useRouter } from "next/navigation";
-
-const TermsPage = () => {
-  const router = useRouter();
-
-  return (
-    <div className="min-h-screen bg-surface text-gray-900">
-      <header className="sticky top-0 z-50 border-b border-gray-100 bg-white shadow-sm">
-        <div className="mx-auto flex max-w-screen-sm items-center justify-between px-4 py-3">
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="flex items-center gap-2 text-gray-700 transition hover:text-accent-strong"
-            aria-label="前のページに戻る"
-          >
-            <ArrowLeft className="h-5 w-5" />
-            <span className="text-sm font-medium">戻る</span>
-          </button>
-          <p className="text-base font-semibold text-gray-900">利用規約</p>
-          <div className="w-16" />
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-screen-sm px-6 py-16">
-        <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5">
-          <p className="text-center text-sm text-gray-500">
-            利用規約ページは準備中です。
-          </p>
-        </div>
-      </main>
-    </div>
-  );
+export const metadata: Metadata = {
+  title: "利用規約 | VanBase",
 };
 
-export default TermsPage;
+export default function TermsPage() {
+  return (
+    <PolicyPage title="利用規約" updatedOn="2026年12月3日">
+      <p>
+        この利用規約は、VanBase（以下「本サイト」）を利用するときのルールを定めたものです。本サイトを利用した時点で、この規約に同意したものとみなします。
+      </p>
+
+      <h2>1. 本サイトについて</h2>
+      <p>
+        本サイトは、個人が制作したポートフォリオ用のデモサイトです。掲載されている投稿は動作確認のための架空のもので、実在する物件・求人・商品ではありません。
+      </p>
+
+      <h2>2. アカウント</h2>
+      <ul>
+        <li>投稿の閲覧にはアカウントは不要です。</li>
+        <li>
+          投稿や保存をするには、メールアドレスに届く確認コードでログインしてください。
+        </li>
+        <li>アカウントは本人だけが使ってください。</li>
+      </ul>
+
+      <h2>3. 禁止事項</h2>
+      <ul>
+        <li>
+          <Link href="/guidelines">コミュニティガイドライン</Link>
+          に反する投稿
+        </li>
+        <li>法令や公序良俗に反する行為</li>
+        <li>他人になりすます行為</li>
+        <li>本サイトの運営を妨げる行為（大量の投稿、不正なアクセスなど）</li>
+      </ul>
+
+      <h2>4. 投稿の扱い</h2>
+      <ul>
+        <li>投稿の内容には、投稿した人が責任を持ちます。</li>
+        <li>
+          規約やガイドラインに反する投稿は、予告なく非公開にしたり削除したりすることがあります。
+        </li>
+        <li>デモサイトのため、データは予告なくリセットすることがあります。</li>
+      </ul>
+
+      <h2>5. 免責</h2>
+      <ul>
+        <li>
+          利用者どうしのやり取りや取引について、運営者は責任を負いません。
+        </li>
+        <li>
+          本サイトは予告なく内容を変更したり、公開を停止したりすることがあります。
+        </li>
+      </ul>
+
+      <h2>6. 規約の変更</h2>
+      <p>
+        この規約は必要に応じて変更します。変更後の規約は、このページに掲載した時点から適用されます。
+      </p>
+    </PolicyPage>
+  );
+}

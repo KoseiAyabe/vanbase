@@ -79,7 +79,7 @@ export default async function BlogDetailPage({ params }: Props) {
               </time>
             </div>
 
-            <article className="blog-prose">
+            <article className="article-prose">
               <MDXRemote source={content} />
             </article>
           </div>
