@@ -4,6 +4,7 @@ import { DollarSign, MapPin } from "lucide-react";
 import type { RentSummary } from "@/lib/rent";
 import ExpandableText from "@/components/ExpandableText";
 import ListingCard, { type ListingCardOptions } from "@/components/ListingCard";
+import { formatPriceAmount } from "@/lib/formatters";
 import { getStatusBadge } from "@/lib/postStatus";
 
 type Props = ListingCardOptions & {
@@ -22,7 +23,7 @@ const RentListingCard = ({ listing, statusBadge, ...options }: Props) => {
       <div className="flex flex-col gap-1">
         <div className="flex items-center gap-1.5 text-lg">
           <DollarSign className="h-5 w-5 text-gray-400" />
-          <span>{rent.priceMonthly}</span>
+          <span>{formatPriceAmount(rent.priceMonthly)}</span>
         </div>
       </div>
     </div>

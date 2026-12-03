@@ -82,3 +82,13 @@ export async function changePostStatus(
   });
   if (!res?.ok) throw new Error("Failed to change the status");
 }
+
+/** The numbers on My Page; null when they cannot be loaded */
+export async function fetchMyCounts(): Promise<{
+  posts: number;
+  saved: number;
+} | null> {
+  const res = await authFetch("/api/profile/counts").catch(() => null);
+  if (!res?.ok) return null;
+  return res.json();
+}

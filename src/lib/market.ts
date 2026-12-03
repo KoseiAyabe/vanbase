@@ -1,6 +1,10 @@
 import { cache } from "react";
 import type { PostStatus } from "@/config/posts";
-import { formatCurrency, formatDateTime } from "@/lib/formatters";
+import {
+  formatCurrency,
+  formatDateTime,
+  formatPriceAmount,
+} from "@/lib/formatters";
 import { getImageUrls, getListingImage } from "@/lib/postImages";
 import {
   fetchListingRecords,
@@ -62,7 +66,8 @@ export function toMarketSummary(record: PostFeedRecord): MarketSummary {
     slug: record.slug,
     title: record.title,
     status: record.status,
-    priceLabel: record.money === 0 ? FREE_LABEL : record.money.toString(),
+    priceLabel:
+      record.money === 0 ? FREE_LABEL : formatPriceAmount(record.money),
     area: convertAreaToJapanese(record.area),
     description: record.description,
     postedAt: formatDateTime(record.created_at),

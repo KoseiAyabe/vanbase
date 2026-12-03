@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentType } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -21,6 +21,8 @@ import { useAuthGuard } from "@/lib/auth/useAuthGuard";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { getAvatarUrl } from "@/lib/avatarImage";
 import Footer from "@/components/Footer";
+import { MyPageLoading } from "@/components/MyPageSubpage";
+import { fetchMyCounts } from "@/lib/myPosts";
 
 type MenuItem = {
   label: string;
@@ -60,13 +62,7 @@ const MyPage = () => {
     router.push("/login");
   };
 
-  if (isChecking) {
-    return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-gray-500">
-        読み込み中...
-      </div>
-    );
-  }
+  if (isChecking) return <MyPageLoading />;
 
   const renderMenuItems = (items: MenuItem[]) =>
     items.map((item) => {
@@ -123,10 +119,7 @@ const MyPage = () => {
           {user?.email && (
             <p className="mt-1 text-sm text-gray-500">{user.email}</p>
           )}
-          <div className="mt-4 flex justify-center gap-10 text-[17px] font-medium text-gray-600">
-            <p>投稿数：0件</p>
-            <p>保存：0件</p>
-          </div>
+          <MyCounts />
           <button
             type="button"
             onClick={handleLogout}
@@ -158,3 +151,30 @@ const MyPage = () => {
 };
 
 export default MyPage;
+
+// Numbers of the user's posts and saved posts, loaded once My Page opens
+function MyCounts() {
+  const [counts, setCounts] = useState<{ posts: number; saved: number } | null>(
+    null,
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchMyCounts().then((result) => {
+      if (!cancelled) setCounts(result);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const show = (count: number | undefined) =>
+    count === undefined ? "–" : `${count}件`;
+
+  return (
+    <div className="mt-4 flex justify-center gap-10 text-[17px] font-medium text-gray-600">
+      <p>投稿数：{show(counts?.posts)}</p>
+      <p>保存：{show(counts?.saved)}</p>
+    </div>
+  );
+}

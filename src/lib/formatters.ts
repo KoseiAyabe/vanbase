@@ -63,6 +63,13 @@ export const formatCurrency = (value: number): string =>
     maximumFractionDigits: 0,
   }).format(value);
 
+/** Rent or item price without the sign, for cards that show a dollar icon: 1,450 */
+export function formatPriceAmount(value: number): string {
+  return new Intl.NumberFormat("en-CA", { maximumFractionDigits: 0 }).format(
+    value,
+  );
+}
+
 // Hourly wages keep their cents (17.85, 18.50); whole amounts have none (20)
 function wageFractionDigits(value: number): number {
   return Number.isInteger(value) ? 0 : 2;

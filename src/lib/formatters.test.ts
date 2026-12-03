@@ -4,6 +4,7 @@ import {
   formatCalendarDate,
   formatCurrency,
   formatDateTime,
+  formatPriceAmount,
   formatWage,
   formatWageAmount,
   getTodayDateString,
@@ -80,6 +81,11 @@ describe("formatCurrency", () => {
 
   it("rounds amounts with cents", () => {
     expect(formatCurrency(18.5)).toBe("$19");
+  });
+
+  it("has a version without the sign for cards with a dollar icon", () => {
+    expect(formatPriceAmount(1450)).toBe("1,450");
+    expect(formatPriceAmount(60)).toBe("60");
   });
 });
 
