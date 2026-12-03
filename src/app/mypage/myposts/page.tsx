@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import InfiniteScrollFeed from "@/components/InfiniteScrollFeed";
 import MyPageSubpage from "@/components/MyPageSubpage";
 import PageLoading from "@/components/PageLoading";
 import MyPostActions from "@/components/MyPostActions";
 import PostCard from "@/components/PostCard";
+import PostSavedNotice from "@/components/PostSavedNotice";
 import { PUBLIC_POST_STATUSES, type PostStatus } from "@/config/posts";
 import { useAuthGuard } from "@/lib/auth/useAuthGuard";
 import { myPostsLoader, type MyPostsTab } from "@/lib/myPosts";
@@ -18,6 +20,11 @@ const TABS: { key: MyPostsTab; label: string }[] = [
   { key: "deleted", label: "削除済み" },
 ];
 
+// The tab to open first: the post form sends ?tab=draft after saving a draft
+function initialTab(param: string | null | undefined): MyPostsTab {
+  return TABS.find(({ key }) => key === param)?.key ?? "public";
+}
+
 function belongsToTab(status: PostStatus, tab: MyPostsTab): boolean {
   return tab === "public"
     ? PUBLIC_POST_STATUSES.includes(status)
@@ -26,7 +33,10 @@ function belongsToTab(status: PostStatus, tab: MyPostsTab): boolean {
 
 export default function MyPostsPage() {
   const { isChecking } = useAuthGuard();
-  const [tab, setTab] = useState<MyPostsTab>("public");
+  const searchParams = useSearchParams();
+  const [tab, setTab] = useState<MyPostsTab>(() =>
+    initialTab(searchParams?.get("tab")),
+  );
 
   if (isChecking) return <PageLoading />;
 
@@ -58,6 +68,7 @@ export default function MyPostsPage() {
       }
     >
       <main className="mx-auto max-w-screen-sm">
+        <PostSavedNotice />
         {/* A new key starts the list over for each tab */}
         <MyPostsFeed key={tab} tab={tab} />
       </main>
@@ -78,6 +89,7 @@ function MyPostsFeed({ tab }: { tab: MyPostsTab }) {
           key={post.id}
           record={post}
           showSave={false}
+          isPublic={PUBLIC_POST_STATUSES.includes(post.status)}
           statusBadge={getMyPostStatusBadge(post.status, post.category)}
           renderActions={() => (
             <MyPostActions

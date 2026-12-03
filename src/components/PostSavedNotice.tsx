@@ -9,7 +9,7 @@ const MESSAGES: Record<string, string> = {
   updated: "投稿を更新しました。",
 };
 
-// The confirmation shown on a detail page after the post form sends the user there (?saved=created)
+// The confirmation shown where the post form sends the user after saving (?saved=created)
 const PostSavedNotice = () => {
   const searchParams = useSearchParams();
   const [message] = useState(() => MESSAGES[searchParams?.get("saved") ?? ""]);

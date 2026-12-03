@@ -1,4 +1,8 @@
-import type { PostCategory, PostStatus } from "@/config/posts";
+import {
+  PUBLIC_POST_STATUSES,
+  type PostCategory,
+  type PostStatus,
+} from "@/config/posts";
 
 export type StatusBadge = {
   label: string;
@@ -45,4 +49,32 @@ export function getMyPostStatusBadge(
   return status === "open"
     ? { label: "公開中", color: "bg-green-600/80" }
     : getStatusBadge(status, category);
+}
+
+/**
+ * Where the owner finds a post: its detail page, or the My Posts tab for a draft or a
+ * deleted post, which have no public page.
+ */
+export function ownPostHref(
+  category: PostCategory,
+  post: { slug: string; status: PostStatus },
+): string {
+  return PUBLIC_POST_STATUSES.includes(post.status)
+    ? `/${category}/${post.slug}`
+    : `/mypage/myposts?tab=${post.status}`;
+}
+
+/** Where the post form goes after saving, with ?saved= for the confirmation message */
+export function afterSaveHref(
+  category: PostCategory,
+  slug: string,
+  existing: { status: PostStatus } | null,
+): string {
+  // A new post starts open
+  const href = ownPostHref(category, {
+    slug,
+    status: existing?.status ?? "open",
+  });
+  const saved = existing ? "updated" : "created";
+  return `${href}${href.includes("?") ? "&" : "?"}saved=${saved}`;
 }

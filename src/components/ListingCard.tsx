@@ -30,6 +30,8 @@ export type ListingCardOptions = {
   onSaveChange?: (saved: boolean) => void;
   // Loads the photo right away instead of lazily; set on the first card of a list (the LCP image)
   eager?: boolean;
+  // Drafts and deleted posts have no detail page: their cards are not links and cannot be shared
+  isPublic?: boolean;
 };
 
 type Props<T extends ListingCardData> = ListingCardOptions & {
@@ -50,6 +52,7 @@ const ListingCard = <T extends ListingCardData>({
   defaultSaved,
   onSaveChange,
   eager = false,
+  isPublic = true,
 }: Props<T>) => {
   const [copied, setCopied] = useState(false);
   const { title, area, description, imageUrl, slug, postedAt, subtitle } =
@@ -84,7 +87,7 @@ const ListingCard = <T extends ListingCardData>({
 
   return (
     <article className="overflow-hidden bg-white shadow-sm ring-1 ring-gray-100">
-      <Link href={`/${basePath}/${slug}`} className="block">
+      <CardLink href={isPublic ? `/${basePath}/${slug}` : null}>
         <div className="relative aspect-[4/3] w-full">
           <Image
             src={imageUrl}
@@ -102,16 +105,16 @@ const ListingCard = <T extends ListingCardData>({
             </span>
           )}
         </div>
-      </Link>
+      </CardLink>
       <div className="flex flex-col gap-3 px-5 py-5">
-        <Link href={`/${basePath}/${slug}`} className="block">
+        <CardLink href={isPublic ? `/${basePath}/${slug}` : null}>
           <h2 className="text-lg leading-6 font-semibold text-gray-900">
             {title}
           </h2>
           {subtitle && (
             <p className="text-sm font-medium text-gray-500">{subtitle}</p>
           )}
-        </Link>
+        </CardLink>
 
         {renderMetadata ? (
           renderMetadata(listing)
@@ -137,19 +140,21 @@ const ListingCard = <T extends ListingCardData>({
         <div className="flex items-center justify-between text-xs text-gray-400">
           <span>{postedAt}</span>
           <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={handleShare}
-              aria-label="共有する"
-              className="relative flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition hover:text-accent-strong"
-            >
-              <Share2 className="h-5 w-5" />
-              {copied && (
-                <div className="absolute bottom-full mb-2 rounded-lg bg-gray-900 px-3 py-2 text-xs font-semibold whitespace-nowrap text-white">
-                  URLをコピーしました
-                </div>
-              )}
-            </button>
+            {isPublic && (
+              <button
+                type="button"
+                onClick={handleShare}
+                aria-label="共有する"
+                className="relative flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition hover:text-accent-strong"
+              >
+                <Share2 className="h-5 w-5" />
+                {copied && (
+                  <div className="absolute bottom-full mb-2 rounded-lg bg-gray-900 px-3 py-2 text-xs font-semibold whitespace-nowrap text-white">
+                    URLをコピーしました
+                  </div>
+                )}
+              </button>
+            )}
             {showSave && listing.id && (
               <button
                 type="button"
@@ -181,3 +186,20 @@ const ListingCard = <T extends ListingCardData>({
 };
 
 export default ListingCard;
+
+// The photo and the title link to the detail page when the post has one
+function CardLink({
+  href,
+  children,
+}: {
+  href: string | null;
+  children: ReactNode;
+}) {
+  return href ? (
+    <Link href={href} className="block">
+      {children}
+    </Link>
+  ) : (
+    <div>{children}</div>
+  );
+}

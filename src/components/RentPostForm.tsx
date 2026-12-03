@@ -21,6 +21,7 @@ import {
   validateRentForm,
   type RentFormValues,
 } from "@/lib/rentForm";
+import { afterSaveHref, ownPostHref } from "@/lib/postStatus";
 import { savePost } from "@/lib/savePost";
 import type { RentPostRecord } from "@/lib/supabase/types";
 import {
@@ -55,7 +56,7 @@ function RentForm({ post }: { post: RentPostRecord | null }) {
   return (
     <PostFormShell
       title={post ? "賃貸の編集" : "賃貸の新規投稿"}
-      backHref={post ? `/rent/${post.slug}` : "/"}
+      backHref={post ? ownPostHref("rent", post) : "/"}
       submitLabel={post ? "更新する" : "投稿する"}
       initialImages={post ? imageItemsFromRecord(post.post_images) : []}
       initialContact={loaded?.contact}
@@ -67,7 +68,7 @@ function RentForm({ post }: { post: RentPostRecord | null }) {
           images,
           post ?? undefined,
         );
-        router.push(`/rent/${savedSlug}?saved=${post ? "updated" : "created"}`);
+        router.push(afterSaveHref("rent", savedSlug, post));
       }}
     >
       {({ errors, isLocked }) => (

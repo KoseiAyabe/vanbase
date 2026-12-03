@@ -18,6 +18,7 @@ import {
   type MarketFormValues,
 } from "@/lib/marketForm";
 import { imageItemsFromRecord } from "@/lib/postForm";
+import { afterSaveHref, ownPostHref } from "@/lib/postStatus";
 import { savePost } from "@/lib/savePost";
 import type { MarketPostRecord } from "@/lib/supabase/types";
 import { AREA_OPTIONS, MARKET_CONDITION_OPTIONS } from "@/lib/translations";
@@ -46,7 +47,7 @@ function MarketForm({ post }: { post: MarketPostRecord | null }) {
   return (
     <PostFormShell
       title={post ? "出品の編集" : "出品の新規投稿"}
-      backHref={post ? `/market/${post.slug}` : "/market"}
+      backHref={post ? ownPostHref("market", post) : "/market"}
       submitLabel={post ? "更新する" : "投稿する"}
       initialImages={post ? imageItemsFromRecord(post.post_images) : []}
       initialContact={loaded?.contact}
@@ -58,9 +59,7 @@ function MarketForm({ post }: { post: MarketPostRecord | null }) {
           images,
           post ?? undefined,
         );
-        router.push(
-          `/market/${savedSlug}?saved=${post ? "updated" : "created"}`,
-        );
+        router.push(afterSaveHref("market", savedSlug, post));
       }}
     >
       {({ errors, isLocked }) => (
