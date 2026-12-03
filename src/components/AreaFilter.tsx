@@ -51,7 +51,7 @@ const AreaFilter = ({ variant = "chip", className }: Props) => {
   }, [open]);
 
   const checklist = (selected: string[], onToggle: (area: string) => void) => (
-    <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+    <div className="space-y-2">
       {AREA_VALUES.map((area, index) => (
         <label
           key={area}
@@ -108,7 +108,7 @@ const AreaFilter = ({ variant = "chip", className }: Props) => {
       </button>
 
       {open && (
-        <div className="absolute top-full left-1/2 z-50 mt-2 w-72 -translate-x-1/2 space-y-4 rounded-xl border border-gray-200 bg-white p-4 shadow-lg">
+        <div className="absolute top-full left-1/2 z-50 mt-2 w-64 -translate-x-1/2 space-y-4 rounded-xl border border-gray-200 bg-white p-4 shadow-lg">
           {checklist(draft, (area) => setDraft(toggle(draft, area)))}
           <div className="flex gap-2">
             <button

@@ -109,6 +109,7 @@ Checks that need a browser or a real account. They are collected here and done t
 - [ ] Area filter: pick areas in the mobile chip (適用 and リセット) and in the desktop sidebar; "募集中のみ" on mobile (Step 5)
 - [ ] My Page shows the real numbers of posts and saved posts (Step 5)
 - [ ] Post a photo taken on a phone (often over 2 MB): it is accepted and shrunk to 1600px; an avatar to 512px (Step 5)
+- [ ] On a real phone (about 390px wide), the filter chips, cards, detail pages and forms fit without sideways scrolling (headless Chrome cannot go below 500px)
 - [ ] Local setup from the README: `supabase start` and `supabase db reset` run the migrations and `seed.sql` without errors
 
 ## Backlog (after release)
