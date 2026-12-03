@@ -13,12 +13,8 @@ const nextConfig: NextConfig = {
     return [{ source: "/rent", destination: "/", permanent: true }];
   },
   images: {
+    // Placeholders and demo photos are files in public/; only uploads come from outside
     remotePatterns: [
-      // Placeholder image for posts without photos (PLACEHOLDER_IMAGE in lib/postImages.ts)
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
       ...(supabaseHostname
         ? [
             {

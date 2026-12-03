@@ -70,7 +70,7 @@ export function toRentSummary(record: PostFeedRecord): RentSummary {
     priceMonthly: record.money,
     description: record.description,
     postedAt: formatDateTime(record.created_at),
-    imageUrl: getListingImage(record.post_images),
+    imageUrl: getListingImage(record.post_images, "rent"),
   };
 }
 
@@ -87,7 +87,7 @@ function mapToDetail(record: RentPostRecord, postedBy: PostedBy): RentDetail {
     description: record.description,
     postedAt: record.created_at,
     postedBy,
-    galleryImages: getImageUrls(record.post_images),
+    galleryImages: getImageUrls(record.post_images, "rent"),
     rentDetails: {
       roomType: convertRoomTypeToJapanese(details?.room_type ?? "未設定"),
       address: details?.address_rough ?? "未設定",

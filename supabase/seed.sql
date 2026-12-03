@@ -1,7 +1,8 @@
 -- Dummy data for local development. `supabase db reset` runs this after the migrations.
 -- Everything here is made up: users, shops, prices and contact details.
 -- Emails use example.com and phone numbers use the fictional 604-555-01xx range.
--- The posts have no photos, so the app shows its placeholder image.
+-- Photos are files in public/demo (sources in public/demo/CREDITS.md); five room photos
+-- take turns across the rent posts, and each job and market post has its own.
 
 -- ---------------------------------------------------------------------------
 -- Users who own the dummy posts
@@ -177,6 +178,11 @@ select
 from seed_rent s
 join public.posts p on p.slug = 'rent-seed-' || s.n;
 
+insert into public.post_images (post_id, path, sort_order)
+select p.id, '/demo/rent-' || ((s.n - 1) % 5 + 1) || '.jpg', 0
+from seed_rent s
+join public.posts p on p.slug = 'rent-seed-' || s.n;
+
 -- ---------------------------------------------------------------------------
 -- Jobs (hourly wages keep their decimals)
 -- ---------------------------------------------------------------------------
@@ -273,6 +279,11 @@ select
 from seed_job s
 join public.posts p on p.slug = 'job-seed-' || s.n;
 
+insert into public.post_images (post_id, path, sort_order)
+select p.id, '/demo/job-' || s.n || '.jpg', 0
+from seed_job s
+join public.posts p on p.slug = 'job-seed-' || s.n;
+
 -- ---------------------------------------------------------------------------
 -- Market (a price of 0 is shown as free)
 -- ---------------------------------------------------------------------------
@@ -297,9 +308,9 @@ insert into seed_market values
   (2, 1, 'open', '電子レンジ（帰国のため）', 'downtown', 25, 'like_new',
    'Burrard駅付近で手渡し', '',
    '半年ほど使いました。帰国が決まったのでお譲りします。'),
-  (3, 2, 'open', '炊飯器 3合炊き', 'kitsilano', 40, 'good',
-   'W 4th Ave付近の自宅まで取りに来られる方', '日本から持ってきたものではなく、こちらで買った北米仕様です。',
-   'ほぼ毎日使っていましたが、きれいに使っています。'),
+  (3, 2, 'open', '電気ケトル 1.7L', 'kitsilano', 20, 'good',
+   'W 4th Ave付近の自宅まで取りに来られる方', '北米の電圧（120V）用です。',
+   '1年ほど使いました。中もきれいにしてあります。'),
   (4, 3, 'open', '冬用ジャケット メンズM', 'east_vancouver', 0, 'fair',
    'Commercial–Broadway駅で手渡し', '',
    '袖口に少し使用感があります。無料でお譲りします。'),
@@ -339,6 +350,11 @@ select
   nullif(s.extra_note, ''),
   'demo' || s.owner || '@example.com',
   'vanbase_demo' || s.owner
+from seed_market s
+join public.posts p on p.slug = 'market-seed-' || s.n;
+
+insert into public.post_images (post_id, path, sort_order)
+select p.id, '/demo/market-' || s.n || '.jpg', 0
 from seed_market s
 join public.posts p on p.slug = 'market-seed-' || s.n;
 

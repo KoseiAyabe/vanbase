@@ -4,7 +4,7 @@
  */
 
 import { EMAIL_PATTERN } from "@/config/auth";
-import { getPostImageUrl, sortImages } from "@/lib/postImages";
+import { sortImages, toImageUrl } from "@/lib/postImages";
 import type { PostImage } from "@/lib/supabase/types";
 
 // Field name -> message shown under the field
@@ -137,7 +137,7 @@ export function imageItemsFromRecord(
     type: "existing",
     id: image.id,
     path: image.path,
-    url: getPostImageUrl(image.path),
+    url: toImageUrl(image.path),
   }));
 }
 

@@ -71,7 +71,7 @@ export function toMarketSummary(record: PostFeedRecord): MarketSummary {
     area: convertAreaToJapanese(record.area),
     description: record.description,
     postedAt: formatDateTime(record.created_at),
-    imageUrl: getListingImage(record.post_images),
+    imageUrl: getListingImage(record.post_images, "market"),
   };
 }
 
@@ -91,7 +91,7 @@ function mapToDetail(
     description: record.description,
     postedAt: record.created_at,
     postedBy,
-    galleryImages: getImageUrls(record.post_images),
+    galleryImages: getImageUrls(record.post_images, "market"),
     marketDetails: {
       condition: details?.condition
         ? convertMarketConditionToJapanese(details.condition)

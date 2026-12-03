@@ -79,7 +79,7 @@ export function toJobSummary(record: PostFeedRecord): JobSummary {
       : "要確認",
     description: record.description,
     postedAt: formatDateTime(record.created_at),
-    imageUrl: getListingImage(record.post_images),
+    imageUrl: getListingImage(record.post_images, "job"),
   };
 }
 
@@ -96,7 +96,7 @@ function mapToDetail(record: JobPostRecord, postedBy: PostedBy): JobDetail {
     description: record.description,
     postedAt: record.created_at,
     postedBy,
-    galleryImages: getImageUrls(record.post_images),
+    galleryImages: getImageUrls(record.post_images, "job"),
     jobDetails: {
       storeName: details?.store_name ?? "未設定",
       address: details?.address ?? "未設定",

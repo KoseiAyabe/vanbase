@@ -67,8 +67,8 @@ Numbers like `(#37)` refer to items in the original improvement list.
 ### Step 6. Demo readiness
 
 - [ ] Replace listings in the demo database with original dummy data (`seed.sql` is loaded; remove the older posts)
-- [ ] Category-specific "no image" placeholders in `public/` instead of the Unsplash room photo; remove Unsplash from `next.config.ts`
-- [ ] Photos for the dummy posts: about 5 room photos shared by the rent posts, and a photo that matches each job and market post (free-license photos without people or logos, credited in the README)
+- [x] Category-specific "no image" placeholders in `public/` instead of the Unsplash room photo; remove Unsplash from `next.config.ts`
+- [x] Photos for the dummy posts: about 5 room photos shared by the rent posts, and a photo that matches each job and market post (free-license photos without people or logos, credited in the README)
 - [ ] Show a "portfolio demo" notice
 - [ ] Short real versions of the terms, privacy policy and community guidelines (#81, #82, #83)
 - [ ] Footer with policy links, GitHub link and copyright; remove placeholder social icons (#60)
@@ -91,6 +91,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [ ] Merge `dev` into `main`
 - [ ] Create the public repository and connect the Vercel deployment
 - [ ] Set the repository description, topics and website
+- [ ] After the first deploy, give the dummy posts their photos in the live database (the same rows as in `seed.sql`)
 
 ## Manual checks
 
