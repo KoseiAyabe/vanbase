@@ -60,7 +60,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [x] Category-specific closed labels: rent "成約済み", job "募集終了", market "SOLD" (#22, #30, #35); keep closed posts in the saved list
 - [x] My Page: real post and saved counts (#37); translated work types; consistent price display (rent and market without decimals, job wage with decimals)
 - [x] Show the extra notes on job and market detail pages; show the total result count (#3)
-- [ ] Derive the post expiry text from config
+- [x] Derive the post expiry text from config
 - [ ] Check the image size after cropping (and shrink large photos) instead of rejecting originals over 2 MB, so phone photos can be uploaded
 - [ ] Remove controls that do nothing yet (report button and reports page, draft button)
 

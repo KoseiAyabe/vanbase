@@ -6,6 +6,7 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 import { Checkbox, FormField, inputClass } from "@/components/PostFormFields";
 import PostImageUploader from "@/components/PostImageUploader";
+import { POST_EXPIRY_DAYS } from "@/config/posts";
 import {
   EMPTY_CONTACT,
   validateContact,
@@ -180,8 +181,8 @@ const PostFormShell = ({
         </section>
 
         <section className="rounded-2xl border border-yellow-100 bg-yellow-50 p-4 text-sm text-yellow-800 shadow-sm">
-          <p className="font-semibold">投稿の有効期限：30日</p>
-          <p className="mt-1">60日を超えた投稿は自動的にアーカイブされます</p>
+          <p className="font-semibold">投稿の有効期限：{POST_EXPIRY_DAYS}日</p>
+          <p className="mt-1">期限を過ぎた投稿は一覧に表示されなくなります</p>
           <p className="mt-1">必要であれば再投稿をお願いします</p>
         </section>
 
