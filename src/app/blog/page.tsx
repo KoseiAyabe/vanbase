@@ -14,7 +14,7 @@ export default function BlogListPage() {
   const posts = getAllPublishedPosts();
 
   return (
-    <div className="min-h-screen bg-[var(--background)] text-gray-900">
+    <div className="min-h-screen bg-background text-gray-900">
       <div className="sticky top-0 z-40 shadow-sm">
         <Header />
         <PrimaryTabs />

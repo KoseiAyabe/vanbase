@@ -19,8 +19,8 @@ const SavePostButton = ({ postId, className }: Props) => {
         className ??
         `flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold shadow-sm transition ${
           isSaved
-            ? "border-[var(--accent-strong)] bg-[var(--accent-strong)] text-white"
-            : "border-gray-200 bg-white text-gray-800 hover:border-[var(--accent-strong)] hover:text-[var(--accent-strong)]"
+            ? "border-accent-strong bg-accent-strong text-white"
+            : "border-gray-200 bg-white text-gray-800 hover:border-accent-strong hover:text-accent-strong"
         }`
       }
     >

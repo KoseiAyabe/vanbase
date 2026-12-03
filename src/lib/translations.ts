@@ -41,7 +41,7 @@ const areas = createDictionary([
   ["その他", "other"],
 ]);
 
-export const areaOptions = areas.options;
+export const AREA_OPTIONS = areas.options;
 export const convertAreaToEnglish = areas.toEnglish;
 export const convertAreaToJapanese = areas.toJapanese;
 
@@ -64,7 +64,7 @@ const roomTypes = createDictionary([
   ["その他", "other"],
 ]);
 
-export const roomTypeOptions = roomTypes.options;
+export const ROOM_TYPE_OPTIONS = roomTypes.options;
 export const convertRoomTypeToEnglish = roomTypes.toEnglish;
 export const convertRoomTypeToJapanese = roomTypes.toJapanese;
 
@@ -81,7 +81,7 @@ const moveInConditions = createDictionary([
   ["ワーホリ歓迎", "working_holiday_welcome"],
 ]);
 
-export const moveInConditionOptions = moveInConditions.options;
+export const MOVE_IN_CONDITION_OPTIONS = moveInConditions.options;
 
 // The minimum contract period is stored as one of the move-in conditions,
 // as "minimum_period_<months>_month" ("契約期間<months>ヶ月以上" in the UI)
@@ -141,7 +141,7 @@ const amenities = createDictionary([
   ["日用品フリー", "daily_necessities_free"],
 ]);
 
-export const amenityOptions = amenities.options;
+export const AMENITY_OPTIONS = amenities.options;
 export const convertAmenityToEnglish = amenities.toEnglish;
 export const convertAmenityToJapanese = amenities.toJapanese;
 export const convertAmenitiesToEnglish = amenities.arrayToEnglish;
@@ -160,7 +160,7 @@ const workTypes = createDictionary([
   ["その他（詳細説明欄に記載）", "other"],
 ]);
 
-export const workTypeOptions = workTypes.options;
+export const WORK_TYPE_OPTIONS = workTypes.options;
 export const convertWorkTypeToEnglish = workTypes.toEnglish;
 export const convertWorkTypeToJapanese = workTypes.toJapanese;
 
@@ -175,7 +175,7 @@ const benefits = createDictionary([
   ["Zone1圏内", "zone1_location"],
 ]);
 
-export const benefitOptions = benefits.options;
+export const BENEFIT_OPTIONS = benefits.options;
 export const convertBenefitToEnglish = benefits.toEnglish;
 export const convertBenefitToJapanese = benefits.toJapanese;
 export const convertBenefitsToEnglish = benefits.arrayToEnglish;
@@ -193,6 +193,6 @@ const marketConditions = createDictionary([
   ["傷や汚れあり", "poor"],
 ]);
 
-export const marketConditionOptions = marketConditions.options;
+export const MARKET_CONDITION_OPTIONS = marketConditions.options;
 export const convertMarketConditionToEnglish = marketConditions.toEnglish;
 export const convertMarketConditionToJapanese = marketConditions.toJapanese;

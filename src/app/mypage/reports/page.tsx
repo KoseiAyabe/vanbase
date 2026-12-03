@@ -5,12 +5,12 @@ import Link from "next/link";
 
 const ReportsPage = () => {
   return (
-    <div className="min-h-screen bg-[#f5f6f8] text-gray-900">
+    <div className="min-h-screen bg-surface text-gray-900">
       <header className="sticky top-0 z-50 border-b border-gray-100 bg-white shadow-sm">
         <div className="mx-auto flex max-w-screen-sm items-center justify-between px-4 py-3">
           <Link
             href="/mypage"
-            className="flex items-center gap-2 text-gray-700 transition hover:text-[var(--accent-strong)]"
+            className="flex items-center gap-2 text-gray-700 transition hover:text-accent-strong"
             aria-label="マイページに戻る"
           >
             <ArrowLeft className="h-5 w-5" />

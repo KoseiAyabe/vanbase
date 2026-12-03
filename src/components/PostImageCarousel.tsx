@@ -75,9 +75,7 @@ const PostImageCarousel = ({ images, altText }: PostImageCarouselProps) => {
             type="button"
             onClick={() => handleDotClick(index)}
             className={`h-2.5 w-2.5 rounded-full transition ${
-              index === activeIndex
-                ? "bg-[var(--accent-strong)]"
-                : "bg-gray-200"
+              index === activeIndex ? "bg-accent-strong" : "bg-gray-200"
             }`}
             aria-label={`画像${index + 1}を表示`}
           />

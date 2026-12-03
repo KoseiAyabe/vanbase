@@ -51,7 +51,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [x] One form component per category (`RentPostForm`, `JobPostForm`, `MarketPostForm`) shared by the new and edit pages, with tested mappers and validation in `lib/`; replace `alert()`; stop sending the fields the RPCs now set (`created_by`, `status`, `expires_at`, `is_hidden`, `category`)
 - [x] Extract `ContactSection`, `StatusBadge` and `PostedBy` from the detail pages
 - [x] Rebuild the My Posts and Saved lists on shared types, existing cards and `InfiniteScrollFeed`
-- [ ] Apply conventions: UPPER_SNAKE_CASE constants, `@/` imports, Tailwind theme tokens instead of raw CSS variables and hex colors, English code comments, allow pinch-zoom, remove the no-op `revalidate`, redirect `/rent` to `/`
+- [x] Apply conventions: UPPER_SNAKE_CASE constants, `@/` imports, Tailwind theme tokens instead of raw CSS variables and hex colors, English code comments, allow pinch-zoom, remove the no-op `revalidate`, redirect `/rent` to `/`
 
 ### Step 5. Finish the visible features
 

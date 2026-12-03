@@ -69,7 +69,7 @@ const ImageCropModal = ({
           type="button"
           onClick={handleConfirm}
           disabled={isProcessing}
-          className="rounded-full bg-[#F90115] px-6 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#d80012] disabled:opacity-50"
+          className="rounded-full bg-brand px-6 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-hover disabled:opacity-50"
         >
           {isProcessing ? "処理中..." : "確定"}
         </button>

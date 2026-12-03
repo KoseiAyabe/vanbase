@@ -59,7 +59,7 @@ const ListingCard = <T extends ListingCardData>({
   const handleShare = async () => {
     const url = `${typeof window !== "undefined" ? window.location.origin : ""}/${basePath}/${slug}`;
 
-    // 常にURLだけをコピー
+    // Copy the link first
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -68,7 +68,7 @@ const ListingCard = <T extends ListingCardData>({
       // Clipboard can be unavailable (e.g. no permission); the share sheet below still works
     }
 
-    // Web Share API が利用可能な場合、共有メニューを開く
+    // Then open the share sheet where the Web Share API is available
     if (navigator.share) {
       try {
         await navigator.share({
@@ -141,7 +141,7 @@ const ListingCard = <T extends ListingCardData>({
               type="button"
               onClick={handleShare}
               aria-label="共有する"
-              className="relative flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition hover:text-[var(--accent-strong)]"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition hover:text-accent-strong"
             >
               <Share2 className="h-5 w-5" />
               {copied && (
@@ -160,8 +160,8 @@ const ListingCard = <T extends ListingCardData>({
                   toggleSave();
                   if (onSaveChange) onSaveChange(!isSaved);
                 }}
-                className={`flex h-9 w-9 items-center justify-center rounded-full transition hover:text-[var(--accent-strong)] ${
-                  isSaved ? "text-[var(--accent-strong)]" : "text-gray-400"
+                className={`flex h-9 w-9 items-center justify-center rounded-full transition hover:text-accent-strong ${
+                  isSaved ? "text-accent-strong" : "text-gray-400"
                 }`}
               >
                 <Bookmark

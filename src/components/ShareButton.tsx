@@ -23,7 +23,7 @@ export default function ShareButton({
   const handleShare = async () => {
     const url = `${typeof window !== "undefined" ? window.location.origin : ""}/${path}/${slug}`;
 
-    // 常にURLだけをコピー
+    // Copy the link first
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -32,7 +32,7 @@ export default function ShareButton({
       // Clipboard can be unavailable (e.g. no permission); the share sheet below still works
     }
 
-    // Web Share API が利用可能な場合、共有メニューを開く
+    // Then open the share sheet where the Web Share API is available
     if (navigator.share) {
       try {
         await navigator.share({

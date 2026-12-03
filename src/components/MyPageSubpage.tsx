@@ -12,12 +12,12 @@ type Props = {
 /** Frame of the pages under My Page: a sticky header that leads back to My Page */
 export default function MyPageSubpage({ title, tabs, children }: Props) {
   return (
-    <div className="min-h-screen bg-[#f5f6f8] text-gray-900">
+    <div className="min-h-screen bg-surface text-gray-900">
       <header className="sticky top-0 z-50 border-b border-gray-100 bg-white shadow-sm">
         <div className="mx-auto flex max-w-screen-sm items-center justify-between px-4 py-3">
           <Link
             href="/mypage"
-            className="flex items-center gap-2 text-gray-700 transition hover:text-[var(--accent-strong)]"
+            className="flex items-center gap-2 text-gray-700 transition hover:text-accent-strong"
             aria-label="マイページに戻る"
           >
             <ArrowLeft className="h-5 w-5" />
@@ -36,7 +36,7 @@ export default function MyPageSubpage({ title, tabs, children }: Props) {
 /** Shown while the sign-in check runs */
 export function MyPageLoading() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#f5f6f8]">
+    <div className="flex min-h-screen items-center justify-center bg-surface">
       <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
     </div>
   );

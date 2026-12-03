@@ -103,12 +103,12 @@ const PostFormShell = ({
     (Object.keys(errors).length > 0 ? "必須項目を入力してください" : "");
 
   return (
-    <div className="relative min-h-screen bg-[var(--background)] text-gray-900">
+    <div className="relative min-h-screen bg-background text-gray-900">
       <header className="sticky top-0 z-50 border-b border-gray-100 bg-white shadow-sm">
         <div className="mx-auto flex max-w-screen-sm items-center justify-between px-4 py-3">
           <Link
             href={backHref}
-            className="flex items-center gap-2 text-gray-700 transition hover:text-[var(--accent-strong)]"
+            className="flex items-center gap-2 text-gray-700 transition hover:text-accent-strong"
             aria-label="戻る"
           >
             <ArrowLeft className="h-5 w-5" />
@@ -117,7 +117,7 @@ const PostFormShell = ({
           <p className="text-base font-semibold text-gray-900">{title}</p>
           <button
             type="button"
-            className="flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-3 py-2 text-xs font-semibold text-[var(--accent-strong)] transition hover:bg-[var(--accent-soft)]/80"
+            className="flex items-center gap-1 rounded-full bg-accent-soft px-3 py-2 text-xs font-semibold text-accent-strong transition hover:bg-accent-soft/80"
           >
             <Save className="h-4 w-4" />
             <span>下書き保存</span>
@@ -193,7 +193,7 @@ const PostFormShell = ({
           {helperMessage && (
             <p
               className={`mb-2 text-xs font-semibold ${
-                submitError ? "text-red-500" : "text-[var(--accent-strong)]"
+                submitError ? "text-red-500" : "text-accent-strong"
               }`}
             >
               {helperMessage}
@@ -203,7 +203,7 @@ const PostFormShell = ({
             type="button"
             onClick={handleSubmit}
             disabled={isLocked}
-            className="w-full rounded-full bg-[var(--accent-strong)] px-4 py-4 text-base font-semibold text-white shadow-[var(--accent-strong)]/30 shadow-lg transition hover:translate-y-[-1px] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-full bg-accent-strong px-4 py-4 text-base font-semibold text-white shadow-lg shadow-accent-strong/30 transition hover:translate-y-[-1px] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? "送信中..." : submitLabel}
           </button>

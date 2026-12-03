@@ -7,21 +7,21 @@ const Footer = () => {
         <a
           href="#"
           aria-label="Instagram"
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-gray-100 transition hover:text-[var(--accent-strong)]"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-gray-100 transition hover:text-accent-strong"
         >
           <Instagram className="h-5 w-5 text-gray-400" />
         </a>
         <a
           href="#"
           aria-label="Facebook"
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-gray-100 transition hover:text-[var(--accent-strong)]"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-gray-100 transition hover:text-accent-strong"
         >
           <Facebook className="h-5 w-5 text-gray-400" />
         </a>
         <a
           href="#"
           aria-label="Email"
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-gray-100 transition hover:text-[var(--accent-strong)]"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-gray-100 transition hover:text-accent-strong"
         >
           <Mail className="h-5 w-5 text-gray-400" />
         </a>

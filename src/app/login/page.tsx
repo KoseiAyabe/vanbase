@@ -223,7 +223,7 @@ const LoginPage = () => {
   const isResendDisabled = isSending || cooldownRemaining > 0;
 
   return (
-    <div className="min-h-screen bg-[var(--background)] text-gray-900">
+    <div className="min-h-screen bg-background text-gray-900">
       <div className="sticky top-0 z-40 shadow-sm">
         <Header />
         <PrimaryTabs />
@@ -244,7 +244,7 @@ const LoginPage = () => {
                 autoComplete="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value.trim())}
-                className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-[#F90115] focus:outline-none"
+                className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-brand focus:outline-none"
                 placeholder="you@example.com"
               />
             </label>
@@ -254,7 +254,7 @@ const LoginPage = () => {
                 type="button"
                 onClick={handleSend}
                 disabled={isSending}
-                className="w-full rounded-full bg-[#F90115] py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#d80012] disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-full bg-brand py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSending ? "送信中..." : "コードを送信"}
               </button>
@@ -271,7 +271,7 @@ const LoginPage = () => {
                       setOtp(event.target.value.replace(/\D/g, ""))
                     }
                     maxLength={8}
-                    className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-[#F90115] focus:outline-none"
+                    className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-brand focus:outline-none"
                     placeholder="12345678"
                   />
                 </label>
@@ -279,7 +279,7 @@ const LoginPage = () => {
                   type="button"
                   onClick={handleVerify}
                   disabled={isVerifying}
-                  className="w-full rounded-full bg-[#F90115] py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#d80012] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full rounded-full bg-brand py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isVerifying ? "確認中..." : "確認してログイン"}
                 </button>

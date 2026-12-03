@@ -4,7 +4,7 @@ import { STORAGE_BUCKET } from "@/config/storage";
 import { supabase } from "@/lib/supabase/client";
 
 const MAX_RETRY_ATTEMPTS = 3;
-const INITIAL_RETRY_DELAY = 1000; // 1秒
+const INITIAL_RETRY_DELAY = 1000; // 1 second
 
 type UploadResult = {
   path: string;
@@ -15,12 +15,12 @@ type UploadResult = {
   height: number | null;
 };
 
-// リトライ用のsleep関数
+// Waits before the next attempt
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-// 指数バックオフを使用したリトライ関数
+// Tries up to three times, waiting 1s and then 2s between attempts
 async function retryWithBackoff<T>(
   fn: () => Promise<T>,
   maxAttempts: number = MAX_RETRY_ATTEMPTS,
@@ -60,7 +60,7 @@ async function buildUploads(postId: string, files: File[]) {
     return [];
   }
 
-  // セッション情報の確認
+  // Uploads need a signed-in user (see the storage policies)
   const {
     data: { session },
   } = await supabase.auth.getSession();

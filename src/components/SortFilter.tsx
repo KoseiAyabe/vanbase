@@ -59,12 +59,12 @@ const SortFilter = ({ variant = "chip", className }: Props) => {
               value={option.value}
               checked={current === option.value}
               onChange={() => select(option.value)}
-              className="h-4 w-4 accent-[var(--accent-strong)]"
+              className="h-4 w-4 accent-accent-strong"
             />
             <span
               className={`text-sm ${
                 current === option.value
-                  ? "font-semibold text-[var(--accent-strong)]"
+                  ? "font-semibold text-accent-strong"
                   : "text-gray-700"
               }`}
             >
@@ -83,8 +83,8 @@ const SortFilter = ({ variant = "chip", className }: Props) => {
         onClick={() => setOpen(!open)}
         className={`flex w-full items-center justify-center gap-1 rounded-full px-3 py-2 text-sm font-medium shadow-sm transition ${
           isFiltered
-            ? "bg-[var(--accent-strong)] text-white ring-1 ring-[var(--accent-strong)]"
-            : "bg-[var(--accent-soft)] text-[var(--accent-strong)] ring-1 ring-[var(--accent-strong)]/10 hover:bg-[var(--accent-soft)]/80"
+            ? "bg-accent-strong text-white ring-1 ring-accent-strong"
+            : "bg-accent-soft text-accent-strong ring-1 ring-accent-strong/10 hover:bg-accent-soft/80"
         }`}
       >
         <span className="truncate">
@@ -104,13 +104,13 @@ const SortFilter = ({ variant = "chip", className }: Props) => {
               onClick={() => select(option.value)}
               className={`flex w-full items-center justify-between px-4 py-3 text-left text-sm transition hover:bg-gray-50 ${
                 current === option.value
-                  ? "font-semibold text-[var(--accent-strong)]"
+                  ? "font-semibold text-accent-strong"
                   : "text-gray-700"
               }`}
             >
               {option.label}
               {current === option.value && (
-                <Check className="h-4 w-4 text-[var(--accent-strong)]" />
+                <Check className="h-4 w-4 text-accent-strong" />
               )}
             </button>
           ))}

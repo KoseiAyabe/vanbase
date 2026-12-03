@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 // Building blocks for the post forms, so every field looks and behaves the same
 
 const FIELD_BASE =
-  "rounded-xl border bg-white text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-[var(--accent-strong)] focus:ring-2 focus:ring-[var(--accent-strong)]/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-xl border bg-white text-base text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-accent-strong focus:ring-2 focus:ring-accent-strong/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60";
 
 const CHECKBOX_LABEL =
-  "flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-sm transition hover:border-[var(--accent-strong)]/60";
+  "flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-sm transition hover:border-accent-strong/60";
 
 const CHECKBOX =
-  "h-4 w-4 rounded border-gray-300 text-[var(--accent-strong)] focus:ring-[var(--accent-strong)]";
+  "h-4 w-4 rounded border-gray-300 text-accent-strong focus:ring-accent-strong";
 
 /**
  * Classes for text inputs and text areas; the border turns red when the field has an error.
@@ -41,9 +41,7 @@ export function FormField({
     <div className="space-y-2">
       <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
         <span>{label}</span>
-        <span
-          className={required ? "text-[var(--accent-strong)]" : "text-gray-400"}
-        >
+        <span className={required ? "text-accent-strong" : "text-gray-400"}>
           ({note ?? (required ? "必須" : "任意")})
         </span>
       </div>

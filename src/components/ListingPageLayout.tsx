@@ -16,7 +16,7 @@ type Props = {
 // The frame of the three list pages: search and filters on the side (chips on mobile), posts in the middle
 const ListingPageLayout = ({ category, children }: Props) => {
   return (
-    <div className="min-h-screen bg-[var(--background)] text-gray-900">
+    <div className="min-h-screen bg-background text-gray-900">
       <div className="sticky top-0 z-40 shadow-sm">
         <Header />
         <PrimaryTabs />

@@ -14,11 +14,10 @@ const Header = () => {
     : null;
 
   return (
-    <header className="flex items-center justify-between bg-[#F90115] px-4 py-3 text-white shadow-md">
+    <header className="flex items-center justify-between bg-brand px-4 py-3 text-white shadow-md">
       <Link
         href="/"
-        className="text-2xl font-bold tracking-tight text-white"
-        style={{ fontFamily: "var(--font-noto-sans), sans-serif" }}
+        className="font-logo text-2xl font-bold tracking-tight text-white"
       >
         VanBase
       </Link>

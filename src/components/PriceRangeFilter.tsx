@@ -154,7 +154,7 @@ const PriceRangeFilter = ({ filter, variant = "chip", className }: Props) => {
   const minPct = toPct(minIdx);
   const maxPct = toPct(maxIdx);
 
-  // サイドバー用インライン表示
+  // Inline version for the desktop sidebar
   if (variant === "inline") {
     return (
       <div className="space-y-4">
@@ -166,7 +166,7 @@ const PriceRangeFilter = ({ filter, variant = "chip", className }: Props) => {
         <div ref={trackRef} className="relative h-6 touch-none select-none">
           <div className="absolute top-1/2 right-0 left-0 h-1.5 -translate-y-1/2 rounded-full bg-gray-200" />
           <div
-            className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[var(--accent-strong)]"
+            className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-accent-strong"
             style={{ left: `${minPct}%`, right: `${100 - maxPct}%` }}
           />
           <div
@@ -174,7 +174,7 @@ const PriceRangeFilter = ({ filter, variant = "chip", className }: Props) => {
             tabIndex={0}
             aria-label="最小金額"
             aria-valuenow={stops[minIdx]}
-            className="absolute top-1/2 z-10 h-5 w-5 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 border-[var(--accent-strong)] bg-white shadow active:cursor-grabbing"
+            className="absolute top-1/2 z-10 h-5 w-5 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 border-accent-strong bg-white shadow active:cursor-grabbing"
             style={{ left: `${minPct}%` }}
             onPointerDown={(e) => startDrag("min", e)}
           />
@@ -183,7 +183,7 @@ const PriceRangeFilter = ({ filter, variant = "chip", className }: Props) => {
             tabIndex={0}
             aria-label="最大金額"
             aria-valuenow={stops[maxIdx]}
-            className="absolute top-1/2 z-10 h-5 w-5 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 border-[var(--accent-strong)] bg-white shadow active:cursor-grabbing"
+            className="absolute top-1/2 z-10 h-5 w-5 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 border-accent-strong bg-white shadow active:cursor-grabbing"
             style={{ left: `${maxPct}%` }}
             onPointerDown={(e) => startDrag("max", e)}
           />
@@ -199,7 +199,7 @@ const PriceRangeFilter = ({ filter, variant = "chip", className }: Props) => {
           <button
             type="button"
             onClick={apply}
-            className="flex-1 rounded-lg bg-[var(--accent-strong)] px-3 py-2 text-sm font-semibold text-white transition hover:brightness-95"
+            className="flex-1 rounded-lg bg-accent-strong px-3 py-2 text-sm font-semibold text-white transition hover:brightness-95"
           >
             適用
           </button>
@@ -208,7 +208,7 @@ const PriceRangeFilter = ({ filter, variant = "chip", className }: Props) => {
     );
   }
 
-  // チップ表示（デフォルト）
+  // Chip with a dropdown (the default)
   return (
     <div className={`relative ${className ?? ""}`} ref={dropdownRef}>
       <button
@@ -216,8 +216,8 @@ const PriceRangeFilter = ({ filter, variant = "chip", className }: Props) => {
         onClick={() => setOpen(!open)}
         className={`flex w-full items-center justify-center gap-1 rounded-full px-3 py-2 text-sm font-medium shadow-sm transition ${
           isFiltered
-            ? "bg-[var(--accent-strong)] text-white ring-1 ring-[var(--accent-strong)]"
-            : "bg-[var(--accent-soft)] text-[var(--accent-strong)] ring-1 ring-[var(--accent-strong)]/10 hover:bg-[var(--accent-soft)]/80"
+            ? "bg-accent-strong text-white ring-1 ring-accent-strong"
+            : "bg-accent-soft text-accent-strong ring-1 ring-accent-strong/10 hover:bg-accent-soft/80"
         }`}
       >
         <span className="truncate">{chipLabel}</span>
@@ -237,7 +237,7 @@ const PriceRangeFilter = ({ filter, variant = "chip", className }: Props) => {
             <div ref={trackRef} className="relative h-6 touch-none select-none">
               <div className="absolute top-1/2 right-0 left-0 h-1.5 -translate-y-1/2 rounded-full bg-gray-200" />
               <div
-                className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[var(--accent-strong)]"
+                className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-accent-strong"
                 style={{ left: `${minPct}%`, right: `${100 - maxPct}%` }}
               />
               <div
@@ -245,7 +245,7 @@ const PriceRangeFilter = ({ filter, variant = "chip", className }: Props) => {
                 tabIndex={0}
                 aria-label="最小金額"
                 aria-valuenow={stops[minIdx]}
-                className="absolute top-1/2 z-10 h-5 w-5 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 border-[var(--accent-strong)] bg-white shadow active:cursor-grabbing"
+                className="absolute top-1/2 z-10 h-5 w-5 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 border-accent-strong bg-white shadow active:cursor-grabbing"
                 style={{ left: `${minPct}%` }}
                 onPointerDown={(e) => startDrag("min", e)}
               />
@@ -254,7 +254,7 @@ const PriceRangeFilter = ({ filter, variant = "chip", className }: Props) => {
                 tabIndex={0}
                 aria-label="最大金額"
                 aria-valuenow={stops[maxIdx]}
-                className="absolute top-1/2 z-10 h-5 w-5 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 border-[var(--accent-strong)] bg-white shadow active:cursor-grabbing"
+                className="absolute top-1/2 z-10 h-5 w-5 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 border-accent-strong bg-white shadow active:cursor-grabbing"
                 style={{ left: `${maxPct}%` }}
                 onPointerDown={(e) => startDrag("max", e)}
               />
@@ -270,7 +270,7 @@ const PriceRangeFilter = ({ filter, variant = "chip", className }: Props) => {
               <button
                 type="button"
                 onClick={apply}
-                className="flex-1 rounded-lg bg-[var(--accent-strong)] px-3 py-2 text-sm font-semibold text-white transition hover:brightness-95"
+                className="flex-1 rounded-lg bg-accent-strong px-3 py-2 text-sm font-semibold text-white transition hover:brightness-95"
               >
                 適用
               </button>

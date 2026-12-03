@@ -20,7 +20,7 @@ import {
 import { imageItemsFromRecord } from "@/lib/postForm";
 import { savePost } from "@/lib/savePost";
 import type { MarketPostRecord } from "@/lib/supabase/types";
-import { areaOptions, marketConditionOptions } from "@/lib/translations";
+import { AREA_OPTIONS, MARKET_CONDITION_OPTIONS } from "@/lib/translations";
 
 // New market post, or the edit form when slug is given
 export default function MarketPostForm({ slug }: { slug?: string }) {
@@ -88,7 +88,7 @@ function MarketForm({ post }: { post: MarketPostRecord | null }) {
           <FormField label="エリア" required error={errors.area}>
             <SelectInput
               value={values.area}
-              options={areaOptions}
+              options={AREA_OPTIONS}
               onChange={set("area")}
               hasError={Boolean(errors.area)}
               disabled={isLocked}
@@ -98,7 +98,7 @@ function MarketForm({ post }: { post: MarketPostRecord | null }) {
           <FormField label="商品の状態" required error={errors.condition}>
             <SelectInput
               value={values.condition}
-              options={marketConditionOptions}
+              options={MARKET_CONDITION_OPTIONS}
               onChange={set("condition")}
               hasError={Boolean(errors.condition)}
               disabled={isLocked}

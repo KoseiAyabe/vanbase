@@ -40,12 +40,12 @@ export function PostDetailFrame({
   const badge = getStatusBadge(status);
 
   return (
-    <div className="min-h-screen bg-[var(--background)] text-gray-900">
+    <div className="min-h-screen bg-background text-gray-900">
       <header className="sticky top-0 z-50 border-b border-gray-100 bg-white">
         <div className="mx-auto flex h-14 max-w-screen-sm items-center justify-between px-4">
           <Link
             href={backHref}
-            className="flex items-center gap-2 text-sm font-medium text-gray-700 transition hover:text-[var(--accent-strong)]"
+            className="flex items-center gap-2 text-sm font-medium text-gray-700 transition hover:text-accent-strong"
             aria-label="一覧に戻る"
           >
             <ArrowLeft className="h-5 w-5" />
@@ -54,7 +54,7 @@ export function PostDetailFrame({
           <p className="text-base font-semibold text-gray-900">{heading}</p>
           <button
             type="button"
-            className="flex items-center justify-center rounded-full p-2 text-gray-500 transition hover:text-[var(--accent-strong)]"
+            className="flex items-center justify-center rounded-full p-2 text-gray-500 transition hover:text-accent-strong"
             aria-label="投稿を通報する"
           >
             <MailWarning className="h-5 w-5" />
@@ -118,7 +118,7 @@ export function SummaryRow({
       <dd
         className={
           emphasis
-            ? "text-lg font-bold text-[var(--accent-strong)]"
+            ? "text-lg font-bold text-accent-strong"
             : "font-semibold text-gray-900"
         }
       >
@@ -152,7 +152,7 @@ export function PostActions({
         path={category}
         title={title}
         area={area}
-        className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-800 shadow-sm transition hover:border-[var(--accent-strong)] hover:text-[var(--accent-strong)]"
+        className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-800 shadow-sm transition hover:border-accent-strong hover:text-accent-strong"
       />
     </div>
   );
@@ -214,7 +214,7 @@ export function TagList({ items, emptyLabel, accent = false }: TagListProps) {
           key={item}
           className={`${tagClass} ${
             accent
-              ? "bg-[var(--accent-soft)] text-[var(--accent-strong)]"
+              ? "bg-accent-soft text-accent-strong"
               : "bg-gray-100 text-gray-800"
           }`}
         >
@@ -296,7 +296,7 @@ export function ContactSection({
             <a
               key={label}
               href={href}
-              className={`flex items-center justify-center gap-2 rounded-xl border border-[var(--accent-strong)] bg-[var(--accent-strong)] px-4 py-3 font-semibold text-white shadow-sm transition hover:brightness-95 ${
+              className={`flex items-center justify-center gap-2 rounded-xl border border-accent-strong bg-accent-strong px-4 py-3 font-semibold text-white shadow-sm transition hover:brightness-95 ${
                 methods.length <= 2 ? "text-sm" : "text-xs"
               }`}
             >

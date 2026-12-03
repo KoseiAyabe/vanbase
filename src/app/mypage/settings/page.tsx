@@ -133,7 +133,7 @@ const SettingsPage = () => {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="group relative h-24 w-24 overflow-hidden rounded-full bg-gray-200 focus:ring-2 focus:ring-[#F90115] focus:ring-offset-2 focus:outline-none"
+                className="group relative h-24 w-24 overflow-hidden rounded-full bg-gray-200 focus:ring-2 focus:ring-brand focus:ring-offset-2 focus:outline-none"
                 aria-label="プロフィール画像を選択"
               >
                 {displayUrl ? (
@@ -174,7 +174,7 @@ const SettingsPage = () => {
                   type="text"
                   value={username}
                   onChange={(event) => setUsername(event.target.value)}
-                  className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-[#F90115] focus:outline-none"
+                  className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-brand focus:outline-none"
                   placeholder="2〜20文字"
                 />
               </label>
@@ -183,7 +183,7 @@ const SettingsPage = () => {
             <button
               type="submit"
               disabled={isSaving}
-              className="w-full rounded-full bg-[#F90115] py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#d80012] disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-full bg-brand py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSaving ? "保存中..." : "変更する"}
             </button>

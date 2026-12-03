@@ -1,5 +1,5 @@
 import { STORAGE_BUCKET } from "@/config/storage";
-import type { PostImage } from "./supabase/types";
+import type { PostImage } from "@/lib/supabase/types";
 
 export const PLACEHOLDER_IMAGE =
   "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1200&q=80";
@@ -40,7 +40,7 @@ export function getImageUrls(images?: PostImageRef[] | null) {
     if (!image.path) {
       return PLACEHOLDER_IMAGE;
     }
-    // ファイルパスがすでに完全なURLの場合はそのまま返す、そうでなければURLを構築する
+    // A full URL is used as is; a storage path becomes its public URL
     return image.path.startsWith("http")
       ? image.path
       : getPostImageUrl(image.path);

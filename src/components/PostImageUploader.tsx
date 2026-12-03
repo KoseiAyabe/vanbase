@@ -55,7 +55,7 @@ const SortableImage = ({
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={`group relative aspect-square overflow-hidden rounded-xl border border-gray-200 bg-gray-100 ${
-        isDragging ? "z-10 opacity-50 ring-2 ring-[var(--accent-strong)]" : ""
+        isDragging ? "z-10 opacity-50 ring-2 ring-accent-strong" : ""
       }`}
     >
       <Image
@@ -232,7 +232,7 @@ const PostImageUploader = ({ items, onChange }: PostImageUploaderProps) => {
                 type="button"
                 onClick={() => inputRef.current?.click()}
                 disabled={items.length >= MAX_POST_IMAGES}
-                className="flex aspect-square items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 text-gray-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] transition hover:border-[var(--accent-strong)]/40 hover:text-[var(--accent-strong)]/60 disabled:pointer-events-none"
+                className="flex aspect-square items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 text-gray-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] transition hover:border-accent-strong/40 hover:text-accent-strong/60 disabled:pointer-events-none"
               >
                 <Camera className="h-7 w-7" />
               </button>

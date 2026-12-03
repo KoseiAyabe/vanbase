@@ -17,10 +17,10 @@ const FilterChips = ({ category }: { category: PostCategory }) => {
         />
         <button
           type="button"
-          className="flex min-w-0 flex-1 items-center justify-center gap-1 rounded-full bg-[var(--accent-soft)] px-3 py-2 text-sm font-medium text-[var(--accent-strong)] shadow-sm ring-1 ring-[var(--accent-strong)]/10 transition hover:bg-[var(--accent-soft)]/80"
+          className="flex min-w-0 flex-1 items-center justify-center gap-1 rounded-full bg-accent-soft px-3 py-2 text-sm font-medium text-accent-strong shadow-sm ring-1 ring-accent-strong/10 transition hover:bg-accent-soft/80"
         >
           <span className="truncate">エリア</span>
-          <ChevronDown className="h-4 w-4 shrink-0 text-[var(--accent-strong)]" />
+          <ChevronDown className="h-4 w-4 shrink-0 text-accent-strong" />
         </button>
         <SortFilter className="min-w-0 flex-1" />
       </div>

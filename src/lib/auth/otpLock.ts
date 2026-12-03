@@ -58,7 +58,7 @@ export async function recordOtpFailure(email: string) {
   const now = new Date();
   const lockUntil = new Date(now.getTime() + OTP_LOCK_SECONDS * 1000);
 
-  // 既存レコードを取得
+  // Read the current record
   const { data: existing } = await supabaseAdmin
     .from("auth_otp_locks")
     .select("failed_attempts")

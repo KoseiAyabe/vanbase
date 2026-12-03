@@ -23,9 +23,9 @@ import { imageItemsFromRecord } from "@/lib/postForm";
 import { savePost } from "@/lib/savePost";
 import type { JobPostRecord } from "@/lib/supabase/types";
 import {
-  areaOptions,
-  benefitOptions,
-  workTypeOptions,
+  AREA_OPTIONS,
+  BENEFIT_OPTIONS,
+  WORK_TYPE_OPTIONS,
 } from "@/lib/translations";
 
 // New job post, or the edit form when slug is given
@@ -93,7 +93,7 @@ function JobForm({ post }: { post: JobPostRecord | null }) {
           <FormField label="エリア" required error={errors.area}>
             <SelectInput
               value={values.area}
-              options={areaOptions}
+              options={AREA_OPTIONS}
               onChange={set("area")}
               hasError={Boolean(errors.area)}
               disabled={isLocked}
@@ -133,7 +133,7 @@ function JobForm({ post }: { post: JobPostRecord | null }) {
           <FormField label="勤務形態" required error={errors.workType}>
             <SelectInput
               value={values.workType}
-              options={workTypeOptions}
+              options={WORK_TYPE_OPTIONS}
               onChange={set("workType")}
               hasError={Boolean(errors.workType)}
               disabled={isLocked}
@@ -175,7 +175,7 @@ function JobForm({ post }: { post: JobPostRecord | null }) {
 
           <FormField label="待遇・福利厚生">
             <CheckboxGroup
-              options={benefitOptions}
+              options={BENEFIT_OPTIONS}
               selected={values.benefits}
               onChange={set("benefits")}
               disabled={isLocked}

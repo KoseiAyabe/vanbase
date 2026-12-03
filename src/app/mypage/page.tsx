@@ -44,7 +44,7 @@ const policyItems: MenuItem[] = [
   { label: "コミュニティガイドライン", icon: Users, href: "/guidelines" },
 ];
 
-const sectionTitleClass = "px-5 py-4 text-sm font-semibold text-gray-500";
+const SECTION_TITLE_CLASS = "px-5 py-4 text-sm font-semibold text-gray-500";
 
 const listItemClass =
   "flex w-full items-center justify-between border-t border-gray-200 px-5 py-4 text-left";
@@ -85,12 +85,12 @@ const MyPage = () => {
     });
 
   return (
-    <div className="min-h-screen bg-[#f5f6f8] text-gray-900">
+    <div className="min-h-screen bg-surface text-gray-900">
       <header className="sticky top-0 z-50 border-b border-gray-100 bg-white shadow-sm">
         <div className="mx-auto flex max-w-screen-sm items-center justify-between px-4 py-3">
           <Link
             href="/"
-            className="flex items-center gap-2 text-gray-700 transition hover:text-[var(--accent-strong)]"
+            className="flex items-center gap-2 text-gray-700 transition hover:text-accent-strong"
             aria-label="一覧に戻る"
           >
             <ArrowLeft className="h-5 w-5" />
@@ -130,24 +130,24 @@ const MyPage = () => {
           <button
             type="button"
             onClick={handleLogout}
-            className="mt-4 rounded-full bg-[#F90115] px-6 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#d80012]"
+            className="mt-4 rounded-full bg-brand px-6 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-hover"
           >
             ログアウト
           </button>
         </section>
 
         <section className="mt-4 bg-white">
-          <h2 className={sectionTitleClass}>個人コンテンツ</h2>
+          <h2 className={SECTION_TITLE_CLASS}>個人コンテンツ</h2>
           {renderMenuItems(personalItems)}
         </section>
 
         <section className="mt-4 bg-white">
-          <h2 className={sectionTitleClass}>アカウント</h2>
+          <h2 className={SECTION_TITLE_CLASS}>アカウント</h2>
           {renderMenuItems(accountItems)}
         </section>
 
         <section className="mt-4 border-b border-gray-200 bg-white">
-          <h2 className={sectionTitleClass}>ポリシー</h2>
+          <h2 className={SECTION_TITLE_CLASS}>ポリシー</h2>
           {renderMenuItems(policyItems)}
         </section>
 

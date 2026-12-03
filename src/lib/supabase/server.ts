@@ -17,7 +17,7 @@ export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey, {
   },
 });
 
-// verifyOtp など、セッションを汚染する操作用の使い捨てクライアントを生成
+// A throwaway admin client for calls that change the client's own session, such as verifyOtp
 export function createSupabaseAdmin() {
   return createClient(supabaseUrl!, supabaseServiceRoleKey!, {
     auth: {

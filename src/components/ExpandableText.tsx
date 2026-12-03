@@ -36,7 +36,7 @@ export default function ExpandableText({
         <button
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
-          className="text-sm font-semibold text-[var(--accent-strong)] underline-offset-4 transition hover:underline"
+          className="text-sm font-semibold text-accent-strong underline-offset-4 transition hover:underline"
         >
           {isExpanded ? "閉じる" : "続きを読む"}
         </button>

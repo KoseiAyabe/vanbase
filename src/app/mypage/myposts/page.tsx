@@ -42,13 +42,13 @@ export default function MyPostsPage() {
                 onClick={() => setTab(key)}
                 className={`relative flex flex-1 items-center justify-center py-3 text-sm font-medium transition ${
                   tab === key
-                    ? "text-[var(--accent-strong)]"
+                    ? "text-accent-strong"
                     : "text-gray-500 hover:text-gray-700"
                 }`}
               >
                 {label}
                 {tab === key && (
-                  <span className="absolute -bottom-[1px] left-1/2 h-0.5 w-12 -translate-x-1/2 rounded-full bg-[var(--accent-strong)]" />
+                  <span className="absolute -bottom-[1px] left-1/2 h-0.5 w-12 -translate-x-1/2 rounded-full bg-accent-strong" />
                 )}
               </button>
             ))}

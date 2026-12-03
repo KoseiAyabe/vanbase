@@ -8,6 +8,10 @@ const supabaseHostname = process.env.NEXT_PUBLIC_SUPABASE_URL
 const nextConfig: NextConfig = {
   // Agent instructions are maintained in AGENTS.md; stop `next dev` from adding its own block
   agentRules: false,
+  // The rent list is the home page; /rent/<slug> detail pages stay as they are
+  async redirects() {
+    return [{ source: "/rent", destination: "/", permanent: true }];
+  },
   images: {
     remotePatterns: [
       // Placeholder image for posts without photos (PLACEHOLDER_IMAGE in lib/postImages.ts)

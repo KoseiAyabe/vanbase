@@ -24,10 +24,10 @@ import {
 import { savePost } from "@/lib/savePost";
 import type { RentPostRecord } from "@/lib/supabase/types";
 import {
-  amenityOptions,
-  areaOptions,
-  moveInConditionOptions,
-  roomTypeOptions,
+  AMENITY_OPTIONS,
+  AREA_OPTIONS,
+  MOVE_IN_CONDITION_OPTIONS,
+  ROOM_TYPE_OPTIONS,
 } from "@/lib/translations";
 
 // New rent post, or the edit form when slug is given
@@ -85,7 +85,7 @@ function RentForm({ post }: { post: RentPostRecord | null }) {
           <FormField label="部屋の種類" required error={errors.roomType}>
             <SelectInput
               value={values.roomType}
-              options={roomTypeOptions}
+              options={ROOM_TYPE_OPTIONS}
               onChange={set("roomType")}
               hasError={Boolean(errors.roomType)}
               disabled={isLocked}
@@ -95,7 +95,7 @@ function RentForm({ post }: { post: RentPostRecord | null }) {
           <FormField label="エリア" required error={errors.area}>
             <SelectInput
               value={values.area}
-              options={areaOptions}
+              options={AREA_OPTIONS}
               onChange={set("area")}
               hasError={Boolean(errors.area)}
               disabled={isLocked}
@@ -164,7 +164,7 @@ function RentForm({ post }: { post: RentPostRecord | null }) {
 
           <FormField label="入居条件" error={errors.contractMonths}>
             <CheckboxGroup
-              options={moveInConditionOptions}
+              options={MOVE_IN_CONDITION_OPTIONS}
               selected={values.moveInConditions}
               onChange={set("moveInConditions")}
               disabled={isLocked}
@@ -201,7 +201,7 @@ function RentForm({ post }: { post: RentPostRecord | null }) {
 
           <FormField label="設備">
             <CheckboxGroup
-              options={amenityOptions}
+              options={AMENITY_OPTIONS}
               selected={values.amenities}
               onChange={set("amenities")}
               disabled={isLocked}
