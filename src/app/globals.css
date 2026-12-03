@@ -22,7 +22,6 @@
   --color-brand-hover: var(--brand-hover);
   --color-surface: var(--surface);
   --font-sans: var(--font-noto-sans-jp);
-  --font-logo: var(--font-noto-sans);
 }
 
 body {

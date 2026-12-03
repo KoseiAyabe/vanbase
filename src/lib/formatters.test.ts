@@ -14,11 +14,14 @@ import {
 
 describe("formatDateTime", () => {
   it("shows the moment in Vancouver time, whatever the server's time zone", () => {
-    // 18:30 UTC is 10:30 in Vancouver (PST, UTC-8)
-    expect(formatDateTime("2026-12-03T18:30:00Z")).toBe("2026/12/03 10:30");
-    // 01:00 UTC on Dec 4 is still Dec 3 in Vancouver
-    expect(formatDateTime("2026-12-04T01:00:00+00:00")).toBe(
-      "2026/12/03 17:00",
+    // Summer dates: Vancouver is UTC-7 then under both the old and the current rules
+    // (British Columbia stays on UTC-7 all year from November 2026, so winter results
+    // depend on how new the time zone data of Node.js is).
+    // 18:30 UTC is 11:30 in Vancouver
+    expect(formatDateTime("2026-07-03T18:30:00Z")).toBe("2026/07/03 11:30");
+    // 01:00 UTC on Jul 4 is still Jul 3 in Vancouver
+    expect(formatDateTime("2026-07-04T01:00:00+00:00")).toBe(
+      "2026/07/03 18:00",
     );
   });
 });
@@ -37,12 +40,12 @@ describe("formatCalendarDate", () => {
 
 describe("getTodayDateString", () => {
   it("uses the Vancouver date, not the UTC date", () => {
-    // 05:00 UTC on Dec 4 is 21:00 on Dec 3 in Vancouver
-    expect(getTodayDateString(new Date("2026-12-04T05:00:00Z"))).toBe(
-      "2026-12-03",
+    // 05:00 UTC on Jul 4 is 22:00 on Jul 3 in Vancouver (summer dates, as above)
+    expect(getTodayDateString(new Date("2026-07-04T05:00:00Z"))).toBe(
+      "2026-07-03",
     );
-    expect(getTodayDateString(new Date("2026-12-04T09:00:00Z"))).toBe(
-      "2026-12-04",
+    expect(getTodayDateString(new Date("2026-07-04T09:00:00Z"))).toBe(
+      "2026-07-04",
     );
   });
 });

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_JP, Noto_Sans } from "next/font/google";
+import { Noto_Sans_JP } from "next/font/google";
 import { AuthProvider } from "@/lib/auth/AuthContext";
 import { SITE_SHARE_IMAGE } from "@/lib/metadata";
 import "./globals.css";
@@ -8,12 +8,6 @@ const notoSansJP = Noto_Sans_JP({
   variable: "--font-noto-sans-jp",
   subsets: ["latin"],
   weight: ["400", "500", "700"],
-});
-
-const notoSans = Noto_Sans({
-  variable: "--font-noto-sans",
-  subsets: ["latin"],
-  weight: ["700"],
 });
 
 export const metadata: Metadata = {
@@ -50,9 +44,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja">
-      <body
-        className={`${notoSansJP.variable} ${notoSans.variable} antialiased`}
-      >
+      <body className={`${notoSansJP.variable} antialiased`}>
         <p className="bg-gray-900 px-4 py-1.5 text-center text-xs text-white">
           ポートフォリオ用のデモサイトです（投稿はすべて架空のものです）
         </p>

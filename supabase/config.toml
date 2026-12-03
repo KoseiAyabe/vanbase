@@ -1,0 +1,27 @@
+# Local Supabase for development. `supabase start` runs the stack in Docker, and
+# `supabase db reset` applies the migrations and then seed.sql.
+# Settings that are not listed here use the Supabase CLI defaults.
+project_id = "vanbase"
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/login"]
+
+[auth.email]
+# The sign-in form asks for an 8-digit code that is valid for 10 minutes
+otp_length = 8
+otp_expiry = 600
+
+# New accounts get the confirmation email; returning users get the magic link email.
+# Both carry the sign-in code. The hosted project uses the same text (Authentication → Emails).
+[auth.email.template.confirmation]
+subject = "VanBase の認証コード"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.magic_link]
+subject = "VanBase のログインコード"
+content_path = "./supabase/templates/magic_link.html"
