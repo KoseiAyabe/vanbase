@@ -28,7 +28,11 @@ export default function RentListingsFeed({ initialListings, filters }: Props) {
       initialHasMore={initialListings.length === LISTING_PAGE_SIZE}
       loadMore={loadMore}
       renderItem={(listing) => (
-        <RentListingCard key={listing.id} listing={listing} />
+        <RentListingCard
+          key={listing.id}
+          listing={listing}
+          eager={listing.id === initialListings[0]?.id}
+        />
       )}
     />
   );

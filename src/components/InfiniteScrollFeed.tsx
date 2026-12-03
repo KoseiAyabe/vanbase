@@ -1,18 +1,38 @@
 "use client";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
-type Props<T extends { id: string }> = {
-  initialItems: T[];
-  initialHasMore: boolean;
-  loadMore: (offset: number) => Promise<{ items: T[]; hasMore: boolean }>;
-  renderItem: (item: T) => React.ReactNode;
+// Lets a rendered item leave the list or change in place (My Posts status changes, unsaving)
+export type FeedItemControls<T> = {
+  remove: () => void;
+  replace: (item: T) => void;
 };
 
+type Props<T extends { id: string }> = {
+  // Items rendered on the server; leave out to load the first page in the browser
+  initialItems?: T[];
+  initialHasMore?: boolean;
+  // offset is the number of items already in the list
+  loadMore: (offset: number) => Promise<{ items: T[]; hasMore: boolean }>;
+  renderItem: (item: T, controls: FeedItemControls<T>) => ReactNode;
+  emptyMessage?: string;
+  // The "N件" line above the list; off for the lists on My Page
+  showCount?: boolean;
+};
+
+/** A list that loads the next page when its end scrolls into view */
 export default function InfiniteScrollFeed<T extends { id: string }>({
-  initialItems,
-  initialHasMore,
+  initialItems = [],
+  initialHasMore = true,
   loadMore,
   renderItem,
+  emptyMessage = "表示できる投稿がありません。",
+  showCount = true,
 }: Props<T>) {
   const [items, setItems] = useState(initialItems);
   const [hasMore, setHasMore] = useState(initialHasMore);
@@ -54,20 +74,27 @@ export default function InfiniteScrollFeed<T extends { id: string }>({
     return () => observer.disconnect();
   }, []);
 
-  if (items.length === 0) {
-    return (
-      <div className="px-5 py-12 text-center text-sm text-gray-500">
-        表示できる投稿がありません。
-      </div>
-    );
-  }
+  const controlsFor = (id: string): FeedItemControls<T> => ({
+    remove: () => setItems((prev) => prev.filter((item) => item.id !== id)),
+    replace: (next) =>
+      setItems((prev) => prev.map((item) => (item.id === id ? next : item))),
+  });
+
+  const isEmpty = items.length === 0 && !hasMore && !loading && !loadError;
 
   return (
     <>
-      <div className="px-5 py-2 text-sm text-gray-400">
-        {hasMore ? `${items.length}件を表示中` : `${items.length}件の結果`}
-      </div>
-      {items.map(renderItem)}
+      {showCount && items.length > 0 && (
+        <div className="px-5 py-2 text-sm text-gray-400">
+          {hasMore ? `${items.length}件を表示中` : `${items.length}件の結果`}
+        </div>
+      )}
+      {isEmpty && (
+        <div className="px-5 py-12 text-center text-sm text-gray-500">
+          {emptyMessage}
+        </div>
+      )}
+      {items.map((item) => renderItem(item, controlsFor(item.id)))}
       <div ref={sentinelRef} className="h-4" />
       {loading && (
         <div className="px-5 py-4 text-center text-sm text-gray-400">

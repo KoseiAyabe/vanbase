@@ -61,7 +61,7 @@ export default async function BlogDetailPage({ params }: Props) {
                 fill
                 className="object-cover"
                 sizes="(max-width: 640px) 100vw, 600px"
-                priority
+                loading="eager"
               />
             </div>
           )}

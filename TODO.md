@@ -50,7 +50,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [x] Share list-query building and `resolvePostedBy` across `lib/{rent,job,market}.ts`; wrap detail fetches in `cache()`; consolidate duplicated types
 - [x] One form component per category (`RentPostForm`, `JobPostForm`, `MarketPostForm`) shared by the new and edit pages, with tested mappers and validation in `lib/`; replace `alert()`; stop sending the fields the RPCs now set (`created_by`, `status`, `expires_at`, `is_hidden`, `category`)
 - [x] Extract `ContactSection`, `StatusBadge` and `PostedBy` from the detail pages
-- [ ] Rebuild the My Posts and Saved lists on shared types, existing cards and `InfiniteScrollFeed`
+- [x] Rebuild the My Posts and Saved lists on shared types, existing cards and `InfiniteScrollFeed`
 - [ ] Apply conventions: UPPER_SNAKE_CASE constants, `@/` imports, Tailwind theme tokens instead of raw CSS variables and hex colors, English code comments, allow pinch-zoom, remove the no-op `revalidate`, redirect `/rent` to `/`
 
 ### Step 5. Finish the visible features
@@ -98,8 +98,8 @@ Checks that need a browser or a real account. They are collected here and done t
 - [ ] Create a post with photos in each category (rent, job, market); the detail page then says 投稿が完了しました (Step 3 changed the RPCs, Step 4 merged the new and edit forms)
 - [ ] Edit a post, reordering and removing photos, and change the rent contract period; the edit form shows the saved values (Step 3 RPC privileges, Step 4 forms)
 - [ ] Change the avatar twice in a row (Step 3 added the avatar update policy)
-- [ ] Save and unsave a post; change the username (Step 3 removed the direct write policies; both go through the API)
-- [ ] Close, unpublish and delete a post in My Posts; it moves to the right tab (Step 1 fix)
+- [ ] Save and unsave a post (the card leaves the Saved list); change the username (Step 3 API writes, Step 4 rebuilt the Saved list)
+- [ ] My Posts: switch tabs; close, reopen, unpublish and delete a post, and it moves to the right tab (Step 4 rebuilt the list)
 - [x] Infinite scroll loads the next 20 posts (checked in headless Chrome with the dummy data after the `PAGE_SIZE` fix)
 - [ ] Sign in: the header shows the avatar without a reload; a new account sets a username first and then returns to the page it came from (Step 4 moved this to AuthContext)
 - [ ] Change the username and avatar in Settings: the header and My Page update right away (Step 4, B3)

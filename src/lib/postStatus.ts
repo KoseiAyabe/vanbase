@@ -13,7 +13,17 @@ const STATUS_BADGES: Record<PostStatus, StatusBadge> = {
   deleted: { label: "削除済み", color: "bg-red-600/80" },
 };
 
-/** The badge shown on a post's photo in cards, detail pages and My Posts */
+/** The badge shown on a post's photo in cards and detail pages */
 export function getStatusBadge(status: PostStatus): StatusBadge {
   return STATUS_BADGES[status];
+}
+
+// On My Posts the owner sees every status side by side, so an open post reads 公開中
+const MY_POST_OPEN_BADGE: StatusBadge = {
+  label: "公開中",
+  color: "bg-green-600/80",
+};
+
+export function getMyPostStatusBadge(status: PostStatus): StatusBadge {
+  return status === "open" ? MY_POST_OPEN_BADGE : STATUS_BADGES[status];
 }

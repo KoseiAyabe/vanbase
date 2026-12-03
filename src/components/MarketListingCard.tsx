@@ -2,14 +2,14 @@
 
 import { DollarSign, MapPin } from "lucide-react";
 import type { MarketSummary } from "@/lib/market";
-import ListingCard from "@/components/ListingCard";
+import ListingCard, { type ListingCardOptions } from "@/components/ListingCard";
 import { getStatusBadge } from "@/lib/postStatus";
 
-type Props = {
+type Props = ListingCardOptions & {
   listing: MarketSummary;
 };
 
-const MarketListingCard = ({ listing }: Props) => {
+const MarketListingCard = ({ listing, statusBadge, ...options }: Props) => {
   const renderMetadata = (market: MarketSummary) => (
     <div className="grid grid-cols-2 gap-3 text-[13px] font-medium text-gray-700">
       <div className="flex flex-col gap-1">
@@ -31,7 +31,8 @@ const MarketListingCard = ({ listing }: Props) => {
     <ListingCard
       listing={listing}
       basePath="market"
-      statusBadge={getStatusBadge(listing.status)}
+      {...options}
+      statusBadge={statusBadge ?? getStatusBadge(listing.status)}
       renderMetadata={renderMetadata}
     />
   );

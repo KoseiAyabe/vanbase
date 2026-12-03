@@ -55,7 +55,8 @@ const DETAILS_SELECT =
 
 const FREE_LABEL = "無料";
 
-function mapToSummary(record: PostFeedRecord): MarketSummary {
+/** A posts_feed row as a card shows it (also used by the My Page lists) */
+export function toMarketSummary(record: PostFeedRecord): MarketSummary {
   return {
     id: record.id,
     slug: record.slug,
@@ -105,7 +106,7 @@ export async function fetchMarketListings(
   options?: ListingOptions,
 ): Promise<MarketSummary[]> {
   const records = await fetchListingRecords("market", options);
-  return records.map(mapToSummary);
+  return records.map(toMarketSummary);
 }
 
 // cache(): generateMetadata and the page share one request per render

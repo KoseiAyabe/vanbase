@@ -64,7 +64,8 @@ const LISTING_COLUMNS = "subtitle,work_hours";
 const DETAILS_SELECT =
   "job_details(store_name,address,access,work_hours,requirements,start_timing,benefits,extra_note,contact_email,contact_phone,contact_line_id)";
 
-function mapToSummary(record: PostFeedRecord): JobSummary {
+/** A posts_feed row as a card shows it (also used by the My Page lists) */
+export function toJobSummary(record: PostFeedRecord): JobSummary {
   return {
     id: record.id,
     slug: record.slug,
@@ -120,7 +121,7 @@ export async function fetchJobListings(
   options?: ListingOptions,
 ): Promise<JobSummary[]> {
   const records = await fetchListingRecords("job", options, LISTING_COLUMNS);
-  return records.map(mapToSummary);
+  return records.map(toJobSummary);
 }
 
 // cache(): generateMetadata and the page share one request per render

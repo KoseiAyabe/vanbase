@@ -31,7 +31,11 @@ export default function MarketListingsFeed({
       initialHasMore={initialListings.length === LISTING_PAGE_SIZE}
       loadMore={loadMore}
       renderItem={(listing) => (
-        <MarketListingCard key={listing.id} listing={listing} />
+        <MarketListingCard
+          key={listing.id}
+          listing={listing}
+          eager={listing.id === initialListings[0]?.id}
+        />
       )}
     />
   );

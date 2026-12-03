@@ -18,16 +18,26 @@ export interface ListingCardData {
   subtitle?: string;
 }
 
-interface Props<T extends ListingCardData> {
+// Options the pages pass through the category cards (RentListingCard and the others)
+export type ListingCardOptions = {
+  // Replaces the badge for the post's status (My Posts shows its own labels)
+  statusBadge?: StatusBadge;
+  // Buttons under the card (My Posts status actions)
+  renderActions?: () => ReactNode;
+  // The save button is hidden on the user's own posts
+  showSave?: boolean;
+  defaultSaved?: boolean;
+  onSaveChange?: (saved: boolean) => void;
+  // Loads the photo right away instead of lazily; set on the first card of a list (the LCP image)
+  eager?: boolean;
+};
+
+type Props<T extends ListingCardData> = ListingCardOptions & {
   listing: T;
   basePath: string;
   renderMetadata?: (listing: T) => ReactNode;
   renderDescription?: (listing: T) => ReactNode;
-  renderActions?: () => ReactNode;
-  statusBadge?: StatusBadge;
-  defaultSaved?: boolean;
-  onSaveChange?: (saved: boolean) => void;
-}
+};
 
 const ListingCard = <T extends ListingCardData>({
   listing,
@@ -36,8 +46,10 @@ const ListingCard = <T extends ListingCardData>({
   renderDescription,
   renderActions,
   statusBadge,
+  showSave = true,
   defaultSaved,
   onSaveChange,
+  eager = false,
 }: Props<T>) => {
   const [copied, setCopied] = useState(false);
   const { title, area, description, imageUrl, slug, postedAt, subtitle } =
@@ -80,7 +92,7 @@ const ListingCard = <T extends ListingCardData>({
             fill
             className="object-cover"
             sizes="(max-width: 640px) 100vw, 600px"
-            priority
+            loading={eager ? "eager" : "lazy"}
           />
           {statusBadge && (
             <span
@@ -138,7 +150,7 @@ const ListingCard = <T extends ListingCardData>({
                 </div>
               )}
             </button>
-            {listing.id && (
+            {showSave && listing.id && (
               <button
                 type="button"
                 aria-label="お気に入りに追加"

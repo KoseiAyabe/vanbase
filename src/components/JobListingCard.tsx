@@ -3,14 +3,14 @@
 import { Clock4, DollarSign, MapPin } from "lucide-react";
 import { formatWageAmount } from "@/lib/formatters";
 import type { JobSummary } from "@/lib/job";
-import ListingCard from "@/components/ListingCard";
+import ListingCard, { type ListingCardOptions } from "@/components/ListingCard";
 import { getStatusBadge } from "@/lib/postStatus";
 
-type Props = {
+type Props = ListingCardOptions & {
   listing: JobSummary;
 };
 
-const JobListingCard = ({ listing }: Props) => {
+const JobListingCard = ({ listing, statusBadge, ...options }: Props) => {
   const renderMetadata = (job: JobSummary) => (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-3 text-[13px] font-medium text-gray-700">
@@ -48,7 +48,8 @@ const JobListingCard = ({ listing }: Props) => {
     <ListingCard
       listing={listing}
       basePath="job"
-      statusBadge={getStatusBadge(listing.status)}
+      {...options}
+      statusBadge={statusBadge ?? getStatusBadge(listing.status)}
       renderMetadata={renderMetadata}
       renderDescription={renderDescription}
     />

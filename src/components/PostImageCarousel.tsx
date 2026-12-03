@@ -58,7 +58,7 @@ const PostImageCarousel = ({ images, altText }: PostImageCarouselProps) => {
               fill
               className="object-cover"
               sizes="(max-width: 640px) 100vw, 600px"
-              priority={index === 0}
+              loading={index === 0 ? "eager" : "lazy"}
             />
           </div>
         ))}

@@ -59,7 +59,8 @@ export type RentDetail = {
 const DETAILS_SELECT =
   "rent_details(room_type,address_rough,access,deposit,available_from,move_in_conditions,amenities,contact_email,contact_phone,contact_line_id)";
 
-function mapToSummary(record: PostFeedRecord): RentSummary {
+/** A posts_feed row as a card shows it (also used by the My Page lists) */
+export function toRentSummary(record: PostFeedRecord): RentSummary {
   return {
     id: record.id,
     slug: record.slug,
@@ -113,7 +114,7 @@ export async function fetchRentListings(
   options?: ListingOptions,
 ): Promise<RentSummary[]> {
   const records = await fetchListingRecords("rent", options);
-  return records.map(mapToSummary);
+  return records.map(toRentSummary);
 }
 
 // cache(): generateMetadata and the page share one request per render
