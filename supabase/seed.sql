@@ -358,4 +358,9 @@ select p.id, '/demo/market-' || s.n || '.jpg', 0
 from seed_market s
 join public.posts p on p.slug = 'market-seed-' || s.n;
 
+-- The demo posts stay listed: new posts expire after 30 days, these do not
+update public.posts
+set expires_at = '2099-12-31 00:00:00+00'
+where slug like '%-seed-%';
+
 drop table seed_rent, seed_job, seed_market;
