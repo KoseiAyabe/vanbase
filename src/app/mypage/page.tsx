@@ -8,7 +8,6 @@ import {
   ChevronRight,
   CircleUserRound,
   FileText,
-  Flag,
   Pencil,
   Settings,
   Shield,
@@ -37,7 +36,6 @@ const personalItems: MenuItem[] = [
 
 const accountItems: MenuItem[] = [
   { label: "アカウント設定", icon: Settings, href: "/mypage/settings" },
-  { label: "通報履歴", icon: Flag, href: "/mypage/reports" },
 ];
 
 const policyItems: MenuItem[] = [

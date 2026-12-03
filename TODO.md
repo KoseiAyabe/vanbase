@@ -62,7 +62,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [x] Show the extra notes on job and market detail pages; show the total result count (#3)
 - [x] Derive the post expiry text from config
 - [x] Check the image size after cropping (and shrink large photos) instead of rejecting originals over 2 MB, so phone photos can be uploaded
-- [ ] Remove controls that do nothing yet (report button and reports page, draft button)
+- [x] Remove controls that do nothing yet (report button and reports page, draft button)
 
 ### Step 6. Demo readiness
 

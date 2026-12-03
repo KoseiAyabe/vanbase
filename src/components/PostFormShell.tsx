@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ArrowLeft, Save } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import { Checkbox, FormField, inputClass } from "@/components/PostFormFields";
@@ -116,13 +116,8 @@ const PostFormShell = ({
             <span className="text-sm font-medium">戻る</span>
           </Link>
           <p className="text-base font-semibold text-gray-900">{title}</p>
-          <button
-            type="button"
-            className="flex items-center gap-1 rounded-full bg-accent-soft px-3 py-2 text-xs font-semibold text-accent-strong transition hover:bg-accent-soft/80"
-          >
-            <Save className="h-4 w-4" />
-            <span>下書き保存</span>
-          </button>
+          {/* Keeps the title centered */}
+          <div className="w-16" />
         </div>
       </header>
 

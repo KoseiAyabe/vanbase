@@ -1,13 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  Mail,
-  MailWarning,
-  Phone,
-  Share2,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowLeft, Mail, Phone, Share2, type LucideIcon } from "lucide-react";
 import ExpandableText from "@/components/ExpandableText";
 import Footer from "@/components/Footer";
 import PostImageCarousel from "@/components/PostImageCarousel";
@@ -54,13 +47,8 @@ export function PostDetailFrame({
             <span className="hidden sm:inline">戻る</span>
           </Link>
           <p className="text-base font-semibold text-gray-900">{heading}</p>
-          <button
-            type="button"
-            className="flex items-center justify-center rounded-full p-2 text-gray-500 transition hover:text-accent-strong"
-            aria-label="投稿を通報する"
-          >
-            <MailWarning className="h-5 w-5" />
-          </button>
+          {/* Keeps the heading centered */}
+          <div className="w-9" />
         </div>
       </header>
 
