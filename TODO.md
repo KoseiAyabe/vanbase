@@ -69,12 +69,12 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [ ] Replace listings in the demo database with original dummy data (`seed.sql` is loaded; remove the older posts)
 - [x] Category-specific "no image" placeholders in `public/` instead of the Unsplash room photo; remove Unsplash from `next.config.ts`
 - [x] Photos for the dummy posts: about 5 room photos shared by the rent posts, and a photo that matches each job and market post (free-license photos without people or logos, credited in the README)
-- [ ] Show a "portfolio demo" notice
-- [ ] Short real versions of the terms, privacy policy and community guidelines (#81, #82, #83)
-- [ ] Footer with policy links, GitHub link and copyright; remove placeholder social icons (#60)
-- [ ] Favicon from the logo, a 1200×630 OG image, and titles for the remaining pages (#1, #7)
-- [ ] `loading.tsx` and `error.tsx` (#10, #11)
-- [ ] `robots.ts` with noindex for the demo
+- [x] Show a "portfolio demo" notice
+- [x] Short real versions of the terms, privacy policy and community guidelines (#81, #82, #83)
+- [x] Footer with policy links, GitHub link and copyright; remove placeholder social icons (#60)
+- [x] Favicon from the logo, a 1200×630 OG image, and titles for the remaining pages (#1, #7); share image URLs use the deployment URL on Vercel
+- [x] `loading.tsx` and `error.tsx` (#10, #11); a failed detail fetch shows the error page instead of the 404 page
+- [x] Keep the demo out of search results (`noindex` in the root layout metadata)
 
 ### Step 7. Documentation
 
@@ -90,6 +90,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 
 - [ ] Merge `dev` into `main`
 - [ ] Create the public repository and connect the Vercel deployment
+- [ ] Check that `SOURCE_CODE_URL` in `src/config/site.ts` points to the public repository
 - [ ] Set the repository description, topics and website
 - [ ] After the first deploy, give the dummy posts their photos in the live database (the same rows as in `seed.sql`)
 
@@ -112,6 +113,7 @@ Checks that need a browser or a real account. They are collected here and done t
 - [ ] Post a photo taken on a phone (often over 2 MB): it is accepted and shrunk to 1600px; an avatar to 512px (Step 5)
 - [ ] On a real phone (about 390px wide), the filter chips, cards, detail pages and forms fit without sideways scrolling (headless Chrome cannot go below 500px)
 - [ ] Local setup from the README: `supabase start` and `supabase db reset` run the migrations and `seed.sql` without errors
+- [ ] After the deploy: a shared link shows the OG image and title (the image URL starts with the live site, not localhost); the tab shows the maple leaf favicon
 
 ## Backlog (after release)
 
@@ -130,7 +132,7 @@ Checks that need a browser or a real account. They are collected here and done t
 
 ## Done
 
-- Per-page titles and OGP tags; dynamic metadata on detail pages (#1, #7, #66; partly, see Step 6)
+- Per-page titles and OGP tags; dynamic metadata on detail pages (#1, #7, #66)
 - Infinite scroll with a loaded-items count (#2, #3; see Step 4 and Step 5)
 - Edit, close, unpublish and delete own posts (#4, #40)
 - 404 page (#9)

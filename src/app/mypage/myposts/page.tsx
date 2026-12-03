@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import InfiniteScrollFeed from "@/components/InfiniteScrollFeed";
-import MyPageSubpage, { MyPageLoading } from "@/components/MyPageSubpage";
+import MyPageSubpage from "@/components/MyPageSubpage";
+import PageLoading from "@/components/PageLoading";
 import MyPostActions from "@/components/MyPostActions";
 import PostCard from "@/components/PostCard";
 import { PUBLIC_POST_STATUSES, type PostStatus } from "@/config/posts";
@@ -27,7 +28,7 @@ export default function MyPostsPage() {
   const { isChecking } = useAuthGuard();
   const [tab, setTab] = useState<MyPostsTab>("public");
 
-  if (isChecking) return <MyPageLoading />;
+  if (isChecking) return <PageLoading />;
 
   return (
     <MyPageSubpage

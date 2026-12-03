@@ -10,7 +10,8 @@ import { useAuthGuard } from "@/lib/auth/useAuthGuard";
 import { uploadAvatar } from "@/lib/avatarUpload";
 import { getAvatarUrl } from "@/lib/avatarImage";
 import ImageCropModal from "@/components/ImageCropModal";
-import MyPageSubpage, { MyPageLoading } from "@/components/MyPageSubpage";
+import MyPageSubpage from "@/components/MyPageSubpage";
+import PageLoading from "@/components/PageLoading";
 import { AVATAR_IMAGE_TYPES, AVATAR_MAX_SIDE } from "@/config/storage";
 
 const SettingsPage = () => {
@@ -119,7 +120,7 @@ const SettingsPage = () => {
     }
   };
 
-  if (isChecking) return <MyPageLoading />;
+  if (isChecking) return <PageLoading />;
 
   const displayUrl = previewUrl ?? currentAvatarUrl;
 

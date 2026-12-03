@@ -29,10 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function MarketDetailPage({ params }: Props) {
   const { slug } = await params;
-  const market = await fetchMarketDetail(slug).catch((error: unknown) => {
-    console.error("Failed to fetch market detail:", error);
-    return null;
-  });
+  // A failed fetch throws and shows the error page; a missing post shows the 404 page
+  const market = await fetchMarketDetail(slug);
   if (!market) notFound();
 
   const details = market.marketDetails;

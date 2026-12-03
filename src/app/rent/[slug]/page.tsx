@@ -40,10 +40,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function RentDetailPage({ params }: Props) {
   const { slug } = await params;
-  const rent = await fetchRentDetail(slug).catch((error: unknown) => {
-    console.error("Failed to fetch rent detail:", error);
-    return null;
-  });
+  // A failed fetch throws and shows the error page; a missing post shows the 404 page
+  const rent = await fetchRentDetail(slug);
   if (!rent) notFound();
 
   const details = rent.rentDetails;

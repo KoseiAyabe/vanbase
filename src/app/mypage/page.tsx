@@ -20,7 +20,7 @@ import { useAuthGuard } from "@/lib/auth/useAuthGuard";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { getAvatarUrl } from "@/lib/avatarImage";
 import Footer from "@/components/Footer";
-import { MyPageLoading } from "@/components/MyPageSubpage";
+import PageLoading from "@/components/PageLoading";
 import { fetchMyCounts } from "@/lib/myPosts";
 
 type MenuItem = {
@@ -60,7 +60,7 @@ const MyPage = () => {
     router.push("/login");
   };
 
-  if (isChecking) return <MyPageLoading />;
+  if (isChecking) return <PageLoading />;
 
   const renderMenuItems = (items: MenuItem[]) =>
     items.map((item) => {

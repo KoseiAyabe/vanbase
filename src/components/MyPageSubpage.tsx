@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 type Props = {
   title: string;
@@ -29,15 +29,6 @@ export default function MyPageSubpage({ title, tabs, children }: Props) {
         {tabs}
       </header>
       {children}
-    </div>
-  );
-}
-
-/** Shown while the sign-in check runs */
-export function MyPageLoading() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-surface">
-      <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
     </div>
   );
 }
