@@ -17,6 +17,7 @@ describe("parseListingSearchParams", () => {
         q: "キツラノ",
         sort: "price_asc",
         openOnly: "true",
+        areas: "kitsilano,downtown",
       }),
     ).toEqual({
       minPrice: 800,
@@ -24,6 +25,8 @@ describe("parseListingSearchParams", () => {
       keyword: "キツラノ",
       sort: "price_asc",
       openOnly: true,
+      // Kept in the usual area order
+      areas: ["downtown", "kitsilano"],
     });
   });
 
@@ -34,6 +37,7 @@ describe("parseListingSearchParams", () => {
         maxPrice: "-5",
         q: ["a", "b"],
         openOnly: "1",
+        areas: "tokyo,';drop",
       }),
     ).toEqual({
       minPrice: undefined,
@@ -41,6 +45,7 @@ describe("parseListingSearchParams", () => {
       keyword: undefined,
       sort: undefined,
       openOnly: false,
+      areas: undefined,
     });
   });
 });
@@ -79,6 +84,7 @@ describe("buildListingQuery", () => {
         limit: 20,
         offset: 40,
         openOnly: true,
+        areas: ["burnaby", "richmond"],
       },
       undefined,
       now,
@@ -91,6 +97,7 @@ describe("buildListingQuery", () => {
       order: "money.asc",
       limit: "20",
       offset: "40",
+      area: "in.(burnaby,richmond)",
     });
   });
 });

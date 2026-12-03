@@ -16,6 +16,7 @@ function createDictionary(pairs: Pairs) {
 
   return {
     options: pairs.map(([label]) => label),
+    values: pairs.map(([, value]) => value),
     toEnglish,
     toJapanese,
     arrayToEnglish: (labels: string[]) => labels.map(toEnglish),
@@ -42,6 +43,8 @@ const areas = createDictionary([
 ]);
 
 export const AREA_OPTIONS = areas.options;
+// Stored area keys in the same order, used in the ?areas= filter of the list pages
+export const AREA_VALUES = areas.values;
 export const convertAreaToEnglish = areas.toEnglish;
 export const convertAreaToJapanese = areas.toJapanese;
 

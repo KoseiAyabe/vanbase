@@ -55,8 +55,8 @@ Numbers like `(#37)` refer to items in the original improvement list.
 
 ### Step 5. Finish the visible features
 
-- [ ] Area filter as a checklist of the 11 areas, on mobile chips and the desktop sidebar (#17, #61)
-- [ ] "Open only" filter on mobile
+- [x] Area filter as a checklist of the 11 areas, on mobile chips and the desktop sidebar (#17, #61)
+- [x] "Open only" filter on mobile
 - [ ] Category-specific closed labels: rent "成約済み", job "募集終了", market "SOLD" (#22, #30, #35); keep closed posts in the saved list
 - [ ] My Page: real post and saved counts (#37); translated work types; consistent price display (rent and market without decimals, job wage with decimals)
 - [ ] Show the extra notes on job and market detail pages; show the total result count (#3)
@@ -106,6 +106,7 @@ Checks that need a browser or a real account. They are collected here and done t
 - [ ] Change the username and avatar in Settings: the header and My Page update right away (Step 4, B3)
 - [ ] Edit a rent post: the move-in date is filled in (Step 4 date fix)
 - [ ] Add a photo to a post: the crop frame is landscape 4:3 (Step 4, B8)
+- [ ] Area filter: pick areas in the mobile chip (適用 and リセット) and in the desktop sidebar; "募集中のみ" on mobile (Step 5)
 - [ ] Local setup from the README: `supabase start` and `supabase db reset` run the migrations and `seed.sql` without errors
 
 ## Backlog (after release)

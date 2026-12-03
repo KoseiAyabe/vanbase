@@ -7,6 +7,7 @@ import { PUBLIC_POST_STATUSES, type PostCategory } from "@/config/posts";
 import { getAvatarUrl } from "@/lib/avatarImage";
 import { toPostgrestKeywordFilter, toPostgrestOrder } from "@/lib/formatters";
 import { supabaseFetch } from "@/lib/supabase/client";
+import { AREA_VALUES } from "@/lib/translations";
 import type { PostFeedRecord } from "@/lib/supabase/types";
 
 export type ListingOptions = {
@@ -17,6 +18,8 @@ export type ListingOptions = {
   limit?: number;
   offset?: number;
   openOnly?: boolean;
+  // Stored area keys (downtown, kitsilano, ...); empty or missing means every area
+  areas?: string[];
 };
 
 type SearchParams = { [key: string]: string | string[] | undefined };
@@ -24,6 +27,14 @@ type SearchParams = { [key: string]: string | string[] | undefined };
 function toPrice(value: string | string[] | undefined): number | undefined {
   const price = typeof value === "string" ? Number(value) : NaN;
   return Number.isFinite(price) && price >= 0 ? price : undefined;
+}
+
+// ?areas=downtown,kitsilano -> known area keys in the usual order
+function toAreas(value: string | string[] | undefined): string[] | undefined {
+  if (typeof value !== "string") return undefined;
+  const picked = new Set(value.split(","));
+  const areas = AREA_VALUES.filter((area) => picked.has(area));
+  return areas.length > 0 ? areas : undefined;
 }
 
 /** The filters of a list page from its URL (?minPrice=&maxPrice=&q=&sort=&openOnly=true) */
@@ -34,6 +45,7 @@ export function parseListingSearchParams(params: SearchParams): ListingOptions {
     keyword: typeof params.q === "string" && params.q ? params.q : undefined,
     sort: typeof params.sort === "string" ? params.sort : undefined,
     openOnly: params.openOnly === "true",
+    areas: toAreas(params.areas),
   };
 }
 
@@ -79,6 +91,7 @@ export function buildListingQuery(
   if (money.length > 0) query.money = money;
 
   if (options.keyword) query.or = toPostgrestKeywordFilter(options.keyword);
+  if (options.areas?.length) query.area = `in.(${options.areas.join(",")})`;
 
   return query;
 }

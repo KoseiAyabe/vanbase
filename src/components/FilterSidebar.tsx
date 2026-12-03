@@ -1,5 +1,6 @@
 "use client";
 
+import AreaFilter from "@/components/AreaFilter";
 import OpenOnlyFilter from "@/components/OpenOnlyFilter";
 import PriceRangeFilter from "@/components/PriceRangeFilter";
 import SortFilter from "@/components/SortFilter";
@@ -22,6 +23,11 @@ const FilterSidebar = ({ category }: { category: PostCategory }) => {
           {priceFilter.label}
         </h3>
         <PriceRangeFilter filter={priceFilter} variant="inline" />
+      </section>
+      <div className="border-t border-gray-100" />
+      <section>
+        <h3 className="mb-3 text-sm font-semibold text-gray-900">エリア</h3>
+        <AreaFilter variant="inline" />
       </section>
       <div className="border-t border-gray-100" />
       <section>
