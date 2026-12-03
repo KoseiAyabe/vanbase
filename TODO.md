@@ -84,6 +84,7 @@ Numbers like `(#37)` refer to items in the original improvement list.
 - [ ] Update `AGENTS.md` (Next.js 16, testing policy, Supabase access rule)
 - [ ] Add `supabase/config.toml` (from `supabase init`) so a local setup runs the migrations and `seed.sql`
 - [ ] GitHub Actions: lint, format check, type check, tests, build
+- [ ] Pin the Node version to an LTS release (`.nvmrc` and `engines`, also used by CI); Node 20, used locally so far, is past end of life (Vitest 5 needs Node 22+)
 
 ### Step 8. Release
 
