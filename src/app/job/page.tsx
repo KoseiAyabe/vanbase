@@ -1,7 +1,7 @@
 import ListingPageLayout from "@/components/ListingPageLayout";
 import JobListingsFeed from "@/components/JobListingsFeed";
 import { LISTING_PAGE_SIZE } from "@/config/posts";
-import { parseListingSearchParams } from "@/lib/posts";
+import { countListings, parseListingSearchParams } from "@/lib/posts";
 import { fetchJobListings } from "@/lib/job";
 import type { Metadata } from "next";
 
@@ -21,13 +21,16 @@ type Props = {
 
 export default async function JobPage({ searchParams }: Props) {
   const filters = parseListingSearchParams(await searchParams);
-  const listings = await fetchJobListings({
-    ...filters,
-    limit: LISTING_PAGE_SIZE,
-  }).catch((error: unknown) => {
-    console.error("Failed to fetch job listings:", error);
-    return null;
-  });
+  const [listings, total] = await Promise.all([
+    fetchJobListings({ ...filters, limit: LISTING_PAGE_SIZE }).catch(
+      (error: unknown) => {
+        console.error("Failed to fetch job listings:", error);
+        return null;
+      },
+    ),
+    // The count is optional; the list still shows without it
+    countListings("job", filters).catch(() => undefined),
+  ]);
 
   return (
     <ListingPageLayout category="job">
@@ -37,6 +40,7 @@ export default async function JobPage({ searchParams }: Props) {
           key={JSON.stringify(filters)}
           initialListings={listings}
           filters={filters}
+          total={total}
         />
       ) : null}
     </ListingPageLayout>

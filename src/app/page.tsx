@@ -1,7 +1,7 @@
 import ListingPageLayout from "@/components/ListingPageLayout";
 import RentListingsFeed from "@/components/RentListingsFeed";
 import { LISTING_PAGE_SIZE } from "@/config/posts";
-import { parseListingSearchParams } from "@/lib/posts";
+import { countListings, parseListingSearchParams } from "@/lib/posts";
 import { fetchRentListings } from "@/lib/rent";
 import type { Metadata } from "next";
 
@@ -21,13 +21,16 @@ type Props = {
 
 export default async function Home({ searchParams }: Props) {
   const filters = parseListingSearchParams(await searchParams);
-  const listings = await fetchRentListings({
-    ...filters,
-    limit: LISTING_PAGE_SIZE,
-  }).catch((error: unknown) => {
-    console.error("Failed to fetch rent listings:", error);
-    return null;
-  });
+  const [listings, total] = await Promise.all([
+    fetchRentListings({ ...filters, limit: LISTING_PAGE_SIZE }).catch(
+      (error: unknown) => {
+        console.error("Failed to fetch rent listings:", error);
+        return null;
+      },
+    ),
+    // The count is optional; the list still shows without it
+    countListings("rent", filters).catch(() => undefined),
+  ]);
 
   return (
     <ListingPageLayout category="rent">
@@ -37,6 +40,7 @@ export default async function Home({ searchParams }: Props) {
           key={JSON.stringify(filters)}
           initialListings={listings}
           filters={filters}
+          total={total}
         />
       ) : null}
     </ListingPageLayout>

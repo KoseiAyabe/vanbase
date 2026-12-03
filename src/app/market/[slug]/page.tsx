@@ -77,6 +77,9 @@ export default async function MarketDetailPage({ params }: Props) {
         <DetailList heading="商品詳細">
           <DetailRow label="商品の状態">{details.condition}</DetailRow>
           <DetailRow label="受け渡し方法">{details.handoffMethod}</DetailRow>
+          {details.extraNote && (
+            <DetailRow label="その他">{details.extraNote}</DetailRow>
+          )}
         </DetailList>
 
         <PostDescription text={market.description} />

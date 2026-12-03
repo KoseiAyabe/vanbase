@@ -23,6 +23,8 @@ type Props<T extends { id: string }> = {
   emptyMessage?: string;
   // The "N件" line above the list; off for the lists on My Page
   showCount?: boolean;
+  // Number of matching posts on the server, when known
+  total?: number;
 };
 
 /** A list that loads the next page when its end scrolls into view */
@@ -33,6 +35,7 @@ export default function InfiniteScrollFeed<T extends { id: string }>({
   renderItem,
   emptyMessage = "表示できる投稿がありません。",
   showCount = true,
+  total,
 }: Props<T>) {
   const [items, setItems] = useState(initialItems);
   const [hasMore, setHasMore] = useState(initialHasMore);
@@ -86,7 +89,11 @@ export default function InfiniteScrollFeed<T extends { id: string }>({
     <>
       {showCount && items.length > 0 && (
         <div className="px-5 py-2 text-sm text-gray-400">
-          {hasMore ? `${items.length}件を表示中` : `${items.length}件の結果`}
+          {total !== undefined
+            ? `${total}件の結果`
+            : hasMore
+              ? `${items.length}件を表示中`
+              : `${items.length}件の結果`}
         </div>
       )}
       {isEmpty && (

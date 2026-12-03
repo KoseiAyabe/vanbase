@@ -9,10 +9,16 @@ import type { ListingOptions } from "@/lib/posts";
 type Props = {
   initialListings: JobSummary[];
   filters: ListingOptions;
+  // Number of matching posts, when the count could be loaded
+  total?: number;
 };
 
 // The first page comes from the server; later pages load in the browser as the user scrolls
-export default function JobListingsFeed({ initialListings, filters }: Props) {
+export default function JobListingsFeed({
+  initialListings,
+  filters,
+  total,
+}: Props) {
   const loadMore = async (offset: number) => {
     const items = await fetchJobListings({
       ...filters,
@@ -27,6 +33,7 @@ export default function JobListingsFeed({ initialListings, filters }: Props) {
       initialItems={initialListings}
       initialHasMore={initialListings.length === LISTING_PAGE_SIZE}
       loadMore={loadMore}
+      total={total}
       renderItem={(listing) => (
         <JobListingCard
           key={listing.id}

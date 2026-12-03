@@ -6,7 +6,7 @@
 import { PUBLIC_POST_STATUSES, type PostCategory } from "@/config/posts";
 import { getAvatarUrl } from "@/lib/avatarImage";
 import { toPostgrestKeywordFilter, toPostgrestOrder } from "@/lib/formatters";
-import { supabaseFetch } from "@/lib/supabase/client";
+import { supabaseCount, supabaseFetch } from "@/lib/supabase/client";
 import { AREA_VALUES } from "@/lib/translations";
 import type { PostFeedRecord } from "@/lib/supabase/types";
 
@@ -106,6 +106,23 @@ export function fetchListingRecords(
     "posts_feed",
     buildListingQuery(category, options, extraColumns),
   );
+}
+
+/** How many public posts of a category match the filters (the "N件" line above the list) */
+export function countListings(
+  category: PostCategory,
+  options: ListingOptions = {},
+): Promise<number> {
+  const query = buildListingQuery(category, {
+    ...options,
+    limit: undefined,
+    offset: undefined,
+  });
+  return supabaseCount("posts_feed", {
+    ...query,
+    select: "id",
+    order: undefined,
+  });
 }
 
 /** A public post with its images and the given columns of its details table */

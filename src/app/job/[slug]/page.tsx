@@ -107,6 +107,9 @@ export default async function JobDetailPage({ params }: Props) {
               <TagList items={details.benefits} emptyLabel="" accent />
             </DetailRow>
           )}
+          {details.extraNote && (
+            <DetailRow label="詳細情報">{details.extraNote}</DetailRow>
+          )}
         </DetailList>
 
         <PostDescription text={job.description} />
